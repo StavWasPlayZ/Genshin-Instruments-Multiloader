@@ -383,6 +383,47 @@ it a spoofed S2C packet would be handled server-side with a null player. Fixed i
 Consider making `ForgeRegistryHelper` assert at `FMLCommonSetupEvent` that every provider it handed out
 was actually attached, converting the worst silent failure into a loud one.
 
+## Phase 2 complete - what the first launches showed
+
+Both loaders now build and reach the main menu. Seams #6, #7 and #10 landed, the entrypoints were
+written, and the loader modules compiled for the first time. Findings from that:
+
+- **`@Environment` does not compile on Forge.** The plan's reasoning - class retention makes it
+  harmless - holds at *runtime* but misses compile time: Forge recompiles common's **sources** under
+  source inclusion, against a classpath with no fabric-loader. This is the plan's own "loader import
+  in common breaks the other loader" trap, triggered by its own instruction to keep the annotations.
+  Fixed with `compileOnly fabric-loader` on the forge module. **Every future loader module needs
+  this line.**
+
+- **Forge's client registration events fire BEFORE its setup events.** `ClientModLoader.begin`
+  registers a resource-reload listener, and the setup events run off that first reload - whereas
+  `RegisterKeyMappingsEvent` and `RegisterClientReloadListenersEvent` are posted from inside
+  `Minecraft`'s constructor, earlier. So anything queued from `FMLClientSetupEvent` is already too
+  late. Common's client init therefore runs from **mod construction**. The previous Forge build used
+  client setup, so copying it would have silently dropped every keybind and the theme reload
+  listener. This is the second ordering bug of exactly this shape.
+
+- **Seam #7 was far smaller than Phase 3.1 assumed.** `ModEvent`, `EventArgs` and `Cancelable` were
+  already plain common interfaces owing nothing to either loader; only Fabric API's
+  `Event`/`EventFactory` plumbing underneath had to be replaced. There is **no platform seam and no
+  service** for the event model - it is common by construction. Only the *game* lifecycle events
+  needed loader bridges.
+
+- **Seam #10 needed no seam either.** `ItemProperties` is vanilla and identical on both loaders. The
+  only obstacle was that its `registerGeneric` has two overloads, and a method reference resolves to
+  the **private** one; the public overload is a Forge addition, so steering to it would break Fabric.
+  Widened by AT instead - a third entry.
+
+- **Three build-config bugs in the template**, all latent until now: the forge module checked for the
+  AT in common but passed a path relative to itself; `validateAccessTransformers` fails on *Forge's
+  own* stale entry once you supply any AT; and a declared-but-empty mixin config makes `reobfJar`
+  demand a refmap that is never generated. Forge is deliberately mixin-free, so its mixin wiring was
+  removed outright.
+
+**Still unverified.** Reaching the main menu exercises construction, registration ordering and the
+reload listener, but *not* whether items actually landed in the registry - an empty registry and a
+correct one look identical there. Phase 4's in-game checks remain the real gate.
+
 ## Open questions
 
 - **`PROTOCOL_VERSION` is `"1"`; the Forge donor used `"5.1"`.** This is the Forge handshake string, so
@@ -393,5 +434,9 @@ was actually attached, converting the worst silent failure into a loud one.
   `ModCapabilities` called `setClosed(player)` on every capability attach, so instrument-open state was
   deliberately reset on load and the stale hand was likely never read. **Verify before writing any
   migration shim** — if confirmed, Phase 4 needs a changelog note, not code.
-- **Nothing on either loader has executed yet.** Every claim about runtime behaviour in the seam commits
-  is reasoning about unrun code until Phase 4.
+- **Seams #11-#15 have no loader backends yet.** common fires `RegisterAdditionalModelsEvent`,
+  `ModifyItemRendersModelEvent` and `PosePlayerArmEvent`, but nothing subscribes them on either
+  loader, so extra models, the Nightwind Horn perspective swap and the item arm pose are all inert.
+  Fabric's three optional mixins are wired into the mixin config but their common-side counterparts
+  are unconnected. This is the bulk of what remains.
+- **Seams #2, #5, #8, #9 still have not been diffed against the Forge donor line by line.**
