@@ -3,6 +3,7 @@ package com.cstav.genshinstrument.platform;
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.services.IClientHelper;
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
+import com.cstav.genshinstrument.platform.services.ICreativeTabHelper;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
 import com.cstav.genshinstrument.platform.services.INetworkHelper;
 import com.cstav.genshinstrument.platform.services.IPlatformHelper;
@@ -35,6 +36,7 @@ public class Services {
     private static final Supplier<INetworkHelper> NETWORK = lazy(INetworkHelper.class);
     private static final Supplier<IClientHelper> CLIENT = lazy(IClientHelper.class);
     private static final Supplier<IEntityDataHelper> ENTITY_DATA = lazy(IEntityDataHelper.class);
+    private static final Supplier<ICreativeTabHelper> CREATIVE_TAB = lazy(ICreativeTabHelper.class);
 
     public static IPlatformHelper platform() {
         return PLATFORM.get();
@@ -56,6 +58,9 @@ public class Services {
     }
     public static IEntityDataHelper entityData() {
         return ENTITY_DATA.get();
+    }
+    public static ICreativeTabHelper creativeTab() {
+        return CREATIVE_TAB.get();
     }
 
 

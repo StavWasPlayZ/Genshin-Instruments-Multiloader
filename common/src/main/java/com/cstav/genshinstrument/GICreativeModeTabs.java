@@ -1,7 +1,7 @@
 package com.cstav.genshinstrument;
 
 import com.cstav.genshinstrument.item.GIItems;
-import net.minecraft.core.Registry;
+import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -42,22 +42,28 @@ public abstract class GICreativeModeTabs {
     /**
      * You are encouraged to add to this tab via {@link GICreativeModeTabs#addToTab}.
      */
-    private static final ResourceKey<CreativeModeTab> INSTRUMENTS_TAB = register("instruments_tab",
-        FabricItemGroup.builder()
+    private static final ResourceKey<CreativeModeTab> INSTRUMENTS_TAB = register("instruments_tab", () ->
+        Services.creativeTab().tabBuilder()
             .icon(() -> new ItemStack(GIItems.FLORAL_ZITHER.get()))
             .title(Component.translatable("genshinstrument.itemGroup.instruments"))
             .build()
     );
 
-    private static ResourceKey<CreativeModeTab> register(final String name, final CreativeModeTab tab) {
-        final ResourceKey<CreativeModeTab> tabKey = ResourceKey.create(
+    /**
+     * Registers a tab of this mod's own, returning its key.
+     * <p>
+     * The key is derived rather than read back from the registry, since on Forge the
+     * tab itself does not exist until the registry event runs.
+     */
+    private static ResourceKey<CreativeModeTab> register(final String name, final Supplier<CreativeModeTab> tab) {
+        Services.registry()
+            .provider(Registries.CREATIVE_MODE_TAB, GInstrumentMod.MODID)
+            .register(name, tab);
+
+        return ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
             new ResourceLocation(GInstrumentMod.MODID, name)
         );
-
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, tab);
-
-        return tabKey;
     }
 
 
@@ -169,9 +175,9 @@ public abstract class GICreativeModeTabs {
      */
     public static void addToTab(int priority, ResourceKey<CreativeModeTab> tab, Supplier<Item> item, Supplier<Item> appearsBefore) {
         if (!TAB_MAP.containsKey(tab)) {
-            ItemGroupEvents.modifyEntriesEvent(tab).register((content) ->
+            Services.creativeTab().addTabContents(tab, (accept) ->
                 TAB_MAP.get(tab).values().forEach((entries) ->
-                    resolve(entries).forEach(content::accept)
+                    resolve(entries).forEach(accept)
                 )
             );
 
