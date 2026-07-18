@@ -34,14 +34,9 @@ public abstract class ClientEvents {
 
     
     public static void register() {
-        ClientTickEvents.START_CLIENT_TICK.register(ClientEvents::onClientTick);
-        ServerWorldEvents.UNLOAD.register(ClientEvents::onLevelUnload);
-
         InstrumentPlayedEvent.EVENT.register(ClientEvents::onInstrumentPlayed);
         HeldNoteSoundPlayedEvent.EVENT.register(ClientEvents::onHeldNoteSound);
         PosePlayerArmEvent.EVENT.register(ClientEvents::posePlayerArmEvent);
-
-        ClientLifecycleEvents.CLIENT_STOPPING.register(ClientEvents::onGameShutdown);
         MidiEvent.EVENT.register(ClientEvents::onMidiEvent);
     }
 
@@ -164,7 +159,7 @@ public abstract class ClientEvents {
     //#endregion
 
 
-    public static void onLevelUnload(MinecraftServer server, ServerLevel world) {
+    public static void onLevelUnload() {
         HeldNoteSounds.releaseAll();
     }
 
@@ -179,7 +174,7 @@ public abstract class ClientEvents {
     }
 
     // Safely close MIDI streams upon game shutdown
-    public static void onGameShutdown(final Minecraft client) {
+    public static void onGameShutdown() {
         MidiController.unloadDevice();
     }
 

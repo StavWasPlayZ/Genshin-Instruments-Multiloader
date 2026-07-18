@@ -18,21 +18,21 @@ import net.minecraft.world.level.Level;
 public abstract class ServerEvents {
     private static final int MAX_BLOCK_INSTRUMENT_DIST = 6;
 
-    public static void register() {
-        ServerTickEvents.START_WORLD_TICK.register(ServerEvents::onServerTick);
-        ServerPlayConnectionEvents.DISCONNECT.register(ServerEvents::onPlayerLeave);
-        ServerEntityEvents.ENTITY_LOAD.register(ServerEvents::onEntityLoad);
-    }
-
-    private static void onServerTick(final Level level) {
+    /**
+     * Called each server-side level tick. Loaders bridge their own tick event here.
+     */
+    public static void onServerTick(final Level level) {
         level.players().forEach((player) -> {
             if (shouldAbruptlyClose(player))
                 InstrumentPacketUtil.setInstrumentClosed((ServerPlayer) player);
         });
     }
 
-    private static void onPlayerLeave(ServerGamePacketListenerImpl handler, MinecraftServer server) {
-        InstrumentPacketUtil.setInstrumentClosed(handler.player);
+    /**
+     * Called when a player disconnects.
+     */
+    public static void onPlayerLeave(final ServerPlayer player) {
+        InstrumentPacketUtil.setInstrumentClosed(player);
     }
 
 
@@ -59,7 +59,10 @@ public abstract class ServerEvents {
     //#region Sync the open state of players
 
     // This event covers both world joining and dimension traversal
-    private static void onEntityLoad(Entity entity, ServerLevel world) {
+    /**
+     * Called when an entity is added to a server level.
+     */
+    public static void onEntityLoad(final Entity entity) {
         if (!(entity instanceof ServerPlayer player))
             return;
 

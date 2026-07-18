@@ -3,7 +3,6 @@ package com.cstav.genshinstrument;
 import com.cstav.genshinstrument.block.ModBlockEntities;
 import com.cstav.genshinstrument.block.ModBlocks;
 import com.cstav.genshinstrument.criteria.ModCriteria;
-import com.cstav.genshinstrument.event.ServerEvents;
 import com.cstav.genshinstrument.item.GIItems;
 import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.buttonidentifier.DjemDjemDrumNoteIdentifier;
@@ -25,7 +24,6 @@ public class GInstrumentMod {
 
 	public static void init() {
 		GIPacketHandler.register();
-		ServerEvents.register();
 		NoteButtonIdentifiers.register(
 			NoteGridButtonIdentifier.class,
 			GloriousDrumNoteIdentifier.class,
