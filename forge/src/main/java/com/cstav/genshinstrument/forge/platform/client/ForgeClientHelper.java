@@ -5,7 +5,9 @@ import com.cstav.genshinstrument.platform.services.IClientHelper;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -24,9 +26,7 @@ import java.util.function.Consumer;
 public class ForgeClientHelper implements IClientHelper {
 
     static final List<KeyMapping> PENDING_KEYS = new ArrayList<>();
-    static final List<ReloadListener> PENDING_RELOAD_LISTENERS = new ArrayList<>();
-
-    record ReloadListener(ResourceLocation id, Consumer<ResourceManager> onReload) {}
+    static final List<PreparableReloadListener> PENDING_RELOAD_LISTENERS = new ArrayList<>();
 
     /**
      * Set once the corresponding events have fired, so that a late registration
@@ -55,7 +55,24 @@ public class ForgeClientHelper implements IClientHelper {
                 id
             );
 
-        PENDING_RELOAD_LISTENERS.add(new ReloadListener(id, onReload));
+        PENDING_RELOAD_LISTENERS.add(new ResourceManagerReloadListener() {
+            @Override
+            public void onResourceManagerReload(final ResourceManager resourceManager) {
+                onReload.accept(resourceManager);
+            }
+
+            /**
+             * Forge's event cannot name a listener, but the listener can name itself.
+             * Left to its default, {@link PreparableReloadListener#getName()} reports
+             * the implementing class's simple name - empty for an anonymous class,
+             * a synthetic for a lambda - and that is what the reload profiler and the
+             * "Finished reloading ..." log line show. This is Fabric's getFabricId.
+             */
+            @Override
+            public String getName() {
+                return id.toString();
+            }
+        });
     }
 
 }

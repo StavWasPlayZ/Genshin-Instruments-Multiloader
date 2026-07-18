@@ -9,6 +9,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.gloriousdrum.Arata
 import com.cstav.genshinstrument.client.gui.screen.instrument.floralzither.FloralZitherScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.nightwind_horn.NightwindHornScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
 import com.cstav.genshinstrument.client.gui.screen.instrument.ukulele.UkuleleScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.vintagelyre.VintageLyreScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.windsonglyre.WindsongLyreScreen;
@@ -40,6 +41,10 @@ public class ClientInitiator {
 		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
 		
 		ClientEvents.register();
+
+		// Before anything that may pull in a theme, and early enough for Forge's
+		// one-shot reload listener registration event.
+		InstrumentThemeLoader.load();
 
 		ModItemPredicates.register();
 		ModModels.register();

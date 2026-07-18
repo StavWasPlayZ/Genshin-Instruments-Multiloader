@@ -43,7 +43,15 @@ public class InstrumentThemeLoader {
         GLOBAL_LOC = InstrumentScreen.getInternalResourceFromGlob("instrument/global")
     ;
 
-    static {
+    /**
+     * Subscribes this loader to client resource reloads.
+     * <p>
+     * Must be called during client initialization, and deliberately <i>not</i> from a
+     * static initializer: Forge only accepts reload listeners inside a single event
+     * fired from Minecraft's constructor, so registering off the back of whenever this
+     * class happens to be loaded is a silent no-op if that moment has passed.
+     */
+    public static void load() {
         subscribeResourcesReloadEvent();
     }
 
