@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
@@ -225,17 +226,10 @@ public class InstrumentThemeLoader {
 
 
     private static void subscribeResourcesReloadEvent() {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
-            @Override
-            public ResourceLocation getFabricId() {
-                return new ResourceLocation(GInstrumentMod.MODID, "instrument_theme_loaders");
-            }
-
-            @Override
-            public void onResourceManagerReload(ResourceManager resourceManager) {
-                InstrumentThemeLoader.reload(resourceManager);
-            }
-        });
+        Services.client().registerReloadListener(
+            new ResourceLocation(GInstrumentMod.MODID, "instrument_theme_loaders"),
+            InstrumentThemeLoader::reload
+        );
     }
 
 
