@@ -4,9 +4,12 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridI
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainableNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainedNoteSoundRegistrar;
+import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.Services;
+import com.cstav.genshinstrument.platform.registry.RegistrationProvider;
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import org.slf4j.Logger;
@@ -20,6 +23,15 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     public static final String STEREO_SUFFIX = "_stereo";
 
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * Every note SoundEvent this mod registers goes through here.
+     * Shared by all registrar instances, since a registry provider is per-registry,
+     * not per-instrument.
+     */
+    private static final RegistrationProvider<SoundEvent> SOUND_EVENTS =
+        Services.REGISTRY.provider(Registries.SOUND_EVENT, GInstrumentMod.MODID);
+
     private static final HashMap<ResourceLocation, NoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
     public static NoteSound[] getSounds(final ResourceLocation baseSoundName) {
         return SOUNDS_REGISTRY.get(baseSoundName);
@@ -102,7 +114,10 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
         if (getBool(paramsMap, "ALREADY_REGISTERED")) {
             fieldConsumer.apply(BuiltInRegistries.SOUND_EVENT.get(soundLocation));
         } else {
-            Registry.register(BuiltInRegistries.SOUND_EVENT, soundLocation,
+            // The consumer populates NoteSound's mono/stereo field. On Forge this runs
+            // during the registry event rather than right now, which is why NoteSound
+            // holds mutable fields rather than being handed a finished SoundEvent.
+            SOUND_EVENTS.register(soundLocation.getPath(), () ->
                 fieldConsumer.apply(SoundEvent.createVariableRangeEvent(soundLocation))
             );
         }

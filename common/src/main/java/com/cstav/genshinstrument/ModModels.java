@@ -23,7 +23,7 @@ public class ModModels {
     }
 
     private static void onItemRenders(final ModifyItemRendersModelEventArgs args) {
-        if (args.itemStack.is(GIItems.NIGHTWIND_HORN)) {
+        if (args.itemStack.is(GIItems.NIGHTWIND_HORN.get())) {
 
             if (
                 args.context == ItemDisplayContext.GUI

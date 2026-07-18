@@ -2,6 +2,7 @@ package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.services.IPlatformHelper;
+import com.cstav.genshinstrument.platform.services.IRegistryHelper;
 
 import java.util.ServiceLoader;
 
@@ -19,6 +20,7 @@ import java.util.ServiceLoader;
 public class Services {
 
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
+    public static final IRegistryHelper REGISTRY = load(IRegistryHelper.class);
 
     /**
      * Loads the loader-provided implementation of the given service interface.
