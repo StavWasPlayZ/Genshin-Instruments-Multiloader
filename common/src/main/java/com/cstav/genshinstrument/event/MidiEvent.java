@@ -1,5 +1,7 @@
 package com.cstav.genshinstrument.event;
 
+import com.cstav.genshinstrument.event.impl.Event;
+import com.cstav.genshinstrument.event.impl.EventFactory;
 import javax.sound.midi.MidiMessage;
 
 import com.cstav.genshinstrument.event.MidiEvent.MidiEventArgs;
