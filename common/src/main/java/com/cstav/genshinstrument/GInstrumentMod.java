@@ -24,7 +24,7 @@ public class GInstrumentMod {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
 	public static void init() {
-		GIPacketHandler.registerServerPackets();
+		GIPacketHandler.register();
 		ServerEvents.register();
 		NoteButtonIdentifiers.register(
 			NoteGridButtonIdentifier.class,

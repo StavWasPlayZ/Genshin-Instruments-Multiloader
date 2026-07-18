@@ -51,7 +51,7 @@ public abstract class C2SNotePacket<T> implements IModPacket {
 
 
     @Override
-    public void handle(Player player, PacketSender responseSender) {
+    public void handle(Player player) {
         sendPlayNotePackets((ServerPlayer) player);
     }
     protected abstract void sendPlayNotePackets(final ServerPlayer player);

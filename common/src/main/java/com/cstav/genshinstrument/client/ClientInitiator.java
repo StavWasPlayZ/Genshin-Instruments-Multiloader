@@ -15,7 +15,6 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.windsonglyre.Winds
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.event.ClientEvents;
 import com.cstav.genshinstrument.item.ModItemPredicates;
-import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.config.ModConfig;
@@ -38,7 +37,6 @@ public class ClientInitiator {
 
     
 	public static void initClient() {
-		GIPacketHandler.registerClientPackets();
 		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
 		
 		ClientEvents.register();

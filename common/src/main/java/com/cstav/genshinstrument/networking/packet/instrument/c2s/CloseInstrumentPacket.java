@@ -17,7 +17,7 @@ public class CloseInstrumentPacket implements IModPacket {
 
 
     @Override
-    public void handle(Player player, PacketSender responseSender) {
+    public void handle(Player player) {
         InstrumentPacketUtil.setInstrumentClosed((ServerPlayer) player);
     }
 

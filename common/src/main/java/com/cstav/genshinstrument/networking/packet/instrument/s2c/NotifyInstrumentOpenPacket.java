@@ -74,7 +74,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
 
 
     @Override
-    public void handle(Player player, PacketSender responseSender) {
+    public void handle(Player player) {
         final Player _player = Minecraft.getInstance().level.getPlayerByUUID(playerUUID);
 
         if (isOpen) {

@@ -24,7 +24,7 @@ public class OpenInstrumentPacket implements IModPacket {
 
 
     @Override
-    public void handle(Player player, PacketSender responseSender) {
+    public void handle(Player player) {
         ClientDistExec.setScreenByInstrumentId(instrumentType);
     }
 }

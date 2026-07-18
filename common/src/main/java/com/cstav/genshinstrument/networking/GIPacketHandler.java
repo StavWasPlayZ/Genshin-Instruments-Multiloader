@@ -10,51 +10,43 @@ import com.cstav.genshinstrument.networking.packet.instrument.s2c.OpenInstrument
 
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CHeldNoteSoundPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CNoteSoundPacket;
+import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.server.level.ServerPlayer;
 
 public class GIPacketHandler {
 
-    @SuppressWarnings("unchecked")
-    private static final List<Class<IModPacket>>
-        S2C_PACKETS = List.of(new Class[] {
+    private static final List<Class<? extends IModPacket>>
+        S2C_PACKETS = List.of(
             S2CNoteSoundPacket.class, OpenInstrumentPacket.class,
             NotifyInstrumentOpenPacket.class,
             S2CHeldNoteSoundPacket.class
-        }),
-        C2S_PACKETS = List.of(new Class[] {
+        ),
+        C2S_PACKETS = List.of(
             CloseInstrumentPacket.class,
             C2SNoteSoundPacket.class, C2SHeldNoteSoundPacket.class
-        })
+        )
     ;
 
 
-    public static void registerClientPackets() {
-        for (final Class<IModPacket> packetClass : S2C_PACKETS) {
-
-            ClientPlayNetworking.registerGlobalReceiver(
-                IModPacket.type(packetClass),
-                IModPacket::handle
-            );
-
-        }
-    }
-    public static void registerServerPackets() {
-        for (final Class<IModPacket> packetClass : C2S_PACKETS) {
-
-            ServerPlayNetworking.registerGlobalReceiver(
-                IModPacket.type(packetClass),
-                IModPacket::handle
-            );
-
-        }
+    /**
+     * Registers every packet, in a fixed order, regardless of side.
+     * <p>
+     * This is deliberately not split per side the way the Fabric donor had it:
+     * Forge's channel keys packets by registration index, so both sides must walk
+     * the same list in the same order or those indices disagree. Which side
+     * actually listens is the implementation's concern.
+     */
+    public static void register() {
+        S2C_PACKETS.forEach((packet) -> Services.network().register(packet, PacketDirection.S2C));
+        C2S_PACKETS.forEach((packet) -> Services.network().register(packet, PacketDirection.C2S));
     }
 
 
-    public static void sendToServer(final FabricPacket packet) {
-        ClientPlayNetworking.send(packet);
+    public static void sendToServer(final IModPacket packet) {
+        Services.network().sendToServer(packet);
     }
-    public static void sendToClient(final FabricPacket packet, final ServerPlayer player) {
-        ServerPlayNetworking.send(player, packet);
+    public static void sendToClient(final IModPacket packet, final ServerPlayer player) {
+        Services.network().sendToClient(packet, player);
     }
-    
+
 }

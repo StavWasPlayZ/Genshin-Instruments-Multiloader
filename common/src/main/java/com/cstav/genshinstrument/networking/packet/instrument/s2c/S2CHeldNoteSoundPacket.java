@@ -58,7 +58,7 @@ public class S2CHeldNoteSoundPacket extends S2CNotePacket<HeldNoteSound> {
 
 
     @Override
-    public void handle(Player player, PacketSender responseSender) {
+    public void handle(Player player) {
         sound.playFromServer(initiatorID, oInitiatorID, meta, phase);
     }
 }

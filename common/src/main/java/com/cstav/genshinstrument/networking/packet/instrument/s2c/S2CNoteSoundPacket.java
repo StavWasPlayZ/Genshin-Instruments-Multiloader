@@ -35,7 +35,7 @@ public class S2CNoteSoundPacket extends S2CNotePacket<NoteSound> {
     }
 
     @Override
-    public void handle(Player player, PacketSender responseSender) {
+    public void handle(Player player) {
         sound.playFromServer(initiatorID, meta);
     }
 }
