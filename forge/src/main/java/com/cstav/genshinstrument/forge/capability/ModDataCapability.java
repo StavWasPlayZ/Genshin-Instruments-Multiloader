@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * CompoundTag per player.
  * <p>
  * The attachment id is the same {@code genshinstrument:instrument_caps} the previous
- * Forge build used, so existing saves keep deserialising into it.
+ * Forge build used, so existing saves keep deserializing into it.
  */
 public class ModDataCapability {
 
