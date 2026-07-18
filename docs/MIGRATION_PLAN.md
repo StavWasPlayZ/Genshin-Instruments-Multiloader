@@ -300,3 +300,98 @@ These are genuine behavioural differences, not API differences. Each needs a dec
   `IEntityDataHelper`.
 
 **Estimated total: ~6.5 working days.**
+
+---
+
+# Execution log — gaps, deviations, open items
+
+Written while executing the plan. Everything above is the original spec; this section records
+where reality diverged from it. Carry this forward to the other branches.
+
+## Gaps in the plan itself
+
+- **Nobody writes the entrypoints.** The plan references entrypoints three times (design principle 1;
+  Phase 1.5 "split `fabric.mod.json` entrypoints"; the server-jar reasoning) but **no phase creates
+  them**. Phase 1.5 *edits* them, assuming they exist. Phase 2's gate is compile-only, so they are not
+  needed to pass it; Phase 4's launch gate is the first hard requirement.
+  **Resolution: write both entrypoints as the closing commit of Phase 2**, after the seams they must
+  invoke exist. Two things depend on it: `ForgeRegistryHelper.attachAll()` has no other legal caller,
+  and `fabric.mod.json` + the mixin configs still name the deleted template classes.
+
+- **Phase 1.5's gate cannot be met in plan order.** Its gate is `:fabric:build` green, but Phase 1 ends
+  red by design and Phase 2 is what clears it. Doing 1.5 first means ~82 file moves plus Loom
+  `splitEnvironmentSourceSets` wiring with no compiler to check any of it.
+  **Resolution: Phase 2 first, then 1.5.** Cost is relocating the ~15 seam interfaces into
+  `src/client` afterwards, which is mechanical. The plan's stated reason for 1.5-first (interfaces
+  land on the correct side) is worth much less than having a working verifier.
+
+- **"The error list *is* the Phase 2 checklist" is not true.** Seam #2 (registries) produces **zero**
+  compile errors: Fabric registers through vanilla `Registry.register`, which compiles fine in common
+  but is wrong on Forge, where registries are frozen outside `DeferredRegister`. The largest seam is
+  invisible to the compiler and fails only at runtime, on Forge only. Treat the error list as a lower
+  bound.
+
+- **Two access transformers are required and unscheduled.** `CriteriaTriggers.register` and
+  `CreativeModeTabs.TOOLS_AND_UTILITIES` are private; the donor compiled only because Fabric API
+  widens them. See `common/src/main/resources/META-INF/accesstransformer.cfg`.
+
+- **`.gitattributes` corrupts the sound assets.** The template's catch-all `* text eol=lf` does not
+  list `.ogg`, so git line-ending-normalises all 193 sound files. Fixed here; **the same trap exists
+  on every branch and in the EMI repo.**
+
+## Deviations from the spec (deliberate)
+
+- **`Services` resolves lazily**, via accessors (`Services.registry()`) rather than the plan's public
+  fields. Required for correctness, not tidiness: after Phase 1.5, Fabric's client-only implementations
+  and their `META-INF/services` entries live in the client source set, so a dedicated server has no
+  provider and eager static init would throw for services it would never call.
+- **Seam #5 is narrower than specified.** The plan put `isOpen/setOpen/getHand/isItem` on
+  `IEntityDataHelper`; those are pure NBT logic and would have been duplicated into both loaders,
+  violating design principle 1. The interface is just `getModTag(entity)`.
+- **Seam #2 is smaller than feared.** `ModBlocks`/`ModBlockEntities` are entirely commented out, and
+  `ModCriteria` uses a static map rather than a `Registry`, so it is not part of this seam. Only
+  `GIItems` and the sound registrars were affected, with 2 external use sites.
+- **`IModPacket.handle` lost its `PacketSender` parameter** — present in all six signatures, used by
+  none. Breaking for addons implementing `IModPacket`.
+- **Packet registration is side-agnostic.** `GIPacketHandler.register()` registers everything on both
+  sides, matching what the Forge donor already did. Forge's `registerMessage` also supplies the
+  *encoder*, so a side must register a packet even just to send it. The resulting per-side registration
+  set is identical to the Fabric donor's.
+- **Commit discipline**: broken intermediate commits are accepted through Phase 2, since common cannot
+  compile until the last seam lands. Maintainer decision.
+
+## Forge is the higher-risk side — audit it accordingly
+
+Fabric's platform calls are **imperative** (`Registry.register`, `registerGlobalReceiver`): wrong usage
+throws at the call. Every Forge equivalent is **deferred** — queue now, hope the right event fires —
+and four of the five fail **silently**:
+
+| Seam | Forge mechanism | Failure mode if ordering is wrong |
+|---|---|---|
+| #2 registries | `DeferredRegister` + `attachAll` | silent — empty registry |
+| #4 networking | `registerMessage` index | silent — misdecoded packet |
+| #5 entity data | `AttachCapabilitiesEvent` | silent — empty tag |
+| #8 keybinds | `RegisterKeyMappingsEvent` | logged as error |
+| #9 reload | `RegisterClientReloadListenersEvent` | logged as error |
+
+**Diff every Forge `*Impl` against the Forge donor line by line.** That is how the one regression found
+so far was caught: seam #4 initially dropped the `Optional<NetworkDirection>` argument the donor passed
+to `registerMessage`, which is what makes Forge reject a packet arriving from the wrong side. Without
+it a spoofed S2C packet would be handled server-side with a null player. Fixed in `589a13a`. Seams #2,
+#5, #8 and #9 have donor counterparts that have **not** been compared this closely yet.
+
+Consider making `ForgeRegistryHelper` assert at `FMLCommonSetupEvent` that every provider it handed out
+was actually attached, converting the worst silent failure into a loud one.
+
+## Open questions
+
+- **`PROTOCOL_VERSION` is `"1"`; the Forge donor used `"5.1"`.** This is the Forge handshake string, so
+  a new client will not connect to a server running the old jar. Intended for a major version bump, but
+  decide whether it should track the mod version.
+- **Save-compat: the hand NBT key differs between donors** — Forge wrote `"InOffhand"`, Fabric (now
+  common) writes `"IsOffhand"`. The NBT root matches on both. Probably harmless, because old Forge's
+  `ModCapabilities` called `setClosed(player)` on every capability attach, so instrument-open state was
+  deliberately reset on load and the stale hand was likely never read. **Verify before writing any
+  migration shim** — if confirmed, Phase 4 needs a changelog note, not code.
+- **Nothing on either loader has executed yet.** Every claim about runtime behaviour in the seam commits
+  is reasoning about unrun code until Phase 4.
