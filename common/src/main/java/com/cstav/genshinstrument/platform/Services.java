@@ -1,13 +1,14 @@
 package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.services.IConfigHelper;
 import com.cstav.genshinstrument.platform.services.IPlatformHelper;
 import com.cstav.genshinstrument.platform.services.IRegistryHelper;
 
 import java.util.ServiceLoader;
 
 /**
- * The single chokepoint through which all platform-specific behaviour is reached.
+ * The single chokepoint through which all platform-specific behavior is reached.
  * <p>
  * Every platform capability is a field on this class, so that call sites read as
  * {@code Services.PLATFORM.isModLoaded(...)} and never touch {@link ServiceLoader}
@@ -21,6 +22,7 @@ public class Services {
 
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
     public static final IRegistryHelper REGISTRY = load(IRegistryHelper.class);
+    public static final IConfigHelper CONFIG = load(IConfigHelper.class);
 
     /**
      * Loads the loader-provided implementation of the given service interface.

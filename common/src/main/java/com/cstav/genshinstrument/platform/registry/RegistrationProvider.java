@@ -3,13 +3,13 @@ package com.cstav.genshinstrument.platform.registry;
 import java.util.function.Supplier;
 
 /**
- * A handle for registering objects into one Minecraft registry, under one mod id.
+ * A handle for registering objects into one Minecraft registry, under one mod ID.
  * <p>
  * Obtain one through {@code Services.REGISTRY.provider(...)}.
  * <p>
  * Registration is always <i>deferred</i> in shape, even where a loader could do it
  * eagerly: {@link #register} takes a factory and hands back a {@link Supplier}, which
- * is the only contract both loaders can honour. On Forge the factory is not invoked
+ * is the only contract both loaders can honor. On Forge, the factory is not invoked
  * until Forge fires its registry event, so <b>never</b> assume the object exists at
  * the point you registered it - always go through the returned supplier.
  *

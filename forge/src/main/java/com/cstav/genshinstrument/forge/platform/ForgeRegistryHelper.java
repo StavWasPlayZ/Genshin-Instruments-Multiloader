@@ -24,9 +24,9 @@ public class ForgeRegistryHelper implements IRegistryHelper {
     /**
      * Attaches every provider created so far to the mod event bus.
      * <p>
-     * Must be called <i>after</i> common's initialisation, since that is what
+     * Must be called <i>after</i> common's initialization, since that is what
      * class-loads the registry holders and therefore creates the providers.
-     * Anything registered afterwards would never be filled.
+     * Anything registered afterward would never be filled.
      */
     public static void attachAll(final IEventBus modEventBus) {
         PROVIDERS.forEach((provider) -> provider.register(modEventBus));
