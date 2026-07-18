@@ -1,36 +1,51 @@
 {
-    "schemaVersion": 1,
-    "id": "genshinstrument",
-    "version": "${version}",
-    "name": "${mod_name}",
-    "description": "${description}",
-    "authors": [
-        "${mod_author}"
-    ],
-    "contact": {
-        "homepage": "https://fabricmc.net/",
-        "sources": "https://github.com/FabricMC/fabric-example-mod"
-    },
-    "license": "${license}",
-    "icon": "assets/modid/${mod_id}.png",
-    "environment": "*",
-    "entrypoints": {
-        "main": [
-            "com.example.examplemod.ExampleMod"
-        ]
-    },
-    "mixins": [
-        "${mod_id}.mixins.json",
-        "${mod_id}.fabric.mixins.json"
-    ],
-    "depends": {
-        "fabricloader": ">=0.14",
-        "fabric": "*",
-        "minecraft": "${minecraft_version}",
-        "java": ">=17"
-    },
-    "suggests": {
-        "another-mod": "*"
-    }
+	"schemaVersion": 1,
+	"id": "genshinstrument",
+	"version": "${version}",
+	"name": "${mod_name}",
+	"description": "${description}",
+	"authors": [
+		"${mod_author}"
+	],
+	"contact": {
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/genshin-instruments",
+		"sources": "https://github.com/StavWasPlayZ/Genshin-Instruments-Multiloader",
+		"issues": "https://github.com/StavWasPlayZ/Genshin-Instruments-Multiloader/issues"
+	},
+	"contributors": [
+		"GenMode",
+		"charmaznable",
+		"SteveNotSet"
+	],
+	"license": "${license}",
+	"icon": "icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.cstav.genshinstrument.fabric.GenshinInstrumentFabric"
+		],
+		"client": [
+			"com.cstav.genshinstrument.fabric.GenshinInstrumentFabricClient"
+		],
+		"modmenu": [
+			"com.cstav.genshinstrument.client.ModMenuImpl"
+		]
+	},
+	"mixins": [
+		"genshinstrument.optional.mixins.json",
+		"genshinstrument.required.mixins.json"
+	],
+
+	"suggests": {
+		"evenmoreinstruments": "*"
+	},
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"minecraft": ["1.20", "1.20.1"],
+		"java": ">=${java_version}",
+		"forgeconfigapiport": "*",
+
+		"fabric-api": "*",
+		"fabric-key-binding-api-v1": "*"
+	}
 }
-  
