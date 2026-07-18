@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.util;
 
-import com.cstav.genshinstrument.mixin.util.IEntityModData;
+import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -18,7 +18,7 @@ public abstract class InstrumentEntityData {
 
 
     public static CompoundTag getModTag(final Entity entity) {
-        return ((IEntityModData)entity).genshinstrument$getPersistentData();
+        return Services.entityData().getModTag(entity);
     }
 
 

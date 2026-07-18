@@ -35,7 +35,7 @@ public class ForgeNetworkHelper implements INetworkHelper {
     @Override
     public <T extends IModPacket> void register(final Class<T> packetClass, final PacketDirection direction) {
         CHANNEL.registerMessage(index++, packetClass,
-            (packet, buf) -> packet.write(buf),
+            IModPacket::write,
             (buf) -> IModPacket.decode(packetClass, buf),
             (packet, context) -> {
                 final NetworkEvent.Context ctx = context.get();
@@ -52,7 +52,6 @@ public class ForgeNetworkHelper implements INetworkHelper {
     private static Player playerFor(final NetworkEvent.Context ctx, final PacketDirection direction) {
         return (direction == PacketDirection.C2S)
             ? ctx.getSender()
-            // Guarded so that a dedicated server never class-loads Minecraft.
             : DistExecutor.safeCallWhenOn(Dist.CLIENT, () -> ForgeClientNetworking::localPlayer);
     }
 
