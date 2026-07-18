@@ -1,0 +1,302 @@
+# Genshin Instruments — 1.20.1 Multiloader Migration Plan
+
+**Decision: vanilla MultiLoader-Template. No Architectury (not the API, not the Loom fork, not the hybrid).**
+
+Rationale in `scratchpad/architectury-research.md`. Short version: the loader-bound code is only ~950 LOC
+(Forge) / ~1140 LOC (Fabric) in ~15 isolated seams; the mod already ships its own event/tab/packet
+abstractions that Architectury cannot express; Forge currently has **zero** runtime deps and Architectury API
+would break that; and the template's Forge module runs on `net.neoforged.moddev.legacyforge`, the same plugin
+family that builds NeoForge on later branches — so this build logic carries forward to every future branch.
+
+Scope: **1.20.1 = two loaders (Forge + Fabric).** No Quilt code exists anywhere. NeoForge starts at 1.20.5.
+
+### Does "more loaders, more versions later" change the verdict? No — it reinforces it.
+
+- **NeoForge** is the case that matters, and the template already wins it: its Forge module runs
+  `net.neoforged.moddev.legacyforge`, the *same plugin family* as `net.neoforged.moddev`. A `neoforge/` module
+  on later branches is a near-copy of `../forge`, and the `buildSrc` convention plugins carry over untouched.
+  Under Architectury you'd instead be on a Loom fork for all three loaders, permanently off the toolchain
+  NeoForge itself ships.
+- **Quilt costs ~zero either way** — quilt-loader loads Fabric mods natively, so "Quilt support" is a
+  `quilt.mod.json` and a CurseForge tag, not a module. It is not an argument for Architectury.
+- **More versions makes Architectury's downside worse, not better.** Each new MC version gates on
+  architectury-loom *and* architectury-api shipping before you can start; historically weeks of lag. With
+  ~10 live branches, that's ~10 blocked branches from one upstream stall, and one Loom-fork regression breaks
+  all of them at once. The vanilla path's per-version cost is `../gradle.properties` edits plus genuine MC API
+  breaks — which you pay under Architectury too.
+- **On 1.21+ the divergence *shrinks*.** Forge fades, branches become common + fabric + neoforge, and
+  NeoForge's API shapes are close enough to Forge's that most `forge/*Impl` files port with import swaps. The
+  15-seam `platform/` layer is the thing that scales here — it is loader-count-agnostic by construction, and
+  adding a loader means implementing 15 known interfaces, with the compiler enumerating them for you.
+
+The one thing to genuinely re-evaluate later: if you ever add a 4th+ loader **and** the seam count grows past
+~30, revisit. At 15 seams and 3 loaders, hand-rolled wins.
+
+---
+
+## Design principles (so this is pleasant to work in)
+
+1. **Common owns the mod. Loaders own the plumbing.** A loader module should contain only: entrypoint,
+   `*Impl` service classes, event-bus bridges, mixins. If real mod logic ends up in `../forge` or `../fabric`,
+   that's a bug in the abstraction.
+2. **One chokepoint: `platform/Services.java`.** Every platform capability is reached as
+   `Services.REGISTRY.of(...)`, `Services.NETWORK.sendToServer(...)`. No scattered `ServiceLoader.load()`.
+3. **Interfaces, not string-convention codegen.** Moving a class breaks the *compile*, not the runtime.
+4. **Fabric's version is canonical where the two diverged** — its abstractions are already loader-neutral.
+5. **Unify on `@Environment` in common, backed by a real client source set.** See "Side separation" below.
+6. **Package stays `com.cstav.genshinstrument` for all common code** so `evenmoreinstruments` imports don't
+   move. Loader code lives under `.fabric` / `.forge`.
+
+---
+
+## Side separation (client/server)
+
+All three things asked for here are worth doing.
+
+### ✅ `@Environment` in common, on both loaders — yes, and it costs nothing
+
+`net.fabricmc.api.Environment` is declared `@Retention(RetentionPolicy.CLASS)`. Class-retention annotations are
+**not** resolved by the JVM at runtime, so on Forge — where `net/fabricmc/api/Environment` does not exist —
+the annotation is silently skipped. No `NoClassDefFoundError`, no `TypeNotPresentException`. This is exactly
+why the cross-platform setups you've seen do it, and it does **not** require Architectury; Architectury merely
+*rewrites* `@Environment`→`@OnlyIn` as a nicety.
+
+Wiring: add to `common/build.gradle`
+
+```groovy
+compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
+```
+
+`compileOnly`, so nothing leaks into the published jar. Common keeps all 85 `@Environment` annotations
+verbatim from the Fabric source — which means **Phase 1's annotation-stripping pass disappears entirely**,
+and the Fabric tree copies over untouched. Forge's `*Impl` classes keep using `@OnlyIn` locally if you prefer;
+inside `forge/` either works.
+
+Caveat, stated plainly: on 1.20.1 **neither annotation is enforced**. Forge stopped stripping client classes,
+and Fabric only strips in production remap. They are documentation. Real enforcement is the next item.
+
+### ✅ Source-set split — yes, and it's the actual win
+
+Restructure common as:
+
+```
+common/src/main/java/…      # server-safe + shared
+common/src/client/java/…    # the ~90 GUI/MIDI/screen files
+```
+
+Wiring is small because the template consumes common by **source inclusion**, not by jar:
+
+1. `common/build.gradle` — declare a `client` source set, and expose it as a new consumable configuration
+   `commonClientJava` alongside the existing `commonJava`/`commonResources` artifacts.
+2. `buildSrc/multiloader-loader.gradle` — add a resolvable `commonClientJava` and append it to
+   `compileJava.source`, `javadoc.source`, `sourcesJar`, mirroring the existing `commonJava` block.
+
+**Where the enforcement actually comes from:** `common`'s own build uses
+`net.neoforged.moddev.legacyforge` with a *merged* client+server MC artifact, so `common:compileJava` alone
+can't catch a stray client import. Get the guarantee from Fabric instead — enable Loom's native split:
+
+```groovy
+loom { splitEnvironmentSourceSets() }
+```
+
+in `fabric/build.gradle`, feeding `commonJava` to `sourceSets.main` and `commonClientJava` to
+`sourceSets.client`. Loom gives `sourceSets.main` a genuinely **server-only** Minecraft classpath, so any
+client reference from server-side common becomes a **compile error on the Fabric module**. Fabric becomes the
+oracle: if `./gradlew :fabric:build` is green, common's side separation is provably correct — and that
+guarantee transfers to Forge and to every future NeoForge module for free. `fabric.mod.json` then splits its
+entrypoints into `main` / `client` blocks accordingly.
+
+This subsumes the annotations: `@Environment` becomes redundant documentation once directories enforce it.
+Keep both — the annotation reads well at the call site, the source set is what actually holds the line.
+
+Cost: ~half a day of build wiring, and moving ~90 files. Do it in **Phase 1.5**, after common lands and before
+the platform seams — the seam interfaces then land on the correct side from the start
+(`platform/client/IClientHelper` etc. belong in `src/client`).
+
+### ✅ Separate server-only jar — yes. Earlier reasoning was wrong.
+
+The first pass of this plan argued against it on the grounds that stripping client *classes* saves nothing.
+That was the wrong thing to measure. Actual resource footprint:
+
+| Path | Size | Needed by dedicated server |
+|---|---:|---|
+| `assets/…/sounds/` | **7.0 MB** | no |
+| `assets/…/textures/` | 304 KB | no |
+| `assets/…/models/` | 88 KB | no |
+| `assets/…/lang/` | 44 KB | no — servers send translation *keys*, clients resolve them |
+| `data/` | 128 KB | **yes** (advancements, tags, recipes) |
+| **total** | **7.6 MB** | **~130 KB** |
+
+A server jar is **~98% smaller**. For a sound-heavy instrument mod that is the whole jar, and the argument
+compounds exactly as you say across Genshin Instruments + Even More Instruments — an admin running both drops
+double-digit MB. That matters for paid server hosting, modpack server-pack downloads, and container images.
+Concede the point; CurseForge's server-pack designation and Modrinth's per-version environment flags are
+adequate UX, and you're the one publishing.
+
+**Build it by excluding resources, not classes.** `serverJar` = `jar` minus `assets/**`. Keep every class,
+including client ones:
+
+- Nothing to trim from the entrypoint lists, so no `NoClassDefFoundError` risk from a half-stripped graph.
+- The Fabric `client` source set already gates client classes behind a client-only entrypoint, so they are
+  loaded on a dedicated server exactly never — they're inert bytes, and they're the cheap part anyway.
+- Excluding `assets/**` is a one-line, obviously-correct rule with no cross-class reachability analysis behind
+  it. Excluding classes is not.
+
+The failure mode of someone running a server jar on a client is then *loud and immediate* — missing sound and
+texture resources, not subtly-degraded behaviour — which is the right way for that mistake to surface.
+
+Implement as a `serverJar` task in `../buildSrc/src/main/groovy/multiloader-loader.gradle` so both loader
+modules inherit it, and so the whole thing lifts into the EMI repo unchanged. Artifact naming:
+`${mod_id}-${loader}-${minecraft_version}-${version}-server.jar`. **Phase 5 work** — it depends on nothing
+except a working build, so it can't block anything.
+
+---
+
+## Phase 0 — Baseline the template *(half a day)*
+
+Get a green build before a single line of mod code lands.
+
+1. `../gradle.properties`: `group=com.cstav`, `mod_id=genshinstrument`, `mod_name`, `mod_author=StavWasPlayZ`,
+   `version`, `description`, `license`. Add `forgeconfigapiport_version=8.0.0`.
+2. `../settings.gradle`: `rootProject.name = 'Genshin-Instruments-Multiloader'`.
+3. **Add every new key to the `expandProps` map** in `../buildSrc/src/main/groovy/multiloader-common.gradle` —
+   silent-failure trap #1. `fabric.mod.json`'s `id` is not expandable; set it by hand.
+4. `../common/build.gradle`: `compileOnly` on Forge Config API Port's `-common` artifact (common code uses
+   `ForgeConfigSpec` directly). `../fabric/build.gradle`: `modApi` the `-fabric` artifact.
+5. Run `./gradlew build` and both `runClient` configs on the untouched example mod. **Do not proceed until
+   both loaders launch.**
+
+**Gate: vanilla template builds and runs on both loaders.**
+
+## Phase 1 — Land common, verbatim, from Fabric *(1 day)*
+
+Fabric is the donor because its abstractions are already loader-neutral.
+
+1. Copy all 123 shared files from the Fabric repo into `common/src/main/java/com/cstav/genshinstrument/`.
+2. Copy `src/main/resources` wholesale (assets, data, lang, sounds.json, advancements, tags) into
+   `../common/src/main/resources`. Exclude `fabric.mod.json` and the mixin configs.
+3. **Keep every `@Environment(EnvType.CLIENT)` as-is** — `compileOnly fabric-loader` in common makes them
+   compile, and class retention makes them harmless on Forge. No stripping pass.
+4. **Mechanical pass:** delete every `net.fabricmc.*` loader import *except* `net.fabricmc.api.{EnvType,
+   Environment}`; leave the call sites broken. The compiler is now your worklist.
+5. Rename `client/gui/screen/instrument/ukelele/` → `ukulele/` (Fabric spelling already correct — verify).
+   Keep `GloriousDrumNoteLabel` at Fabric's `client/config/enumType/label/`.
+
+**Gate: `common` compiles except for the ~15 known platform seams. Note the exact error list — it *is* the
+Phase 2 checklist.**
+
+## Phase 1.5 — Split the client source set *(half a day)*
+
+Do this **before** Phase 2, so the seam interfaces land on the correct side from the start.
+
+1. `../common/build.gradle`: declare the `client` source set; expose `commonClientJava` as a consumable
+   configuration next to the existing `commonJava`/`commonResources` artifacts.
+2. `../buildSrc/src/main/groovy/multiloader-loader.gradle`: add the resolvable `commonClientJava` and append
+   it to `compileJava.source`, `javadoc.source`, and `sourcesJar` — mirror the existing `commonJava` block.
+3. `../fabric/build.gradle`: `loom { splitEnvironmentSourceSets() }`; feed `commonJava` → `sourceSets.main`,
+   `commonClientJava` → `sourceSets.client`. Split `fabric.mod.json` entrypoints into `main` / `client`.
+4. Move the ~90 GUI/MIDI/screen files (everything under `client/`) to `common/src/client/java/`.
+5. `../forge/build.gradle` consumes both configurations into its single source set — 1.20.1 Forge has no
+   split, and needs none; Fabric is where the rule is enforced.
+
+**Gate: `./gradlew :fabric:build` green. That is the proof that no server-path class references client code —
+a property Forge and future NeoForge modules then inherit for free.**
+
+## Phase 2 — Build the platform layer *(2 days — the core of the work)*
+
+Create `common/.../platform/` with interfaces only, each loaded through `Services`. One PR-sized commit per
+seam, in this order (dependency-ordered — earlier ones unblock later ones):
+
+| # | Seam | Interface | Forge backend | Fabric backend |
+|---|---|---|---|---|
+| 1 | Platform basics | `IPlatformHelper` — `isClient`, `isDev`, `isModLoaded`, `configDir` | `FMLEnvironment`, `ModList` | `FabricLoader` |
+| 2 | **Registries** | `IRegistryHelper` → `RegistrationProvider<T>` returning `Supplier<T>` | `DeferredRegister` + `RegistryObject` | `Registry.register`, wrapped in a `Supplier` |
+| 3 | Config | `IConfigHelper.register(type, spec)` | `ModLoadingContext.registerConfig` | `ForgeConfigRegistry` |
+| 4 | Networking | `INetworkHelper` — `register(class, dir)`, `sendToServer`, `sendToClient` | `SimpleChannel` + `PacketDistributor` | `Server/ClientPlayNetworking` |
+| 5 | Entity data | `IEntityDataHelper` — `isOpen/setOpen/getHand/isItem` | Capability (`InstrumentOpenProvider`) | `EntityNBTInjector` mixin + `IEntityModData` |
+| 6 | Creative tabs | `addToTab(priority, key, item, appearsBefore)` — **Fabric's API, verbatim** | `BuildCreativeModeTabContentsEvent` | `ItemGroupEvents.modifyEntriesEvent` |
+| 7 | Game events | `ClientEvents`/`ServerEvents` bodies in common; loaders only *bridge* | `@SubscribeEvent` bridge class | `ServerTickEvents` etc. bridge class |
+| 8 | Keybinds | `IClientHelper.registerKey(KeyMapping)` | `RegisterKeyMappingsEvent` (+ conflict context) | `KeyBindingHelper` |
+| 9 | Reload listener | `IClientHelper.registerReloadListener(...)` | `RegisterClientReloadListenersEvent` | `ResourceManagerHelper` |
+| 10 | Model predicates | `IClientHelper.registerModelPredicate(...)` | `ModItemPredicates` | `ItemRendererMixin` |
+| 11 | Extra models | `IClientHelper.registerExtraModel(...)` | `ModelEvent` | `ModelBakeryMixin` |
+| 12 | Item arm pose | `IItemPoseHelper` / common `ItemPoseModifier` | `IClientItemExtensions` | `InstrumentAnimMixin` |
+| 13 | Dist execution | `Services.PLATFORM.runOnClient(Supplier<Runnable>)` | `DistExecutor` | `EnvType` check |
+| 14 | Config screen | *loader-only, no interface* | `ConfigScreenHandler` | ModMenu `ModMenuApi` |
+| 15 | Perspective model swap | `IModelHelper.registerPerspectiveOverride(item, perspectives, model)` | `ModelEvent` + `BakedModel#applyTransform` | `ItemRendererMixin` |
+
+Registries (#2) is the biggest mechanical edit — it forces `.get()` on every use site across `GIItems`,
+`ModBlocks`, `ModBlockEntities`, `GISounds`, `ModCriteria`. **Do it as one deliberate pass**, not drip-fed.
+
+**Gate: `common` compiles clean. Both loader modules compile with all `*Impl` + `META-INF/services` wired.**
+
+## Phase 3 — Reconcile the real divergences *(1 day)*
+
+These are genuine behavioural differences, not API differences. Each needs a decision, not a mechanical edit.
+
+1. **`InstrumentPlayedEvent` (227 diff-lines).** Adopt Fabric's `ModEvent`/`EventArgs` model into common.
+   Same for `HeldNoteSoundPlayedEvent`, `NoteSoundPlayedEvent`, `MidiEvent`,
+   `InstrumentOpenStateChangedEvent`. **This is a breaking change for Forge-side addons** — coordinate with
+   the `evenmoreinstruments` author and bump the major version.
+2. **`GICreativeModeTabs`.** Port Fabric's priority API to common unchanged. Its javadoc encodes a cross-mod
+   contract ("0 is designated to the GI mod, 1 to EMI"). Forge gains a feature it never had. Do not simplify.
+3. **`NoteRing.java` — resolved: Fabric bug, Forge is correct.** `isForeign` is read by
+   `NoteRing.playAnim()` and by `HeldNoteRing.playAnim()` (4-way alpha branch), but Fabric's constructor never
+   assigns it, so it is permanently `false` — foreign (other players') note rings render at the local-player
+   alpha on Fabric. Not a loader difference; nothing to isolate. **Take Forge's line into common** and note the
+   Fabric-side visual fix in the changelog.
+4. **`ServerUtil.java`** is Forge-only; Fabric split the logic into `InstrumentEntityData` + inline code.
+   Merge into one common util.
+5. **Nightwind Horn models — resolved: unify, resources stay 100% common.** Diagnosis confirmed: Forge's
+   `nightwind_horn.json` uses `"loader":"genshinstrument:separate_transforms"` to swap in the flat
+   `nightwind_horn_item` model for `gui`/`ground`/`fixed` perspectives. That `loader` key is a Forge-only JSON
+   extension with no vanilla equivalent, so Fabric hand-rolled `ModelBakeryMixin` + `ItemRendererMixin`
+   instead — and, notably, Fabric's JSON has **no perspective swap at all**, so the horn currently renders as
+   the full 3D model in inventory/item-frames there. That's a second live Fabric regression.
+
+   Fix: **common ships Fabric's plain vanilla JSON** (parent + `instrument_open` override — no `loader` key),
+   and the perspective swap becomes seam #15, `IModelHelper.registerPerspectiveOverride(item, perspectives,
+   modelLocation)`. Forge backs it with `BakedModel#applyTransform` via `ModelEvent` (no mixin needed —
+   keeps Forge's zero-mixin property); Fabric backs it with the existing `ItemRendererMixin`. The 3 divergent
+   JSONs collapse to one, `nightwind_horn_item` becomes a plain extra model registered through seam #11, and
+   `processResources` needs no per-loader overrides anywhere in the project.
+6. Fold Fabric-only hook events (`ModifyItemRendersModelEvent`, `PosePlayerArmEvent`,
+   `RegisterAdditionalModelsEvent`, `ModModels`) into common with a Forge backend.
+
+## Phase 4 — Verify *(1 day)*
+
+1. Both `runClient` + both `runServer` launch.
+2. Play each of the 5 instruments end-to-end; MIDI in; held notes; note rings.
+3. Config screen opens on both (ModMenu / Forge config UI).
+4. Keybinds register and conflict-check correctly.
+5. **Save-compat matrix — the highest-risk item.** Instrument-open state moved storage mechanism. Load a
+   world saved by the *old Forge jar* and by the *old Fabric jar*, on both new loaders. Check NBT keys in
+   `mixin/util/MixinConstants.java` against the old capability serialization.
+6. Nightwind Horn renders correctly in first-person, third-person, and in the GUI on both loaders.
+7. Creative tab ordering matches the old Fabric build.
+
+## Phase 5 — Cut over
+
+1. Add the `serverJar` task to `../buildSrc/src/main/groovy/multiloader-loader.gradle` (see "Side separation").
+   Verify a `-server` jar boots a dedicated server on both loaders and that a client can join it.
+2. Archive the two source repos (README pointer to the multiloader repo). Don't delete.
+3. Publish under a **major version bump** — the event API break is real.
+4. Changelog must call out: Forge event API change, `ukelele`→`ukulele`, Forge gaining the tab priority API,
+   the two Fabric visual fixes (`NoteRing.isForeign`, Nightwind Horn GUI model), and the new server jars.
+5. On CurseForge, attach the `-server` jars via the server-pack designation; on Modrinth, flag their
+   environment as server-only.
+
+---
+
+## Known traps
+
+- `expandProps` in `multiloader-common.gradle` must list every `../gradle.properties` key you add.
+- `common` is consumed by **source inclusion**, not jar-in-jar — it compiles *twice* against two remapped MC
+  artifacts. A loader import in common breaks the *other* loader's build, sometimes confusingly.
+- Access transformers, if ever added, go at `common/src/main/resources/META-INF/accesstransformer.cfg` so both
+  `common` and `forge` pick them up. `validateAccessTransformers = true` is already set.
+- Fabric keeps a hard dep on Forge Config API Port. Already true today; no regression.
+- Fabric's 4 mixins stay entirely in `../fabric`. Common must never reference them except via
+  `IEntityDataHelper`.
+
+**Estimated total: ~6.5 working days.**
