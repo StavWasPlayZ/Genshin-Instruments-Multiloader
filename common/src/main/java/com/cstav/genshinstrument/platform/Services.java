@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.services.IClientHelper;
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
 import com.cstav.genshinstrument.platform.services.INetworkHelper;
 import com.cstav.genshinstrument.platform.services.IPlatformHelper;
@@ -31,6 +32,7 @@ public class Services {
     private static final Supplier<IRegistryHelper> REGISTRY = lazy(IRegistryHelper.class);
     private static final Supplier<IConfigHelper> CONFIG = lazy(IConfigHelper.class);
     private static final Supplier<INetworkHelper> NETWORK = lazy(INetworkHelper.class);
+    private static final Supplier<IClientHelper> CLIENT = lazy(IClientHelper.class);
 
     public static IPlatformHelper platform() {
         return PLATFORM.get();
@@ -43,6 +45,12 @@ public class Services {
     }
     public static INetworkHelper network() {
         return NETWORK.get();
+    }
+    /**
+     * Client-only. Never call this from code a dedicated server reaches.
+     */
+    public static IClientHelper client() {
+        return CLIENT.get();
     }
 
 

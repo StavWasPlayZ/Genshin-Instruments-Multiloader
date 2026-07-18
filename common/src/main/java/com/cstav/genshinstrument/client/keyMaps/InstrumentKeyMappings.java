@@ -3,6 +3,7 @@ package com.cstav.genshinstrument.client.keyMaps;
 import org.lwjgl.glfw.GLFW;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
@@ -19,13 +20,13 @@ public class InstrumentKeyMappings {
     public static void load() {}
 
     public static final KeyMapping
-        TRANSPOSE_UP_MODIFIER = KeyBindingHelper.registerKeyBinding(
+        TRANSPOSE_UP_MODIFIER = Services.client().registerKey(
             new KeyMapping(CATEGORY+".transpose_up_modifier",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_ALT
             , CATEGORY)
         ),
-        TRANSPOSE_DOWN_MODIFIER = KeyBindingHelper.registerKeyBinding(
+        TRANSPOSE_DOWN_MODIFIER = Services.client().registerKey(
             new KeyMapping(CATEGORY+".transpose_down_modifier",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_LEFT_ALT
