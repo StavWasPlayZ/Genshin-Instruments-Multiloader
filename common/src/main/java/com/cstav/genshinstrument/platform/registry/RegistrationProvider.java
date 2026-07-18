@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 /**
  * A handle for registering objects into one Minecraft registry, under one mod ID.
  * <p>
- * Obtain one through {@code Services.REGISTRY.provider(...)}.
+ * Obtain one through {@code Services.registry().provider(...)}.
  * <p>
  * Registration is always <i>deferred</i> in shape, even where a loader could do it
  * eagerly: {@link #register} takes a factory and hands back a {@link Supplier}, which

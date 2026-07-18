@@ -6,23 +6,57 @@ import com.cstav.genshinstrument.platform.services.IPlatformHelper;
 import com.cstav.genshinstrument.platform.services.IRegistryHelper;
 
 import java.util.ServiceLoader;
+import java.util.function.Supplier;
 
 /**
  * The single chokepoint through which all platform-specific behavior is reached.
  * <p>
- * Every platform capability is a field on this class, so that call sites read as
- * {@code Services.PLATFORM.isModLoaded(...)} and never touch {@link ServiceLoader}
+ * Every platform capability is an accessor on this class, so that call sites read as
+ * {@code Services.platform().isModLoaded(...)} and never touch {@link ServiceLoader}
  * themselves. Implementations live in the loader modules under
  * {@code com.cstav.genshinstrument.fabric} / {@code .forge} and are bound through
  * {@code META-INF/services}.
+ * <p>
+ * Services resolve <i>lazily</i>, on first use. This matters for the client-only
+ * services: on Fabric their implementations live in the client source set, so a
+ * dedicated server has no provider for them at all. Resolving eagerly would fail
+ * the server on services it was never going to call.
  *
  * @author StavWasPlayZ
  */
 public class Services {
 
-    public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
-    public static final IRegistryHelper REGISTRY = load(IRegistryHelper.class);
-    public static final IConfigHelper CONFIG = load(IConfigHelper.class);
+    private static final Supplier<IPlatformHelper> PLATFORM = lazy(IPlatformHelper.class);
+    private static final Supplier<IRegistryHelper> REGISTRY = lazy(IRegistryHelper.class);
+    private static final Supplier<IConfigHelper> CONFIG = lazy(IConfigHelper.class);
+
+    public static IPlatformHelper platform() {
+        return PLATFORM.get();
+    }
+    public static IRegistryHelper registry() {
+        return REGISTRY.get();
+    }
+    public static IConfigHelper config() {
+        return CONFIG.get();
+    }
+
+
+    /**
+     * Wraps {@link #load} in a supplier that resolves once, on first call.
+     */
+    private static <T> Supplier<T> lazy(final Class<T> clazz) {
+        return new Supplier<>() {
+            private T instance;
+
+            @Override
+            public synchronized T get() {
+                if (instance == null)
+                    instance = load(clazz);
+
+                return instance;
+            }
+        };
+    }
 
     /**
      * Loads the loader-provided implementation of the given service interface.

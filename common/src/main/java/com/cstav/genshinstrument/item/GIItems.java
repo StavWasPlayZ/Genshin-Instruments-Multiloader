@@ -16,7 +16,7 @@ import static com.cstav.genshinstrument.networking.packet.instrument.util.Instru
 public class GIItems {
 
     private static final RegistrationProvider<Item> ITEMS =
-        Services.REGISTRY.provider(Registries.ITEM, GInstrumentMod.MODID);
+        Services.registry().provider(Registries.ITEM, GInstrumentMod.MODID);
 
     public static final Supplier<Item>
         WINDSONG_LYRE = register("windsong_lyre", () ->

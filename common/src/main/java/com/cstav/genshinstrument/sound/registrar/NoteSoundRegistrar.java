@@ -30,7 +30,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      * not per-instrument.
      */
     private static final RegistrationProvider<SoundEvent> SOUND_EVENTS =
-        Services.REGISTRY.provider(Registries.SOUND_EVENT, GInstrumentMod.MODID);
+        Services.registry().provider(Registries.SOUND_EVENT, GInstrumentMod.MODID);
 
     private static final HashMap<ResourceLocation, NoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
     public static NoteSound[] getSounds(final ResourceLocation baseSoundName) {

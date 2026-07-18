@@ -39,7 +39,7 @@ public class ClientInitiator {
     
 	public static void initClient() {
 		GIPacketHandler.registerClientPackets();
-		Services.CONFIG.register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
+		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
 		
 		ClientEvents.register();
 
