@@ -42,6 +42,25 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Fabric'
+                url = 'https://maven.fabricmc.net/'
+            }
+        }
+        // common needs fabric-loader compileOnly for @Environment; Loom adds this itself in :fabric.
+        filter { includeGroupAndSubgroups('net.fabricmc') }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Fuzs Mod Resources'
+                url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+            }
+        }
+        filter { includeGroup('fuzs.forgeconfigapiport') }
+    }
 }
 
 // Declare capabilities on the outgoing configurations.
@@ -98,7 +117,8 @@ processResources {
             "forge_version": forge_version,
             "forge_loader_version_range": forge_loader_version_range,
             'credits'                      : credits,
-            'java_version'                 : java_version
+            'java_version'                 : java_version,
+            'forgeconfigapiport_version'   : forgeconfigapiport_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {
