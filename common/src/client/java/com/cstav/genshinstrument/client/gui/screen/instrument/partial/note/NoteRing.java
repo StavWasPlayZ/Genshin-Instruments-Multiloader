@@ -24,6 +24,7 @@ public class NoteRing {
 
     public NoteRing(final NoteButton noteButton, final boolean isForeign) {
         this.noteButton = noteButton;
+        this.isForeign = isForeign;
         ringAnimation = new RingAnimationController(.3, 40, this);
     }
     public void playAnim() {
