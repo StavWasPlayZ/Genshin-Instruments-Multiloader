@@ -641,6 +641,10 @@ Architectury Loom.
 - Architectury API is a new required dependency on both loaders.
 - `InitiatorID.type` is an `InitiatorID.Type` enum (`ENTITY`, `OTHER`), not a free-form string.
   The wire format is unchanged (`entity` / `other`); unknown types are rejected.
+- Legacy instrument styler format removed: `get/setNoteTheme`, `get/setPressedNoteTheme`,
+  `get/setLabelTheme`, `get/setNoteRingTheme`, `getColorTheme`, `getTheme(T, T)`. **Resource-pack
+  break:** packs still on the old keys (`note_theme`, `label_theme`, ...) fall back to default
+  colors, with a warning in the log.
 
 **Merged after Phase 1.5.** The migration was written on the pre-Phase-1.5 tree and rebased onto
 it, which superseded two Phase 1.5 pieces: `ClientServices` is gone (its only service,
