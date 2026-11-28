@@ -49,6 +49,7 @@ public class GenshinConsentScreen extends WarningScreen {
     protected void init() {
         final Button acknowledgeButton = Button.builder(CommonComponents.GUI_ACKNOWLEDGE, (button) -> {
             ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.set(true);
+            ModClientConfigs.CONFIGS.save();
             minecraft.setScreen(previousScreen);
         }).build();
 
