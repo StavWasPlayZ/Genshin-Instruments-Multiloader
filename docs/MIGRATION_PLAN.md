@@ -263,6 +263,22 @@ These are genuine behavioural differences, not API differences. Each needs a dec
 6. Fold Fabric-only hook events (`ModifyItemRendersModelEvent`, `PosePlayerArmEvent`,
    `RegisterAdditionalModelsEvent`, `ModModels`) into common with a Forge backend.
 
+## Phase 3.5 — Triage the old repos' GitHub issues
+
+The donor repos are archived, but their issue trackers still hold known bugs. Before Phase 4, go
+through the open (and recently closed) issues of `Genshin-Instruments`, `Genshin-Instruments-Fabric`
+and `Genshin-Instruments-NeoForge`, and for each one decide: already fixed by the port, fix here, or
+out of scope. Check later-version branches for fixes that were never backported to 1.20.1 (the
+remote-player open-state sync was one).
+
+Open bug reports as of 2026-11-28:
+
+- `Genshin-Instruments#30` — crash when opening MIDI settings after disconnecting the selected device (1.20.1).
+- `Genshin-Instruments#26` — repeated acknowledgement at game restart.
+- `Genshin-Instruments-Fabric#6` — client crash when the instrument is removed while its settings screen is open.
+
+Also skim `Genshin-Instruments#21` (public TODO list) for bug items.
+
 ## Phase 4 — Verify *(1 day)*
 
 1. Both `runClient` + both `runServer` launch.
