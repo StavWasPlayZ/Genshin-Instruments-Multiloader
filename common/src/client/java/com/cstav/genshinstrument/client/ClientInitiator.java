@@ -1,5 +1,6 @@
 package com.cstav.genshinstrument.client;
 
+import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.InstrumentScreenRegistry;
 import com.cstav.genshinstrument.client.gui.screen.instrument.djemdjemdrum.DjemDjemDrumScreen;
@@ -11,11 +12,13 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.gui.screen.instrument.ukulele.UkuleleScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.vintagelyre.VintageLyreScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.windsonglyre.WindsongLyreScreen;
+import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.event.ClientEvents;
 import com.cstav.genshinstrument.item.ModItemPredicates;
 import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.util.ClientBridge;
+import dev.architectury.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.config.ModConfig;
 
@@ -40,6 +43,7 @@ public class ClientInitiator {
 		ClientBridge.install(new ClientBridgeImpl());
 
 		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
+		Platform.getMod(GInstrumentMod.MODID).registerConfigurationScreen(GridInstrumentOptionsScreen::new);
 		
 		ClientEvents.register();
 

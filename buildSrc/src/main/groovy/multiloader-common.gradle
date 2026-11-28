@@ -150,8 +150,7 @@ processResources {
             'credits'                      : credits,
             'java_version'                 : java_version,
             'forgeconfigapiport_version'   : forgeconfigapiport_version,
-            'architectury_version'         : architectury_version,
-            'modmenu_version'              : modmenu_version
+            'architectury_version'         : architectury_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {
