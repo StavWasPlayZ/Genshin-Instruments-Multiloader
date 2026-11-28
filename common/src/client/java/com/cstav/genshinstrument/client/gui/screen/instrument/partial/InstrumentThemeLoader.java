@@ -153,10 +153,8 @@ public class InstrumentThemeLoader {
     }
 
     private void loadColorTheme(final JsonObject theme) {
-        if (!theme.has("label") || !theme.has("note")) {
-            loadLegacyTheme(theme);
-            return;
-        }
+        if (theme.has("note_theme"))
+            LOGGER.warn("Instrument {} uses the removed legacy styler format; its colors will be ignored", instrumentId);
 
         setPressStatedTheme(theme, "note",
             this::setRawNotePressed, this::setNoteReleased,
@@ -183,21 +181,6 @@ public class InstrumentThemeLoader {
         pressConsumer.accept(getTheme(pressThemes, "pressed", defPress));
         releaseConsumer.accept(getTheme(pressThemes, "released", defRelease));
     }
-
-    @Deprecated(forRemoval = true)
-    private void loadLegacyTheme(final JsonObject theme) {
-        LOGGER.warn("The active resourcepack is using the legacy instrument styler format on instrument {}!", instrumentId);
-        LOGGER.warn("The format is deprecated and will be left unsupported, and should be migrated to the new format.");
-        LOGGER.warn("Please update your pack, contact the author of it, or visit the Genshin Instruments GitHub repository to learn more."); //TODO add link to resourcepack wiki page
-
-        setNoteTheme(getTheme(theme, "note_theme", Color.BLACK));
-        setLabelTheme(getTheme(theme, "label_theme", Color.BLACK));
-        setPressedNoteTheme(getTheme(theme, "note_pressed_theme", DEF_PRESSED_THEME));
-        setNoteRingTheme(getTheme(theme, "note_ring_theme", rawLabelReleased));
-
-        setLabelPressed(rawNotePressed);
-    }
-
 
     /**
      * @param propertyName The name of the RGB array representation within {@code theme}
@@ -396,58 +379,5 @@ public class InstrumentThemeLoader {
     public void setRawNoteRing(Color noteRingTheme) {
         this.rawNoteRing = noteRingTheme;
     }
-
-
-
-    /* --------- Legacy Styler Properties --------- */
-    //#region TODO remove in v6.0
-
-    @Deprecated(forRemoval = true)
-    public Color getNoteTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawLabelReleased);
-    }
-    @Deprecated(forRemoval = true)
-    public void setNoteTheme(Color noteTheme) {
-        this.rawLabelReleased = noteTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    public Color getPressedNoteTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawNotePressed);
-    }
-    @Deprecated(forRemoval = true)
-    public void setPressedNoteTheme(Color pressedNoteTheme) {
-        this.rawNotePressed = pressedNoteTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    public Color getLabelTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawNoteReleased);
-    }
-    @Deprecated(forRemoval = true)
-    public void setLabelTheme(Color labelTheme) {
-        this.rawNoteReleased = labelTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    public Color getNoteRingTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawNoteRing);
-    }
-    @Deprecated(forRemoval = true)
-    public void setNoteRingTheme(Color noteRingTheme) {
-        this.rawNoteRing = noteRingTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    protected Color getColorTheme(final NoteButton noteButton, final Color theme) {
-        return getTheme(theme, Color.BLACK);
-    }
-
-    @Deprecated(forRemoval = true)
-    protected <T> T getTheme(final T theme, final T def) {
-        return (theme == null) ? def : theme;
-    }
-
-    //#endregion
 
 }
