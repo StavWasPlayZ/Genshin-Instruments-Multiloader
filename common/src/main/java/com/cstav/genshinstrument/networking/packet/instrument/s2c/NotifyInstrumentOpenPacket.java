@@ -96,7 +96,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
         }
 
         InstrumentOpenStateChangedEvent.EVENT.invoker().onOpenStateChanged(
-            new InstrumentOpenStateChangedEventArgs(isOpen, player, pos, hand)
+            new InstrumentOpenStateChangedEventArgs(isOpen, _player, pos, hand)
         );
     }
     
