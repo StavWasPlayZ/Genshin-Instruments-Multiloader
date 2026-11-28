@@ -2,64 +2,42 @@ package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
-import com.cstav.genshinstrument.platform.services.ICreativeTabHelper;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
-import com.cstav.genshinstrument.platform.services.INetworkHelper;
-import com.cstav.genshinstrument.platform.services.IPlatformHelper;
-import com.cstav.genshinstrument.platform.services.IRegistryHelper;
 
 import java.util.ServiceLoader;
 import java.util.function.Supplier;
 
 /**
- * The single chokepoint through which all platform-specific behavior is reached.
+ * The single chokepoint for the platform-specific behavior that Architectury API does
+ * not cover. Everything else goes through Architectury directly.
  * <p>
- * Every platform capability is an accessor on this class, so that call sites read as
- * {@code Services.platform().isModLoaded(...)} and never touch {@link ServiceLoader}
+ * Every such capability is an accessor on this class, so that call sites read as
+ * {@code Services.config().register(...)} and never touch {@link ServiceLoader}
  * themselves. Implementations live in the loader modules under
  * {@code com.cstav.genshinstrument.fabric} / {@code .forge} and are bound through
  * {@code META-INF/services}.
  * <p>
- * Services resolve <i>lazily</i>, on first use. This matters for the client-only
- * services in {@code ClientServices}: on Fabric their implementations live in the client
- * source set, so a dedicated server has no provider for them at all. Resolving eagerly
- * would fail the server on services it was never going to call.
+ * Services resolve <i>lazily</i>, on first use.
  *
  * @author StavWasPlayZ
  */
 public class Services {
 
-    private static final Supplier<IPlatformHelper> PLATFORM = lazy(IPlatformHelper.class);
-    private static final Supplier<IRegistryHelper> REGISTRY = lazy(IRegistryHelper.class);
     private static final Supplier<IConfigHelper> CONFIG = lazy(IConfigHelper.class);
-    private static final Supplier<INetworkHelper> NETWORK = lazy(INetworkHelper.class);
     private static final Supplier<IEntityDataHelper> ENTITY_DATA = lazy(IEntityDataHelper.class);
-    private static final Supplier<ICreativeTabHelper> CREATIVE_TAB = lazy(ICreativeTabHelper.class);
 
-    public static IPlatformHelper platform() {
-        return PLATFORM.get();
-    }
-    public static IRegistryHelper registry() {
-        return REGISTRY.get();
-    }
     public static IConfigHelper config() {
         return CONFIG.get();
     }
-    public static INetworkHelper network() {
-        return NETWORK.get();
-    }
     public static IEntityDataHelper entityData() {
         return ENTITY_DATA.get();
-    }
-    public static ICreativeTabHelper creativeTab() {
-        return CREATIVE_TAB.get();
     }
 
 
     /**
      * Wraps {@link #load} in a supplier that resolves once, on first call.
      */
-    static <T> Supplier<T> lazy(final Class<T> clazz) {
+    private static <T> Supplier<T> lazy(final Class<T> clazz) {
         return new Supplier<>() {
             private T instance;
 

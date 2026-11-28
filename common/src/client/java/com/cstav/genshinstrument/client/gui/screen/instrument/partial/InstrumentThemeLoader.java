@@ -9,16 +9,19 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.platform.ClientServices;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+
+import dev.architectury.registry.ReloadListenerRegistry;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -183,7 +186,7 @@ public class InstrumentThemeLoader {
 
     @Deprecated(forRemoval = true)
     private void loadLegacyTheme(final JsonObject theme) {
-        LOGGER.warn("The active resourcepack is using the legacy instrument styler format on instrument "+instrumentId+"!");
+        LOGGER.warn("The active resourcepack is using the legacy instrument styler format on instrument {}!", instrumentId);
         LOGGER.warn("The format is deprecated and will be left unsupported, and should be migrated to the new format.");
         LOGGER.warn("Please update your pack, contact the author of it, or visit the Genshin Instruments GitHub repository to learn more."); //TODO add link to resourcepack wiki page
 
@@ -227,17 +230,30 @@ public class InstrumentThemeLoader {
         try {
             return getter.apply(element);
         } catch (Exception e) {
-            LOGGER.error("Error retrieving JSON property for "+instrumentId, e);
+            LOGGER.error("Error retrieving JSON property for {}", instrumentId, e);
             return def;
         }
     }
 
 
     private static void subscribeResourcesReloadEvent() {
-        ClientServices.client().registerReloadListener(
-            new ResourceLocation(GInstrumentMod.MODID, "instrument_theme_loaders"),
-            InstrumentThemeLoader::reload
-        );
+        final ResourceLocation id = new ResourceLocation(GInstrumentMod.MODID, "instrument_theme_loaders");
+
+        ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, new ResourceManagerReloadListener() {
+            @Override
+            public void onResourceManagerReload(final @NotNull ResourceManager resourceManager) {
+                InstrumentThemeLoader.reload(resourceManager);
+            }
+
+            /**
+             * Forge ignores the registry ID, so the listener names itself for the
+             * reload profiler and log. An anonymous class's default name is empty.
+             */
+            @Override
+            public @NotNull String getName() {
+                return id.toString();
+            }
+        }, id);
     }
 
 
@@ -256,7 +272,7 @@ public class InstrumentThemeLoader {
         final Optional<Resource> instrumentsMeta = resourceManager.getResource(INSTRUMENTS_META_LOC);
 
         if (instrumentsMeta.isEmpty()) {
-            LOGGER.warn("No instrument meta found for " + INSTRUMENTS_META_LOC + "!");
+            LOGGER.warn("No instrument meta found for {}!", INSTRUMENTS_META_LOC);
             return;
         }
 
@@ -268,7 +284,7 @@ public class InstrumentThemeLoader {
         } catch (Exception e) {}
 
         if (isGlobalThemed)
-            LOGGER.info("Instrument global themes enabled; loading all instrument resources from "+GLOBAL_LOC);
+            LOGGER.info("Instrument global themes enabled; loading all instrument resources from {}", GLOBAL_LOC);
     }
 
     private void performReload(final ResourceManager resourceManager) {
@@ -285,18 +301,18 @@ public class InstrumentThemeLoader {
                 for (final Consumer<JsonObject> listener : listeners)
                     listener.accept(styleInfo);
 
-                LOGGER.info("Loaded instrument style from already cached "+styleLocation + logSuffix);
+                LOGGER.info("Loaded instrument style from already cached {}{}", styleLocation, logSuffix);
                 return;
             }
 
         } catch (Exception e) {
-            LOGGER.error("Met an exception upon loading the instrument styler from "+styleLocation + logSuffix, e);
+            LOGGER.error("Met an exception upon loading the instrument styler from {}{}", styleLocation, logSuffix, e);
         }
 
         // Make sure styler exists
         final Optional<Resource> styler = resourceManager.getResource(styleLocation);
         if (styler.isEmpty()) {
-            LOGGER.error("Could not retrieve styler information from "+styleLocation+"!");
+            LOGGER.error("Could not retrieve styler information from {}!", styleLocation);
             return;
         }
 
@@ -309,10 +325,10 @@ public class InstrumentThemeLoader {
 
             CACHES.put(styleLocation, styleInfo);
         } catch (Exception e) {
-            LOGGER.error("Met an exception upon loading the instrument styler from "+styleLocation + logSuffix, e);
+            LOGGER.error("Met an exception upon loading the instrument styler from {}{}", styleLocation, logSuffix, e);
         }
 
-        LOGGER.info("Loaded and cached instrument style from "+styleLocation + logSuffix);
+        LOGGER.info("Loaded and cached instrument style from {}{}", styleLocation, logSuffix);
     }
 
 

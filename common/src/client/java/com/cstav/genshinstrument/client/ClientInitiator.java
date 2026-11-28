@@ -43,8 +43,7 @@ public class ClientInitiator {
 		
 		ClientEvents.register();
 
-		// Before anything that may pull in a theme, and early enough for Forge's
-		// one-shot reload listener registration event.
+		// Before anything that may pull in a theme
 		InstrumentThemeLoader.load();
 
 		ModItemPredicates.register();
