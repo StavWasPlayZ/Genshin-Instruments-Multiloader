@@ -196,6 +196,8 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
             ClientUtil.setShaderColor(Color.WHITE, .6f);
             renderInstrumentBackground(gui);
             ClientUtil.resetShaderColor();
+
+            RenderSystem.disableBlend();
         }
             
         super.renderInstrument(gui, pMouseX, pMouseY, pPartialTick);
