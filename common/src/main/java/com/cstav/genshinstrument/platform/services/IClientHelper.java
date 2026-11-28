@@ -1,5 +1,6 @@
 package com.cstav.genshinstrument.platform.services;
 
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
@@ -27,6 +28,15 @@ public interface IClientHelper {
      * @return the same mapping, for convenient field assignment
      */
     KeyMapping registerKey(KeyMapping key);
+
+    /**
+     * Registers a keybind that is only read while an {@link InstrumentScreen} is open.
+     *
+     * @return the same mapping, for convenient field assignment
+     */
+    default KeyMapping registerInstrumentKey(final KeyMapping key) {
+        return registerKey(key);
+    }
 
     /**
      * Registers a listener to run whenever client resources reload.
