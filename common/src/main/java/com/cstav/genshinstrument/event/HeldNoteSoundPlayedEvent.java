@@ -9,7 +9,6 @@ import com.cstav.genshinstrument.event.impl.ModEvent;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
-import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -33,7 +32,7 @@ public interface HeldNoteSoundPlayedEvent extends ModEvent<HeldNoteSoundPlayedEv
         /**
          * The ID of the sound initiator.
          * Can be used to access held sound instances from
-         * {@link HeldNoteSounds}.
+         * {@code HeldNoteSounds}.
          */
         public final InitiatorID initiatorID;
 

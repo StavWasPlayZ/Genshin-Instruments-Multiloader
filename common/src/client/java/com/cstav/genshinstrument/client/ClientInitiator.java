@@ -15,6 +15,7 @@ import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.event.ClientEvents;
 import com.cstav.genshinstrument.item.ModItemPredicates;
 import com.cstav.genshinstrument.platform.Services;
+import com.cstav.genshinstrument.util.ClientBridge;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.config.ModConfig;
 
@@ -36,6 +37,8 @@ public class ClientInitiator {
 
     
 	public static void initClient() {
+		ClientBridge.install(new ClientBridgeImpl());
+
 		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
 		
 		ClientEvents.register();

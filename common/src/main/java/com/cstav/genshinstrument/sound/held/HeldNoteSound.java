@@ -1,20 +1,16 @@
 package com.cstav.genshinstrument.sound.held;
 
-import com.cstav.genshinstrument.event.HeldNoteSoundPlayedEvent;
-import com.cstav.genshinstrument.event.HeldNoteSoundPlayedEvent.HeldNoteSoundPlayedEventArgs;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.HeldNoteSoundRegistrar;
+import com.cstav.genshinstrument.util.ClientBridge;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -62,12 +58,7 @@ public record HeldNoteSound(
     @Environment(EnvType.CLIENT)
     public void startPlaying(int notePitch, float volume, Entity initiator, BlockPos pos,
                              InitiatorID initiatorId, ResourceLocation instrumentId) {
-        new HeldNoteSoundInstance(
-            this, Phase.ATTACK,
-            notePitch, volume,
-            initiator, pos,
-            initiatorId, instrumentId
-        ).queueAndAddInstance();
+        ClientBridge.get().startPlaying(this, notePitch, volume, initiator, pos, initiatorId, instrumentId);
     }
     /**
      * A held note sound instance for 3rd party trigger
@@ -97,7 +88,7 @@ public record HeldNoteSound(
      */
     @Environment(EnvType.CLIENT)
     public void startPlaying(int notePitch, float volume, ResourceLocation instrumentId) {
-        startPlaying(notePitch, volume, Minecraft.getInstance().player, instrumentId);
+        startPlaying(notePitch, volume, ClientBridge.get().player(), instrumentId);
     }
 
 
@@ -113,56 +104,7 @@ public record HeldNoteSound(
     @Environment(EnvType.CLIENT)
     public void playFromServer(Optional<Integer> initiatorId, Optional<InitiatorID> oInitiatorId,
                                NoteSoundMetadata meta, HeldSoundPhase phase) {
-        final Player localPlayer = Minecraft.getInstance().player;
-        final Level level = localPlayer.level();
-
-        final InitiatorID _initiatorID = InitiatorID.getEither(initiatorId, oInitiatorId);
-
-        if (initiatorId.isPresent()) {
-            final Entity initiator = level.getEntity(initiatorId.get());
-
-            HeldNoteSoundPlayedEvent.EVENT.invoker().triggered(
-                new HeldNoteSoundPlayedEventArgs(initiator, this, meta, phase, _initiatorID)
-            );
-
-            // Don't play sound for ourselves
-            if (localPlayer.equals(initiator))
-                return;
-        }
-
-        HeldNoteSoundPlayedEvent.EVENT.invoker().triggered(
-            new HeldNoteSoundPlayedEventArgs(level, this, meta, phase, _initiatorID)
-        );
-
-        switch (phase) {
-            case ATTACK -> attackFromServer(_initiatorID, meta);
-            case RELEASE -> releaseFromServer(_initiatorID, meta);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    private void attackFromServer(InitiatorID initiatorID, NoteSoundMetadata meta) {
-        if (initiatorID.type().equals("entity")) {
-            // Play as an entity
-            startPlaying(
-                meta.pitch(), meta.volume() / 100f,
-                Minecraft.getInstance().level.getEntity(
-                    Integer.parseInt(initiatorID.identifier())
-                ),
-                meta.instrumentId()
-            );
-        } else {
-            // Play as other
-            startPlaying(
-                meta.pitch(), meta.volume() / 100f,
-                meta.pos(),
-                initiatorID, meta.instrumentId()
-            );
-        }
-    }
-    @Environment(EnvType.CLIENT)
-    private void releaseFromServer(InitiatorID initiatorID, NoteSoundMetadata meta) {
-        HeldNoteSounds.release(initiatorID, this, meta.pitch());
+        ClientBridge.get().playFromServer(this, initiatorId, oInitiatorId, meta, phase);
     }
 
     //#endregion
