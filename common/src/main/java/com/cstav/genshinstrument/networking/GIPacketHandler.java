@@ -15,6 +15,16 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class GIPacketHandler {
 
+    /**
+     * Network protocol version. Loaders that negotiate one (Forge's channel handshake)
+     * refuse to connect when the two sides disagree.
+     * <p>
+     * Bump this whenever a packet's wire format, or the packet list itself, changes.
+     *
+     * @apiNote Set to {@code 6.0} for the move to Multiloader.
+     */
+    public static final String PROTOCOL_VERSION = "6.0";
+
     private static final List<Class<? extends IModPacket>>
         S2C_PACKETS = List.of(
             S2CNoteSoundPacket.class, OpenInstrumentPacket.class,
