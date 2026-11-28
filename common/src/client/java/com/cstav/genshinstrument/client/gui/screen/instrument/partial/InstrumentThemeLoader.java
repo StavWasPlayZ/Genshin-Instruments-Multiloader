@@ -153,8 +153,9 @@ public class InstrumentThemeLoader {
     }
 
     private void loadColorTheme(final JsonObject theme) {
-        if (theme.has("note_theme"))
+        if (theme.has("note_theme")) {
             LOGGER.warn("Instrument {} uses the removed legacy styler format; its colors will be ignored", instrumentId);
+        }
 
         setPressStatedTheme(theme, "note",
             this::setRawNotePressed, this::setNoteReleased,
@@ -245,8 +246,9 @@ public class InstrumentThemeLoader {
     private static void reload(final ResourceManager resourceManager) {
         updateIsGlobalThemed(resourceManager);
 
-        for (final InstrumentThemeLoader instrumentLoader : LOADERS)
+        for (final InstrumentThemeLoader instrumentLoader : LOADERS) {
             instrumentLoader.performReload(resourceManager);
+        }
 
         CACHES.clear();
     }
@@ -269,8 +271,9 @@ public class InstrumentThemeLoader {
             LOGGER.warn("Could not read instrument meta {}; global themes disabled", INSTRUMENTS_META_LOC, e);
         }
 
-        if (isGlobalThemed)
+        if (isGlobalThemed) {
             LOGGER.info("Instrument global themes enabled; loading all instrument resources from {}", GLOBAL_LOC);
+        }
     }
 
     private void performReload(final ResourceManager resourceManager) {
@@ -284,8 +287,9 @@ public class InstrumentThemeLoader {
             if (CACHES.containsKey(styleLocation)) {
                 styleInfo = CACHES.get(styleLocation);
 
-                for (final Consumer<JsonObject> listener : listeners)
+                for (final Consumer<JsonObject> listener : listeners) {
                     listener.accept(styleInfo);
+                }
 
                 LOGGER.info("Loaded instrument style from already cached {}{}", styleLocation, logSuffix);
                 return;
@@ -306,8 +310,9 @@ public class InstrumentThemeLoader {
             styleInfo = GsonHelper.parse(reader);
 
             // Call all load listeners on the current loader
-            for (final Consumer<JsonObject> listener : listeners)
+            for (final Consumer<JsonObject> listener : listeners) {
                 listener.accept(styleInfo);
+            }
 
             CACHES.put(styleLocation, styleInfo);
         } catch (Exception e) {

@@ -28,10 +28,11 @@ public class NoteRing {
         ringAnimation = new RingAnimationController(.3, 40, this);
     }
     public void playAnim() {
-        if (isForeign)
+        if (isForeign) {
             ringAnimation.play(-.4f);
-        else
+        } else {
             ringAnimation.play();
+        }
     }
     
     

@@ -84,11 +84,12 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
 
         if (isOpen) {
 
-            if (pos.isPresent()) // is block instrument
+            if (pos.isPresent()) { // is block instrument
                 InstrumentEntityData.setOpen(_player, pos.get());
-            else // is item instrument
+            } else { // is item instrument
                 //noinspection OptionalGetWithoutIsPresent
                 InstrumentEntityData.setOpen(_player, hand.get());
+            }
 
         } else {
             InstrumentEntityData.setClosed(_player);

@@ -86,9 +86,11 @@ public class InstrumentKeyMappings {
         final int rows = keyCodes[0].length, columns = keyCodes.length;
 
         final Key[][] result = new Key[columns][rows];
-        for (int i = 0; i < columns; i++)
-            for (int j = 0; j < rows; j++)
+        for (int i = 0; i < columns; i++) {
+            for (int j = 0; j < rows; j++) {
                 result[i][j] = create(keyCodes[i][j]);
+            }
+        }
 
         return result;
     }

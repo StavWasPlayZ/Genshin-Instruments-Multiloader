@@ -52,8 +52,9 @@ public class InstrumentPacketUtil {
             Optional.of(initiator.getId()), sound, soundMeta
         );
 
-        for (final Player listener : InstrumentPacketUtil.noteListeners(initiator.level(), soundMeta.pos()))
+        for (final Player listener : InstrumentPacketUtil.noteListeners(initiator.level(), soundMeta.pos())) {
             GIPacketHandler.sendToClient(packet, (ServerPlayer)listener);
+        }
 
 
         // Trigger an instrument game event
@@ -111,20 +112,22 @@ public class InstrumentPacketUtil {
             Optional.empty(), sound, soundMeta
         );
 
-        for (final Player listener : InstrumentPacketUtil.noteListeners(level, soundMeta.pos()))
+        for (final Player listener : InstrumentPacketUtil.noteListeners(level, soundMeta.pos())) {
             GIPacketHandler.sendToClient(packet, (ServerPlayer)listener);
+        }
 
 
         final BlockState bs = level.getBlockState(soundMeta.pos());
         // The sound may have been coming from a block
-        if (bs != Blocks.AIR.defaultBlockState())
+        if (bs != Blocks.AIR.defaultBlockState()) {
             level.gameEvent(
                 GameEvent.INSTRUMENT_PLAY, soundMeta.pos(),
                 GameEvent.Context.of(bs)
             );
             // idk what else
-        else
+        } else {
             level.gameEvent(null, GameEvent.INSTRUMENT_PLAY, soundMeta.pos());
+        }
 
         return packet;
     }

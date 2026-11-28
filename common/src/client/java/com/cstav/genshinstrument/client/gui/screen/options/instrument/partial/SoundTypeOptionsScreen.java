@@ -36,8 +36,9 @@ public abstract class SoundTypeOptionsScreen<T extends SoundType> extends Single
         this.preferredSoundType = preferredSoundType;
 
         // Update the sound for this instrument
-        if (instrumentScreen.map(this::isValidForSet).orElse(false))
+        if (instrumentScreen.map(this::isValidForSet).orElse(false)) {
             instrumentScreen.get().setNoteSounds(preferredSoundType.getSoundArr().get());
+        }
     }
 
     protected abstract T getInitSoundType();

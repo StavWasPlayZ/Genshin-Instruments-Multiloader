@@ -33,9 +33,10 @@ public record InitiatorID(Type type, String identifier) {
         }
 
         public static Type byId(final String id) {
-            for (final Type type : values())
+            for (final Type type : values()) {
                 if (type.id.equals(id))
                     return type;
+            }
 
             throw new IllegalArgumentException("Unknown initiator type: " + id);
         }

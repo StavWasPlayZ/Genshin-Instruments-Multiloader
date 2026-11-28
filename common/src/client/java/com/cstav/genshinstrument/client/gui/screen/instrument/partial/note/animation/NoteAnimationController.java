@@ -22,10 +22,11 @@ public class NoteAnimationController extends AnimationController {
     @Override
     protected void animFrame(final double targetTime, final double deltaValue) {
         // Assuming the shape will always be a square
-        if (getAnimTime() > targetTime / 2)
+        if (getAnimTime() > targetTime / 2) {
             dSize += deltaValue * SCALE_FACTOR;
-        else
+        } else {
             dSize -= deltaValue * SCALE_FACTOR;
+        }
 
         updateButton();
     }
@@ -50,7 +51,8 @@ public class NoteAnimationController extends AnimationController {
     
     public void play(final boolean isForeign) {
         play();
-        if (isForeign)
+        if (isForeign) {
             targetValue /= 1.75f;
+        }
     }
 }

@@ -34,8 +34,9 @@ public interface InstrumentPlayedEvent {
      * @param specificResult the result of the sound-specific event
      */
     static void fireAfter(final EventResult specificResult, final InstrumentPlayedEventArgs<?> args) {
-        if (!specificResult.interruptsFurtherEvaluation())
+        if (!specificResult.interruptsFurtherEvaluation()) {
             EVENT.invoker().onInstrumentPlayed(args);
+        }
     }
 
 

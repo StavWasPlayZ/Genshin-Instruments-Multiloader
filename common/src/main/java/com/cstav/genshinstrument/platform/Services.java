@@ -43,8 +43,9 @@ public class Services {
 
             @Override
             public synchronized T get() {
-                if (instance == null)
+                if (instance == null) {
                     instance = load(clazz);
+                }
 
                 return instance;
             }

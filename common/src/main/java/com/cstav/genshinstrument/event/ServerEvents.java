@@ -29,8 +29,9 @@ public abstract class ServerEvents {
      */
     public static void onServerTick(final Level level) {
         level.players().forEach((player) -> {
-            if (shouldAbruptlyClose(player))
+            if (shouldAbruptlyClose(player)) {
                 InstrumentPacketUtil.setInstrumentClosed((ServerPlayer) player);
+            }
         });
     }
 

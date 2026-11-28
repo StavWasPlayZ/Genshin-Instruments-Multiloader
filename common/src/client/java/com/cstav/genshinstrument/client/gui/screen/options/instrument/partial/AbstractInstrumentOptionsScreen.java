@@ -83,8 +83,9 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
         // Pass keys to the instrument screen if they are consumed
         instrumentScreen.ifPresent((screen) -> {
-            if (screen.isKeyConsumed(pKeyCode, pScanCode))
+            if (screen.isKeyConsumed(pKeyCode, pScanCode)) {
                 screen.keyPressed(pKeyCode, pScanCode, pModifiers);
+            }
         });
 
         return super.keyPressed(pKeyCode, pScanCode, pModifiers);
@@ -92,8 +93,9 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
     @Override
     public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
         instrumentScreen.ifPresent((screen) -> {
-            if (screen.isKeyConsumed(pKeyCode, pScanCode))
+            if (screen.isKeyConsumed(pKeyCode, pScanCode)) {
                 screen.keyReleased(pKeyCode, pScanCode, pModifiers);
+            }
         });
 
         return super.keyReleased(pKeyCode, pScanCode, pModifiers);
@@ -119,10 +121,11 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
     public void onClose() {
         saveOptions();
 
-        if (lastScreen != null)
+        if (lastScreen != null) {
             minecraft.setScreen(lastScreen);
-        else
+        } else {
             super.onClose();
+        }
     }
 
 
@@ -139,13 +142,15 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
      */
     protected void queueToSave(String optionKey, final Runnable saveRunnable) {
         final String modId = modId();
-        if (modId != null)
+        if (modId != null) {
             optionKey = modId + ":" + optionKey;
+        }
 
-        if (appliedOptions.containsKey(optionKey))
+        if (appliedOptions.containsKey(optionKey)) {
             appliedOptions.replace(optionKey, saveRunnable);
-        else
+        } else {
             appliedOptions.put(optionKey, saveRunnable);
+        }
     }
 
     public void saveOptions() {

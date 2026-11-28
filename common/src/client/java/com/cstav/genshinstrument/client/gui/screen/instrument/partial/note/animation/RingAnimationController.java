@@ -30,10 +30,11 @@ public class RingAnimationController extends AnimationController {
     protected void animFrame(final double targetTime, final double deltaValue) {
         ring.size = (int)(dSize += deltaValue * ringSizeMultiplier);
 
-        if (getAnimTime() < targetTime / 1.75f)
+        if (getAnimTime() < targetTime / 1.75f) {
             ring.alpha += (float)(deltaValue * 1.5f);
-        else
+        } else {
             ring.alpha -= (float)(deltaValue);
+        }
     }
 
 

@@ -26,8 +26,9 @@ public abstract class LabelUtil {
 
     private static final HashMap<Character, String> ABC_TO_DO_RE_MI = new HashMap<>();
     static {
-        for (int i = 0; i < ABC.length; i++)
+        for (int i = 0; i < ABC.length; i++) {
             ABC_TO_DO_RE_MI.put(ABC[i], DO_RE_MI[i]);
+        }
     }
 
 
@@ -94,11 +95,12 @@ public abstract class LabelUtil {
             return "";
             
         String result = String.valueOf(noteName.charAt(0));
-        if (!(omitIfAccurate && ClientBridge.get().accurateNotes()))
+        if (!(omitIfAccurate && ClientBridge.get().accurateNotes())) {
             result += noteName.substring(1)
                 .replaceAll("##", "\u00D7")
                 .replaceAll("#", "♯")
                 .replaceAll("b", "\u266D");
+        }
 
         return result;
     }
