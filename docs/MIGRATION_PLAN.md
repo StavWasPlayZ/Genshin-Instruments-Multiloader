@@ -578,7 +578,7 @@ Architectury Loom.
 | 4 | Networking | **Replaced** - `NetworkManager.registerReceiver/sendToServer/sendToPlayer`. See below. |
 | 5 | Entity data | Kept - no Architectury equivalent. Capability (Forge) / mixin (Fabric) unchanged. |
 | 6 | Creative tabs | **Replaced underneath** - `CreativeTabRegistry.create` / `modify(defer(key), ...)`. GI's priority API (`GICreativeModeTabs`) stays on top: Architectury has no ordering. |
-| 7 | Game events | **Replaced** - `ServerEvents.register()` / `ClientEvents.register()` subscribe to Architectury's `TickEvent`, `PlayerEvent`, `EntityEvent`, `ClientTickEvent`, `ClientLifecycleEvent`, `ClientPlayerEvent`, `LifecycleEvent` in common. All four bridge classes deleted. |
+| 7 | Game events | **Replaced** - `ServerEvents.register()` / `ClientEvents.register()` subscribe to Architectury's `TickEvent`, `PlayerEvent`, `ClientTickEvent`, `ClientLifecycleEvent`, `ClientPlayerEvent`, `LifecycleEvent` in common. All four bridge classes deleted. |
 | 8 | Keybinds | **Replaced** - `KeyMappingRegistry`. The Forge instrument-screen conflict context is not expressible in Architectury, so `ForgeClientInit` sets it on the two transpose keys after common's client init. |
 | 9 | Reload listener | **Replaced** - `ReloadListenerRegistry`. The listener still names itself `genshinstrument:instrument_theme_loaders`. |
 | 10 | Model predicates | **Replaced** - `ItemPropertiesRegistry.registerGeneric`; the `registerGeneric` AT entry is gone. |
@@ -647,6 +647,24 @@ it, which superseded two Phase 1.5 pieces: `ClientServices` is gone (its only se
 clients itself). Phase 1.5's arm-pose registry stays: `ItemPoseModifier` lives in the client source
 set and now returns `EventResult`. The server-side bodies of `NoteSound`/`HeldNoteSound` playback
 stay in `ClientBridgeImpl`, carrying the migration's event and null-safety changes.
+
+## Open-state sync on start tracking
+
+Other players' instrument-open state is pushed to a client **when it starts tracking them**
+(`StartTrackingEntityEvent` → `ServerEvents.onStartTracking`), sent only when open, because the new
+client entity always starts closed. This covers world join, dimension change and walking back into
+range. The previous sync ran on the joining player's `EntityEvent.ADD`: it missed the other
+direction and re-entering range, and could reach the client before the entities it described.
+
+`StartTrackingEntityEvent` fires after the tracker was sent the spawn packet. Forge fires it from
+`PlayerEvent.StartTracking` (already after); Fabric from `StartTrackingMixin` at the tail of
+`ServerEntity.addPairing`, because Fabric API's `START_TRACKING` fires *before* the spawn packet.
+`NotifyInstrumentOpenPacket` now ignores players the client does not have, since open/close
+broadcasts reach the whole level.
+
+**Forward-port:** old Forge 1.20.4+ fixed the same bug client-side in `d2a06cd9`
+(`ReqInstrumentOpenStatePacket`, a request on `EntityJoinLevelEvent`). Port the start-tracking
+push instead of that request packet; NeoForge has `PlayerEvent.StartTracking` too.
 
 ## Open questions
 

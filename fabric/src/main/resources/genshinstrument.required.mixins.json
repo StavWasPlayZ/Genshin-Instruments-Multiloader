@@ -6,7 +6,8 @@
 
 	],
 	"mixins": [
-		"EntityNBTInjector"
+		"EntityNBTInjector",
+		"StartTrackingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
