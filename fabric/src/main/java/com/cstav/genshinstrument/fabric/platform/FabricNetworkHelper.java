@@ -2,7 +2,6 @@ package com.cstav.genshinstrument.fabric.platform;
 
 import com.cstav.genshinstrument.networking.IModPacket;
 import com.cstav.genshinstrument.networking.PacketDirection;
-import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.platform.services.INetworkHelper;
 
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -10,7 +9,31 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class FabricNetworkHelper implements INetworkHelper {
+
+    /**
+     * The client half of networking, which lives in the client source set.
+     */
+    public interface ClientHalf {
+        <T extends IModPacket> void registerReceiver(Class<T> packetClass);
+        void sendToServer(IModPacket packet);
+    }
+
+    private static final List<Class<? extends IModPacket>> S2C_PACKETS = new ArrayList<>();
+    private static ClientHalf client;
+
+    /**
+     * Called by the client entrypoint. Main entrypoints all run before it,
+     * so S2C packets registered there are queued until now.
+     */
+    public static void installClient(final ClientHalf clientHalf) {
+        client = clientHalf;
+        S2C_PACKETS.forEach(clientHalf::registerReceiver);
+    }
+
 
     @Override
     public <T extends IModPacket> void register(final Class<T> packetClass, final PacketDirection direction) {
@@ -24,18 +47,22 @@ public class FabricNetworkHelper implements INetworkHelper {
                 }
             );
 
-            // Registering a client receiver is only legal on a physical client, and
-            // FabricClientNetworking must not be class-loaded on a server at all.
+            // Registering a client receiver is only legal on a physical client.
+            // On a server, the packet stays queued.
             case S2C -> {
-                if (Services.platform().isClient())
-                    FabricClientNetworking.registerReceiver(packetClass);
+                S2C_PACKETS.add(packetClass);
+                if (client != null)
+                    client.registerReceiver(packetClass);
             }
         }
     }
 
     @Override
     public void sendToServer(final IModPacket packet) {
-        FabricClientNetworking.sendToServer(packet);
+        if (client == null)
+            throw new IllegalStateException("Cannot send a packet to the server without a client");
+
+        client.sendToServer(packet);
     }
 
     @Override

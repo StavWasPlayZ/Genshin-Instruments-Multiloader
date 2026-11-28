@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 /**
- * The client half of {@link FabricNetworkHelper}, kept separate so that a dedicated
- * server never class-loads {@link ClientPlayNetworking}.
+ * The client half of {@link FabricNetworkHelper}.
  */
 @Environment(EnvType.CLIENT)
-class FabricClientNetworking {
+public class FabricClientNetworking implements FabricNetworkHelper.ClientHalf {
 
-    static <T extends IModPacket> void registerReceiver(final Class<T> packetClass) {
+    @Override
+    public <T extends IModPacket> void registerReceiver(final Class<T> packetClass) {
         ClientPlayNetworking.registerGlobalReceiver(
             IModPacket.id(packetClass),
             (client, handler, buf, responseSender) -> {
@@ -24,7 +24,8 @@ class FabricClientNetworking {
         );
     }
 
-    static void sendToServer(final IModPacket packet) {
+    @Override
+    public void sendToServer(final IModPacket packet) {
         ClientPlayNetworking.send(packet.id(), FabricNetworkHelper.write(packet));
     }
 
