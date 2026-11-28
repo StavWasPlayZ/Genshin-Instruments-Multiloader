@@ -3,9 +3,8 @@ package com.cstav.genshinstrument.sound.registrar;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainableNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainedNoteSoundRegistrar;
-import com.cstav.genshinstrument.platform.Services;
-import com.cstav.genshinstrument.platform.registry.RegistrationProvider;
 import com.mojang.logging.LogUtils;
+import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -29,10 +28,10 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
-     * Sound event providers by namespace, so that addon sounds register under their own.
+     * Sound event registers by namespace, so that addon sounds register under their own.
      * Concurrent because Forge constructs mods in parallel.
      */
-    private static final Map<String, RegistrationProvider<SoundEvent>> SOUND_EVENTS = new ConcurrentHashMap<>();
+    private static final Map<String, DeferredRegister<SoundEvent>> SOUND_EVENTS = new ConcurrentHashMap<>();
 
     private static final HashMap<ResourceLocation, NoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
     public static NoteSound[] getSounds(final ResourceLocation baseSoundName) {
@@ -72,7 +71,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     public NoteSound[] register(final NoteSound[] noteSounds) {
         SOUNDS_REGISTRY.put(baseSoundLocation, noteSounds);
 
-        LOGGER.info("Successfully registered "+noteSounds.length+" note sounds of "+baseSoundLocation);
+        LOGGER.info("Successfully registered {} note sounds of {}", noteSounds.length, baseSoundLocation);
         return noteSounds;
     }
 
@@ -116,12 +115,12 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
         if (getBool(paramsMap, "ALREADY_REGISTERED")) {
             fieldConsumer.apply(BuiltInRegistries.SOUND_EVENT.get(soundLocation));
         } else {
-            // The consumer populates NoteSound's mono/stereo field. On Forge this runs
-            // during the registry event rather than right now, which is why NoteSound
-            // holds mutable fields rather than being handed a finished SoundEvent.
-            SOUND_EVENTS.computeIfAbsent(soundLocation.getNamespace(), (namespace) ->
-                Services.registry().provider(Registries.SOUND_EVENT, namespace)
-            ).register(soundLocation.getPath(), () ->
+            SOUND_EVENTS.computeIfAbsent(soundLocation.getNamespace(), (namespace) -> {
+                final DeferredRegister<SoundEvent> register = DeferredRegister.create(namespace, Registries.SOUND_EVENT);
+                // Registered up front: entries added afterward are forwarded as they come
+                register.register();
+                return register;
+            }).register(soundLocation.getPath(), () ->
                 fieldConsumer.apply(SoundEvent.createVariableRangeEvent(soundLocation))
             );
         }

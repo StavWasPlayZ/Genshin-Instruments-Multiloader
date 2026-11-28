@@ -2,8 +2,7 @@ package com.cstav.genshinstrument.item;
 
 import com.cstav.genshinstrument.GICreativeModeTabs;
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.platform.Services;
-import com.cstav.genshinstrument.platform.registry.RegistrationProvider;
+import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -15,8 +14,8 @@ import static com.cstav.genshinstrument.networking.packet.instrument.util.Instru
 
 public class GIItems {
 
-    private static final RegistrationProvider<Item> ITEMS =
-        Services.registry().provider(Registries.ITEM, GInstrumentMod.MODID);
+    private static final DeferredRegister<Item> ITEMS =
+        DeferredRegister.create(GInstrumentMod.MODID, Registries.ITEM);
 
     public static final Supplier<Item>
         WINDSONG_LYRE = register("windsong_lyre", () ->
@@ -81,6 +80,7 @@ public class GIItems {
 
 
     public static void load() {
+        ITEMS.register();
         GInstrumentMod.LOGGER.info("Registered all instrument items");
     }
 

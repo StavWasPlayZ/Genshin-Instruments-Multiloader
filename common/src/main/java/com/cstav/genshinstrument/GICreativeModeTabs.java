@@ -1,7 +1,8 @@
 package com.cstav.genshinstrument;
 
 import com.cstav.genshinstrument.item.GIItems;
-import com.cstav.genshinstrument.platform.Services;
+import dev.architectury.registry.CreativeTabRegistry;
+import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -22,7 +23,9 @@ import java.util.function.Supplier;
  * Genshin Instruments mod
  */
 public abstract class GICreativeModeTabs {
-    public static void load() {}
+    public static void load() {
+        TABS.register();
+    }
 
     /**
      * A priority-based map for mapping item placements in tabs.
@@ -39,14 +42,17 @@ public abstract class GICreativeModeTabs {
      */
     private record Entry(Supplier<Item> item, Supplier<Item> appearsBefore) {}
 
+    private static final DeferredRegister<CreativeModeTab> TABS =
+        DeferredRegister.create(GInstrumentMod.MODID, Registries.CREATIVE_MODE_TAB);
+
     /**
      * You are encouraged to add to this tab via {@link GICreativeModeTabs#addToTab}.
      */
     private static final ResourceKey<CreativeModeTab> INSTRUMENTS_TAB = register("instruments_tab", () ->
-        Services.creativeTab().tabBuilder()
-            .icon(() -> new ItemStack(GIItems.FLORAL_ZITHER.get()))
-            .title(Component.translatable("genshinstrument.itemGroup.instruments"))
-            .build()
+        CreativeTabRegistry.create(
+            Component.translatable("genshinstrument.itemGroup.instruments"),
+            () -> new ItemStack(GIItems.FLORAL_ZITHER.get())
+        )
     );
 
     /**
@@ -56,9 +62,7 @@ public abstract class GICreativeModeTabs {
      * tab itself does not exist until the registry event runs.
      */
     private static ResourceKey<CreativeModeTab> register(final String name, final Supplier<CreativeModeTab> tab) {
-        Services.registry()
-            .provider(Registries.CREATIVE_MODE_TAB, GInstrumentMod.MODID)
-            .register(name, tab);
+        TABS.register(name, tab);
 
         return ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
@@ -173,11 +177,12 @@ public abstract class GICreativeModeTabs {
      * @param item A supplier of the desired item
      * @param appearsBefore This item should appear before the given item. May be null.
      */
+    @SuppressWarnings("UnstableApiUsage") // Architectury 9.x (1.20.1) has no stable way to fill a tab
     public static void addToTab(int priority, ResourceKey<CreativeModeTab> tab, Supplier<Item> item, Supplier<Item> appearsBefore) {
         if (!TAB_MAP.containsKey(tab)) {
-            Services.creativeTab().addTabContents(tab, (accept) ->
+            CreativeTabRegistry.modify(CreativeTabRegistry.defer(tab), (flags, output, canUseGameMasterBlocks) ->
                 TAB_MAP.get(tab).values().forEach((entries) ->
-                    resolve(entries).forEach(accept)
+                    resolve(entries).forEach(output::accept)
                 )
             );
 
