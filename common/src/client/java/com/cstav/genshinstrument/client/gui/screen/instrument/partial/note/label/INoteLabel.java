@@ -2,6 +2,7 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.labe
 
 
 import com.cstav.genshinstrument.client.util.ClientUtil;
+import com.cstav.genshinstrument.util.LabelUtil;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,7 @@ import java.util.Locale;
  */
 public interface INoteLabel {
     // Useful stuff
-    public static final String TRANSLATABLE_PATH = "genshinstrument.label.";
+    public static final String TRANSLATABLE_PATH = LabelUtil.TRANSLATABLE_PATH;
     public static final String BUTTON_TRANS_PATH = "button.genshinstrument.label.";
 
     public static MutableComponent upperComponent(final Component component) {
