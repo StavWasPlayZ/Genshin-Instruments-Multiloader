@@ -82,14 +82,15 @@ public class NoteSound {
         final NoteSound[] sounds = getSoundsArr();
         int newIndex = amount + index;
 
-        final int delta = newIndex / sounds.length;
+        // Floored, so that stepping below the first sound counts as an octave down
+        final int delta = Math.floorDiv(newIndex, sounds.length);
 
         if (delta != 0) {
             // We can only go up/down 1 octave
             if ((delta < -1) || (delta > 1))
                 return new NoteSoundReuslt(null, delta);
 
-            newIndex += sounds.length * delta;
+            newIndex -= sounds.length * delta;
         }
 
         return new NoteSoundReuslt(sounds[newIndex], delta);
@@ -180,6 +181,13 @@ public class NoteSound {
     /**
      * Clams the given {@code pitch} between the set range
      */
+    /**
+     * @return Whether the provided pitch is within {@link #MIN_PITCH} and {@link #MAX_PITCH}
+     */
+    public static boolean isPitchInRange(final int pitch) {
+        return (pitch >= MIN_PITCH) && (pitch <= MAX_PITCH);
+    }
+
     public static int clampPitch(final int pitch) {
         return (int)Mth.clamp(pitch, MIN_PITCH, MAX_PITCH);
     }
