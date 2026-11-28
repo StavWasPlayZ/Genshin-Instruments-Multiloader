@@ -368,7 +368,7 @@ and four of the five fail **silently**:
 
 | Seam | Forge mechanism | Failure mode if ordering is wrong |
 |---|---|---|
-| #2 registries | `DeferredRegister` + `attachAll` | silent — empty registry |
+| #2 registries | `DeferredRegister` (attached at creation) | silent — empty registry |
 | #4 networking | `registerMessage` index | silent — misdecoded packet |
 | #5 entity data | `AttachCapabilitiesEvent` | silent — empty tag |
 | #8 keybinds | `RegisterKeyMappingsEvent` | logged as error |
@@ -380,8 +380,9 @@ to `registerMessage`, which is what makes Forge reject a packet arriving from th
 it a spoofed S2C packet would be handled server-side with a null player. Fixed in `589a13a`. Seams #2,
 #5, #8 and #9 have donor counterparts that have **not** been compared this closely yet.
 
-Consider making `ForgeRegistryHelper` assert at `FMLCommonSetupEvent` that every provider it handed out
-was actually attached, converting the worst silent failure into a loud one.
+Done: `ForgeRegistryHelper` now attaches each provider to the active mod's bus when it is created
+(throwing if no mod is loading), and `verifyAll` throws at `FMLCommonSetupEvent` if any entry it
+handed out is still unfilled. `attachAll` is gone.
 
 ## Phase 2 complete - what the first launches showed
 
@@ -489,4 +490,23 @@ Current sites:
   `ModCapabilities` called `setClosed(player)` on every capability attach, so instrument-open state was
   deliberately reset on load and the stale hand was likely never read. **Verify before writing any
   migration shim** — if confirmed, Phase 4 needs a changelog note, not code.
-- **Seams #2, #5, #8, #9 still have not been diffed against the Forge donor line by line.**
+
+## Seams #2, #5, #8, #9 - Forge donor audit
+
+- **#2 registries** - Fixed: `NoteSoundRegistrar` registered every sound under `genshinstrument:`,
+  addon sounds included. Both donors kept the sound's own namespace. It now keeps one provider per
+  namespace. Providers attach to the active mod's bus on creation, because addons create them
+  after GI's constructor and mods construct in parallel. `verifyAll` asserts at common setup.
+- **#5 entity data** - Same attachment id, same NBT root and keys, apart from the known
+  `InOffhand`/`IsOffhand`. Fixed: removed a `PlayerEvent.Clone` copy that neither donor had, so a
+  respawned player starts empty as before. The donor's `setClosed` on attach was a **no-op**: during
+  `AttachCapabilitiesEvent`, `getCapability` returns empty, and NBT is loaded only afterwards. The
+  open state was actually cleared by closing on logout, and common still does that.
+- **#8 keybinds** - Fixed: the transpose keys had lost the donor's conflict context (active only in
+  an `InstrumentScreen`, conflicting only with itself). Restored through
+  `IClientHelper.registerInstrumentKey`, which is plain `registerKey` on Fabric. Intentional: the
+  transpose-up default is Fabric's Right Alt, not old Forge's Left Shift. Saved bindings keep the
+  same name. Keys are now created at mod construction instead of lazily in the event.
+- **#9 reload listener** - Same listener and same order. Only the listener name differs, and it
+  now reads `genshinstrument:instrument_theme_loaders`. Fixed: the key and reload queues are now
+  concurrent, since addons register into them from parallel mod construction.
