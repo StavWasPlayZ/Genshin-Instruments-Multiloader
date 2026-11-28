@@ -12,6 +12,7 @@ import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * <p>The class holding the genshinstrument_instrument_played trigger.</p>
@@ -30,12 +31,12 @@ public class InstrumentPlayedTrigger extends SimpleCriterionTrigger<InstrumentPl
     
 
     @Override
-    public ResourceLocation getId() {
+    public @NotNull ResourceLocation getId() {
         return ID;
     }
 
     @Override
-    protected TriggerInstance createInstance(JsonObject pJson, ContextAwarePredicate player, DeserializationContext pContext) {
+    protected @NotNull TriggerInstance createInstance(@NotNull JsonObject pJson, @NotNull ContextAwarePredicate player, @NotNull DeserializationContext pContext) {
         return new TriggerInstance(player, ItemPredicate.fromJson(pJson.get("instrument")));
     }
 
@@ -59,7 +60,7 @@ public class InstrumentPlayedTrigger extends SimpleCriterionTrigger<InstrumentPl
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext pConditions) {
+        public @NotNull JsonObject serializeToJson(@NotNull SerializationContext pConditions) {
             return super.serializeToJson(pConditions);
         }
     }

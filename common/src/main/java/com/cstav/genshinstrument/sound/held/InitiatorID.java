@@ -1,7 +1,5 @@
 package com.cstav.genshinstrument.sound.held;
 
-import com.cstav.genshinstrument.util.ClientBridge;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -46,9 +44,7 @@ public record InitiatorID(String type, String identifier) {
      */
     public static InitiatorID getEither(final Optional<Integer> initiatorId, final Optional<InitiatorID> oInitiatorId) {
         return oInitiatorId.orElseGet(() -> assertIIDPresent(
-            initiatorId
-                .map(ClientBridge.get().level()::getEntity)
-                .map(InitiatorID::fromEntity)
+            initiatorId.map(InitiatorID::fromEntityId)
         ));
     }
 
@@ -71,7 +67,10 @@ public record InitiatorID(String type, String identifier) {
             : new InitiatorID("other", initiator.toString());
     }
     public static InitiatorID fromEntity(@NotNull Entity entity) {
-        return new InitiatorID("entity", String.valueOf(entity.getId()));
+        return fromEntityId(entity.getId());
+    }
+    public static InitiatorID fromEntityId(final int entityId) {
+        return new InitiatorID("entity", String.valueOf(entityId));
     }
 
 
@@ -88,7 +87,7 @@ public record InitiatorID(String type, String identifier) {
     }
 
 
-    public String toString() {
+    public @NotNull String toString() {
         return String.format("%s:%s", type, identifier);
     }
 

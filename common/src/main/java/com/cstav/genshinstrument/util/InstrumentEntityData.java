@@ -7,6 +7,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class InstrumentEntityData {
     public static final String
@@ -40,7 +41,7 @@ public abstract class InstrumentEntityData {
      * The position of the instrument block.
      * Present only for when {@link InstrumentEntityData#isItem is an item}.
      */
-    public static BlockPos getBlockPos(final Player player) {
+    public static @Nullable BlockPos getBlockPos(final Player player) {
         final CompoundTag posTag = getModTag(player).getCompound(BLOCK_POS_TAG);
         return posTag.isEmpty() ? null : NbtUtils.readBlockPos(posTag);
     }
