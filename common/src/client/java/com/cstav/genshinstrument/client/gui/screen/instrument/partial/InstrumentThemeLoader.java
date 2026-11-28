@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 
 import dev.architectury.registry.ReloadListenerRegistry;
@@ -27,6 +26,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
 
 /**
  * <p>
@@ -170,7 +170,7 @@ public class InstrumentThemeLoader {
     public void setPressStatedTheme(JsonObject theme, String propName,
             Consumer<Color> pressConsumer, Consumer<Color> releaseConsumer,
             Color defPress, Color defRelease) {
-        final JsonObject pressThemes = theme.getAsJsonObject(propName);
+        final JsonObject pressThemes = GsonHelper.getAsJsonObject(theme, propName, null);
  
         if (pressThemes == null) {
             pressConsumer.accept(defPress);
@@ -260,8 +260,11 @@ public class InstrumentThemeLoader {
         }
 
         try (final BufferedReader reader = instrumentsMeta.get().openAsReader()) {
-            final JsonObject meta = JsonParser.parseReader(reader).getAsJsonObject();
-            isGlobalThemed = meta.has("is_global_pack") && meta.get("is_global_pack").getAsBoolean();
+            isGlobalThemed = GsonHelper.getAsBoolean(
+                GsonHelper.parse(reader),
+                "is_global_pack",
+                false
+            );
         } catch (Exception e) {
             LOGGER.warn("Could not read instrument meta {}; global themes disabled", INSTRUMENTS_META_LOC, e);
         }
@@ -300,7 +303,7 @@ public class InstrumentThemeLoader {
         }
 
         try (final BufferedReader reader = styler.get().openAsReader()) {
-            styleInfo = JsonParser.parseReader(reader).getAsJsonObject();
+            styleInfo = GsonHelper.parse(reader);
 
             // Call all load listeners on the current loader
             for (final Consumer<JsonObject> listener : listeners)
