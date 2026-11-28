@@ -44,6 +44,7 @@
 		"minecraft": ["1.20", "1.20.1"],
 		"java": ">=${java_version}",
 		"forgeconfigapiport": "*",
+		"architectury": ">=${architectury_version}",
 
 		"fabric-api": "*",
 		"fabric-key-binding-api-v1": "*"
