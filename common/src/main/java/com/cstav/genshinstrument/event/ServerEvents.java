@@ -5,13 +5,11 @@ import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
-import dev.architectury.event.EventResult;
-import dev.architectury.event.events.common.EntityEvent;
+import com.cstav.genshinstrument.event.StartTrackingEntityEvent.StartTrackingEntityEventArgs;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -23,11 +21,7 @@ public abstract class ServerEvents {
     public static void register() {
         TickEvent.SERVER_LEVEL_PRE.register(ServerEvents::onServerTick);
         PlayerEvent.PLAYER_QUIT.register(ServerEvents::onPlayerLeave);
-        EntityEvent.ADD.register((entity, level) -> {
-            if (!level.isClientSide)
-                onEntityLoad(entity);
-            return EventResult.pass();
-        });
+        StartTrackingEntityEvent.EVENT.register(ServerEvents::onStartTracking);
     }
 
     /**
@@ -73,28 +67,11 @@ public abstract class ServerEvents {
 
     //#region Sync the open state of players
 
-    // This event covers both world joining and dimension traversal
-    /**
-     * Called when an entity is added to a server level.
-     */
-    public static void onEntityLoad(final Entity entity) {
-        if (!(entity instanceof ServerPlayer player))
-            return;
-
-        notifyOpenStateToPlayers(player);
-    }
-
-    @SuppressWarnings("resource")
-    private static void notifyOpenStateToPlayers(final ServerPlayer target) {
-        final Level level = target.level();
-
-        level.players().forEach((player) -> {
-            if (player.equals(target))
-                return;
-
-            if (InstrumentEntityData.isOpen(player))
-                notifyOpenStateToPlayer(player, target);
-        });
+    // The new client entity always starts closed, so only an open state needs sending.
+    public static void onStartTracking(final StartTrackingEntityEventArgs args) {
+        if (args.target() instanceof Player player && InstrumentEntityData.isOpen(player)) {
+            notifyOpenStateToPlayer(player, args.tracker());
+        }
     }
 
     private static void notifyOpenStateToPlayer(final Player player, final ServerPlayer target) {
