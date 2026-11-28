@@ -1,7 +1,6 @@
 package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.platform.services.IClientHelper;
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
 import com.cstav.genshinstrument.platform.services.ICreativeTabHelper;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
@@ -22,9 +21,9 @@ import java.util.function.Supplier;
  * {@code META-INF/services}.
  * <p>
  * Services resolve <i>lazily</i>, on first use. This matters for the client-only
- * services: on Fabric their implementations live in the client source set, so a
- * dedicated server has no provider for them at all. Resolving eagerly would fail
- * the server on services it was never going to call.
+ * services in {@code ClientServices}: on Fabric their implementations live in the client
+ * source set, so a dedicated server has no provider for them at all. Resolving eagerly
+ * would fail the server on services it was never going to call.
  *
  * @author StavWasPlayZ
  */
@@ -34,7 +33,6 @@ public class Services {
     private static final Supplier<IRegistryHelper> REGISTRY = lazy(IRegistryHelper.class);
     private static final Supplier<IConfigHelper> CONFIG = lazy(IConfigHelper.class);
     private static final Supplier<INetworkHelper> NETWORK = lazy(INetworkHelper.class);
-    private static final Supplier<IClientHelper> CLIENT = lazy(IClientHelper.class);
     private static final Supplier<IEntityDataHelper> ENTITY_DATA = lazy(IEntityDataHelper.class);
     private static final Supplier<ICreativeTabHelper> CREATIVE_TAB = lazy(ICreativeTabHelper.class);
 
@@ -50,12 +48,6 @@ public class Services {
     public static INetworkHelper network() {
         return NETWORK.get();
     }
-    /**
-     * Client-only. Never call this from code a dedicated server reaches.
-     */
-    public static IClientHelper client() {
-        return CLIENT.get();
-    }
     public static IEntityDataHelper entityData() {
         return ENTITY_DATA.get();
     }
@@ -67,7 +59,7 @@ public class Services {
     /**
      * Wraps {@link #load} in a supplier that resolves once, on first call.
      */
-    private static <T> Supplier<T> lazy(final Class<T> clazz) {
+    static <T> Supplier<T> lazy(final Class<T> clazz) {
         return new Supplier<>() {
             private T instance;
 
