@@ -1,31 +1,20 @@
 package com.cstav.genshinstrument.event;
 
-import com.cstav.genshinstrument.event.impl.Event;
-import com.cstav.genshinstrument.event.impl.EventFactory;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
 import javax.sound.midi.MidiMessage;
-
-import com.cstav.genshinstrument.event.MidiEvent.MidiEventArgs;
-import com.cstav.genshinstrument.event.impl.EventArgs;
-import com.cstav.genshinstrument.event.impl.ModEvent;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface MidiEvent extends ModEvent<MidiEventArgs> {
+@FunctionalInterface
+public interface MidiEvent {
 
-    Event<MidiEvent> EVENT = EventFactory.createArrayBacked(MidiEvent.class,
-        (listeners) -> args -> ModEvent.handleEvent(listeners, args)
-    );
+    Event<MidiEvent> EVENT = EventFactory.createLoop();
 
-    public static class MidiEventArgs extends EventArgs {
-        public final MidiMessage message;
-        public final long timeStamp;
+    void onMidi(MidiEventArgs args);
 
-        public MidiEventArgs(final MidiMessage message, final long timeStamp) {
-            this.message = message;
-            this.timeStamp = timeStamp;
-        }
-    }
+    record MidiEventArgs(MidiMessage message, long timeStamp) { }
 
 }

@@ -80,12 +80,12 @@ public class NoteSoundPacketUtil {
 
 
     private static void firePlayerEvent(Entity initiator, S2CNoteSoundPacket packet) {
-        NoteSoundPlayedEvent.EVENT.invoker().triggered(
+        NoteSoundPlayedEvent.fire(
             new NoteSoundPlayedEventArgs(initiator, packet.sound, packet.meta)
         );
     }
     private static void fireGenericEvent(Level level, S2CNoteSoundPacket packet) {
-        NoteSoundPlayedEvent.EVENT.invoker().triggered(
+        NoteSoundPlayedEvent.fire(
             new NoteSoundPlayedEventArgs(level, packet.sound, packet.meta)
         );
     }

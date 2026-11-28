@@ -1,11 +1,8 @@
 package com.cstav.genshinstrument.event;
 
-import com.cstav.genshinstrument.event.impl.Event;
-import com.cstav.genshinstrument.event.impl.EventFactory;
-import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
-import com.cstav.genshinstrument.event.impl.Cancelable;
-import com.cstav.genshinstrument.event.impl.EventArgs;
-import com.cstav.genshinstrument.event.impl.ModEvent;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
+import dev.architectury.event.EventResult;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,32 +11,30 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.player.Player;
 
 @Environment(EnvType.CLIENT)
-public interface PosePlayerArmEvent extends ModEvent<PosePlayerArmEventArgs> {
+@FunctionalInterface
+public interface PosePlayerArmEvent {
+    Event<PosePlayerArmEvent> EVENT = EventFactory.createEventResult();
+
+    /**
+     * @return {@link EventResult#interruptFalse()} once the arm is posed, which skips
+     * vanilla's posing and any further listeners; otherwise {@link EventResult#pass()}
+     */
+    EventResult onPosePlayerArm(PosePlayerArmEventArgs args);
 
     @Environment(EnvType.CLIENT)
-    @Cancelable
-    public static class PosePlayerArmEventArgs extends EventArgs {
-
-        public final HumanoidModel<Player> model;
-        public final Player player;
-        public final HandType hand;
-        public final ModelPart arm;
-
+        record PosePlayerArmEventArgs(
+            HumanoidModel<Player> model,
+            Player player,
+            HandType hand,
+            ModelPart arm
+    ) {
         public PosePlayerArmEventArgs(Player player, HumanoidModel<Player> model, HandType hand, ModelPart arm) {
-            this.player = player;
-            this.model = model;
-            this.hand = hand;
-            this.arm = arm;
+            this(model, player, hand, arm);
         }
-
     }
+
     @Environment(EnvType.CLIENT)
-    public enum HandType {
+    enum HandType {
         LEFT, RIGHT
     }
-
-    Event<PosePlayerArmEvent> EVENT = EventFactory.createArrayBacked(PosePlayerArmEvent.class,
-        (listeners) -> args -> ModEvent.handleEvent(listeners, args)
-    );
-
 }

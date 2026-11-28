@@ -68,9 +68,7 @@ public class ForgeArmPoseBridge {
                 isLeft ? HandType.LEFT : HandType.RIGHT,
                 isLeft ? model.leftArm : model.rightArm
             );
-            PosePlayerArmEvent.EVENT.invoker().triggered(args);
-
-            if (args.isCanceled())
+            if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse())
                 return;
         }
 

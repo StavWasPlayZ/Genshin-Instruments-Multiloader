@@ -93,7 +93,7 @@ public class HeldNoteSoundPacketUtil {
 
 
     private static void fireEntityEvent(Entity initiator, S2CHeldNoteSoundPacket packet) {
-        HeldNoteSoundPlayedEvent.EVENT.invoker().triggered(
+        HeldNoteSoundPlayedEvent.fire(
             new HeldNoteSoundPlayedEventArgs(
                 initiator,
                 packet.sound, packet.meta,
@@ -103,7 +103,7 @@ public class HeldNoteSoundPacketUtil {
         );
     }
     private static void fireGenericEvent(Level level, S2CHeldNoteSoundPacket packet) {
-        HeldNoteSoundPlayedEvent.EVENT.invoker().triggered(
+        HeldNoteSoundPlayedEvent.fire(
             new HeldNoteSoundPlayedEventArgs(
                 level,
                 packet.sound, packet.meta,
