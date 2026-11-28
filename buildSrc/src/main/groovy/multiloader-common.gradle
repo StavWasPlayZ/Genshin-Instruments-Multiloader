@@ -55,6 +55,15 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
+                name = 'Architectury'
+                url = 'https://maven.architectury.dev/'
+            }
+        }
+        filter { includeGroup('dev.architectury') }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
                 name = 'TerraformersMC'
                 url = 'https://maven.terraformersmc.com/releases'
             }
@@ -141,6 +150,7 @@ processResources {
             'credits'                      : credits,
             'java_version'                 : java_version,
             'forgeconfigapiport_version'   : forgeconfigapiport_version,
+            'architectury_version'         : architectury_version,
             'modmenu_version'              : modmenu_version
     ]
 
