@@ -286,7 +286,7 @@ Also skim `Genshin-Instruments#21` (public TODO list) for bug items.
 
 1. Both `runClient` + both `runServer` launch.
 2. Play each of the 5 instruments end-to-end; MIDI in; held notes; note rings.
-3. Config screen opens on both (ModMenu / Forge config UI).
+3. Config screen opens on both (ModMenu / Forge config UI) - now through Architectury.
 4. Keybinds register and conflict-check correctly.
 5. **Save-compat matrix — the highest-risk item.** Instrument-open state moved storage mechanism. Load a
    world saved by the *old Forge jar* and by the *old Fabric jar*, on both new loaders. Check NBT keys in
@@ -584,7 +584,7 @@ Architectury Loom.
 | 10 | Model predicates | **Replaced** - `ItemPropertiesRegistry.registerGeneric`; the `registerGeneric` AT entry is gone. |
 | 11/15 | Horn model swap | Kept - Forge `forge:separate_transforms`; Fabric `ModifyItemRendersModelEvent` (now an Architectury event) + `ModelLoadingPlugin`. |
 | 12 | Arm pose | Kept - `ForgeArmPoseBridge` / `InstrumentAnimMixin` unchanged, firing the Architectury-shaped `PosePlayerArmEvent`. |
-| 14 | Config screen | Kept - `ConfigScreenFactory` / ModMenu. |
+| 14 | Config screen | **Replaced** - `Platform.getMod(MODID).registerConfigurationScreen` in `ClientInitiator`. Architectury hands it to Forge's `ConfigScreenFactory` and to ModMenu (its own `modmenu` entrypoint). `ModMenuImpl` deleted; ModMenu is a dev-run-only dependency. |
 
 `Services` now holds only `config()` and `entityData()`; the other five interfaces and their
 `META-INF/services` entries are deleted. GI's own event infrastructure (`event/impl`: `Event`,
