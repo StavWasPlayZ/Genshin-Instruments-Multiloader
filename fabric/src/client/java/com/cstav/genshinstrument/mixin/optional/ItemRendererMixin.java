@@ -27,7 +27,7 @@ public abstract class ItemRendererMixin {
         final ModifyItemRendersModelEventArgs args = new ModifyItemRendersModelEventArgs(
             model, itemStack, displayContext, itemModelShaper
         );
-        ModifyItemRendersModelEvent.EVENT.invoker().triggered(args);
+        ModifyItemRendersModelEvent.EVENT.invoker().onModifyItemRendersModel(args);
 
         return args.getModel();
     }
