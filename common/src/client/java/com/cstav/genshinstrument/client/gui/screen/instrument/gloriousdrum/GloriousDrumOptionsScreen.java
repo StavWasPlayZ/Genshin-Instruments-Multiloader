@@ -6,6 +6,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public class GloriousDrumOptionsScreen extends InstrumentOptionsScreen {
@@ -33,6 +34,6 @@ public class GloriousDrumOptionsScreen extends InstrumentOptionsScreen {
 
     @Override
     protected void openMidiOptions() {
-        minecraft.setScreen(new GloriousDrumMidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
+        Minecraft.getInstance().setScreen(new GloriousDrumMidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
     }
 }
