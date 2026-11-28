@@ -645,6 +645,9 @@ Architectury Loom.
   `get/setLabelTheme`, `get/setNoteRingTheme`, `getColorTheme`, `getTheme(T, T)`. **Resource-pack
   break:** packs still on the old keys (`note_theme`, `label_theme`, ...) fall back to default
   colors, with a warning in the log.
+- Registrar params are keyed by `RegistrarParam`, not `String`: `ChainableNoteSoundRegistrar.paramsMap`,
+  `getBool` and `NoteSoundRegistrar.createNote(..., Map)`. GI's keys are `NoteSoundRegistrar.Param`;
+  addon registrars define their own enum implementing `RegistrarParam`.
 
 **Merged after Phase 1.5.** The migration was written on the pre-Phase-1.5 tree and rebased onto
 it, which superseded two Phase 1.5 pieces: `ClientServices` is gone (its only service,

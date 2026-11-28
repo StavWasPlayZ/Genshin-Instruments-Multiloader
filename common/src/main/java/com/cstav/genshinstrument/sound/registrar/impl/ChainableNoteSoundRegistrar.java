@@ -40,12 +40,12 @@ public abstract class ChainableNoteSoundRegistrar<T, R extends AbstractNoteSound
 
 
     // Params map implementations
-    protected final Map<String, Object> paramsMap = new HashMap<>();
+    protected final Map<RegistrarParam, Object> paramsMap = new HashMap<>();
 
-    protected static boolean getBool(Map<String, Object> paramsMap, String param) {
+    protected static boolean getBool(Map<RegistrarParam, Object> paramsMap, RegistrarParam param) {
         return getBool(paramsMap, param, false);
     }
-    protected static boolean getBool(Map<String, Object> paramsMap, String param, boolean def) {
+    protected static boolean getBool(Map<RegistrarParam, Object> paramsMap, RegistrarParam param, boolean def) {
         return (boolean) paramsMap.getOrDefault(param, def);
     }
 }
