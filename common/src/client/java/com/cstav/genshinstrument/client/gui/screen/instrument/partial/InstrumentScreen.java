@@ -615,7 +615,10 @@ public abstract class InstrumentScreen extends Screen {
             }
 
             if (isOptionsScreenActive) {
-                optionsScreen.onClose();
+                // Not optionsScreen.onClose(): that reopens this screen,
+                // re-initializing it for an instrument that may be gone
+                optionsScreen.saveOptions();
+                isOptionsScreenActive = false;
             }
 
             closed = true;
