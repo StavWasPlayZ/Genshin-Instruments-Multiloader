@@ -55,15 +55,17 @@ public class NoteGrid implements Iterable<NoteGridButton> {
             // Hence, we flip the Y index:
             final int column = getFlippedColumn(i);
 
-            for (int j = 0; j < rows; j++)
+            for (int j = 0; j < rows; j++) {
                 if (instrumentScreen.isSSTI()) {
                     buttonRow[j] = instrumentScreen.createNote(j, column,
                         // Provide the flipped column to the provider
                         // because the lowest pitch should be at the bottom and not vice-versa
                         pitchProvider.get(j, i)
                     );
-                } else
+                } else {
                     buttonRow[j] = instrumentScreen.createNote(j, column);
+                }
+            }
 
             
             notes[i] = buttonRow;
@@ -103,9 +105,11 @@ public class NoteGrid implements Iterable<NoteGridButton> {
     public HashMap<Key, NoteButton> genKeyboardMap(final Key[][] keyMap) {
         final HashMap<Key, NoteButton> result = new HashMap<>(rows * columns);
 
-        for (int i = 0; i < columns; i++)
-            for (int j = 0; j < rows; j++)
+        for (int i = 0; i < columns; i++) {
+            for (int j = 0; j < rows; j++) {
                 result.put(keyMap[i][j], notes[getFlippedColumn(i)][j]);
+            }
+        }
                 
         return result;
     }
@@ -181,8 +185,9 @@ public class NoteGrid implements Iterable<NoteGridButton> {
                 if (j >= (rows - 1)) {
                     j = 0;
                     i++;
-                } else
+                } else {
                     j++;
+                }
 
                 return btn;
             }

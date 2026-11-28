@@ -197,8 +197,9 @@ public abstract class HeldNoteSounds {
         p2i.remove(notePitch);
 
         // No point in having a map to nothing.
-        if (p2i.isEmpty())
+        if (p2i.isEmpty()) {
             k2p2i.remove(sound);
+        }
 
         return Collections.unmodifiableList(released);
     }

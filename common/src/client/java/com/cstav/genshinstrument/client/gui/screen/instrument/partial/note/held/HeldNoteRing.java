@@ -21,14 +21,15 @@ public class HeldNoteRing extends NoteRing {
     @Override
     public void playAnim() {
         final float alpha;
-        if (isForeign && isConsecutive)
+        if (isForeign && isConsecutive) {
             alpha = -.2f;
-        else if (isConsecutive)
+        } else if (isConsecutive) {
             alpha = -.3f;
-        else if (isForeign)
+        } else if (isForeign) {
             alpha = -.4f;
-        else
+        } else {
             alpha = RingAnimationController.INIT_ALPHA;
+        }
 
         ringAnimation.play(alpha);
     }

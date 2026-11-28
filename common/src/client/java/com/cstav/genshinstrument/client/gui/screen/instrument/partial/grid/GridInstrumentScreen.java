@@ -73,14 +73,16 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
 
     @Override
     public void setPitch(int pitch) {
-        if (!isSSTI())
+        if (!isSSTI()) {
             super.setPitch(pitch);
+        }
     }
 
     @Override
     protected void initPitch(Consumer<Integer> pitchConsumer) {
-        if (!isSSTI())
+        if (!isSSTI()) {
             super.initPitch(pitchConsumer);
+        }
     }
 
 
@@ -215,8 +217,9 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
             renderClef(gui, 2, clefX, "bass");
         }
 
-        for (int i = 0; i < columns(); i++)
+        for (int i = 0; i < columns(); i++) {
             renderStaff(gui, i);
+        }
     }
 
     protected void renderClef(GuiGraphics gui, int index, int x, String clefName) {

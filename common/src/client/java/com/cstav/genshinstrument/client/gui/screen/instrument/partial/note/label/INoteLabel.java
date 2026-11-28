@@ -46,8 +46,9 @@ public interface INoteLabel {
         // 2nd index to not go out of bounds
         int j = 0;
         for (int i = 0; i < values.length; i++) {
-            if (values[i].equals(qwerty))
+            if (values[i].equals(qwerty)) {
                 i++;
+            }
 
             result[j] = values[i];
             j++;

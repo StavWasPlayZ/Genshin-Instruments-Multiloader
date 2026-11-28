@@ -56,8 +56,9 @@ public abstract class MidiController {
      * @see MidiController#reloadDevices
      */
     public static boolean reloadIfEmpty() {
-        if (DEVICES.isEmpty())
+        if (DEVICES.isEmpty()) {
             reloadDevices();
+        }
 
         return DEVICES.isEmpty();
     }
@@ -75,10 +76,12 @@ public abstract class MidiController {
         currDevice = DEVICES.get(info);
     }
     public static void unloadDevice() {
-        if (deviceTransmitter != null)
+        if (deviceTransmitter != null) {
             deviceTransmitter.close();
-        if (currDevice != null)
+        }
+        if (currDevice != null) {
             currDevice.close();
+        }
 
         isTransmitting = false;
     }
@@ -180,8 +183,9 @@ public abstract class MidiController {
 
         final Iterator<Info> infoIterator = DEVICES.keySet().iterator();
 
-        for (int i = 0; i < index; i++)
+        for (int i = 0; i < index; i++) {
             infoIterator.next();
+        }
 
         return infoIterator.next();
     }

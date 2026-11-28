@@ -89,8 +89,9 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     public NoteSound[] registerGrid(final int rows, final int columns) {
         final NoteSound[] sounds = new NoteSound[rows * columns];
 
-        for (int i = 0; i < sounds.length; i++)
+        for (int i = 0; i < sounds.length; i++) {
             sounds[i] = createNote(i);
+        }
 
         return register(sounds);
     }
