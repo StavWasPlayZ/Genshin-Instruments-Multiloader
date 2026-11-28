@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.awt.*;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A subclass of {@link GridInstrumentOptionsScreen} that implements a simple, singular button.
@@ -44,7 +45,7 @@ public abstract class SingleButtonOptionsScreen extends GridInstrumentOptionsScr
     }
 
     @Override
-    public void render(GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
+    public void render(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
         super.render(gui, pMouseX, pMouseY, pPartialTick);
 
         gui.drawCenteredString(font,

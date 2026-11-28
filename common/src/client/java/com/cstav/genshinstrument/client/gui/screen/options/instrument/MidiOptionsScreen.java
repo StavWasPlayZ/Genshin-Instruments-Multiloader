@@ -25,6 +25,7 @@ import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
 public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
@@ -66,7 +67,8 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
 
 
     protected void initDeviceSection(final GridLayout grid, final RowHelper rowHelper) {
-        final CycleButton<Boolean> midiEnabled = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
+        final CycleButton<Boolean> midiEnabled = CycleButton.booleanBuilder(CommonComponents.OPTION_ON,
+                        CommonComponents.OPTION_OFF)
             .withInitialValue(ModClientConfigs.MIDI_ENABLED.get())
             .create(0, 0,
                 getBigButtonWidth(), getButtonHeight(),
@@ -80,7 +82,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             private static final DecimalFormat D_FORMAT = new DecimalFormat("0.0");
 
             @Override
-            public Component getMessage() {
+            public @NotNull Component getMessage() {
                 return Component.translatable("button.genshinstrument.inputSensitivity").append(": "
                     + D_FORMAT.format(ModClientConfigs.MIDI_IN_SENSITIVITY.get() * 100)+"%"
                 );
@@ -147,7 +149,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             ModClientConfigs.OCTAVE_SHIFT.get(), MIN_OCTAVE_SHIFT, MAX_OCTAVE_SHIFT) {
 
                 @Override
-                public Component getMessage() {
+                public @NotNull Component getMessage() {
                     return Component.translatable("button.genshinstrument.midiOctaveShift").append(": "
                         + ModClientConfigs.OCTAVE_SHIFT.get()
                     );
@@ -165,7 +167,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             ModClientConfigs.MIDI_CHANNEL.get(), MIN_MIDI_CHANNEL, MAX_MIDI_CHANNEL) {
 
                 @Override
-                public Component getMessage() {
+                public @NotNull Component getMessage() {
                     return Component.translatable("button.genshinstrument.midiChannel").append(": "
                         + ModClientConfigs.MIDI_CHANNEL.get()
                     );

@@ -74,6 +74,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
 
 
     @Override
+    @SuppressWarnings("resource")
     public void handle(Player player) {
         final Player _player = ClientBridge.get().level().getPlayerByUUID(playerUUID);
 
