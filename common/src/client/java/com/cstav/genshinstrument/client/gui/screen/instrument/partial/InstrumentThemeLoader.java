@@ -260,11 +260,11 @@ public class InstrumentThemeLoader {
         }
 
         try (final BufferedReader reader = instrumentsMeta.get().openAsReader()) {
-            isGlobalThemed = JsonParser.parseReader(reader)
-                .getAsJsonObject()
-                .get("is_global_pack")
-                .getAsBoolean();
-        } catch (Exception e) {}
+            final JsonObject meta = JsonParser.parseReader(reader).getAsJsonObject();
+            isGlobalThemed = meta.has("is_global_pack") && meta.get("is_global_pack").getAsBoolean();
+        } catch (Exception e) {
+            LOGGER.warn("Could not read instrument meta {}; global themes disabled", INSTRUMENTS_META_LOC, e);
+        }
 
         if (isGlobalThemed)
             LOGGER.info("Instrument global themes enabled; loading all instrument resources from {}", GLOBAL_LOC);
