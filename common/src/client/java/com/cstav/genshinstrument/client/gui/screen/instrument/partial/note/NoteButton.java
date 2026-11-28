@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note;
 
 import java.awt.Point;
+import java.util.Optional;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
@@ -9,6 +10,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
+import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.c2s.C2SNoteSoundPacket;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
@@ -240,7 +242,19 @@ public abstract class NoteButton extends AbstractButton {
         sound.playLocally(pitch, instrumentScreen.volume(), getSoundSourcePos());
     }
     protected void sendNotePlayPacket(final NoteSound sound, final int pitch) {
-        GIPacketHandler.sendToServer(new C2SNoteSoundPacket(this, sound, pitch));
+        GIPacketHandler.sendToServer(new C2SNoteSoundPacket(sound, getSoundMetadata(pitch)));
+    }
+
+    /**
+     * @return The metadata of this note's sound when played at the given {@code pitch}
+     */
+    public NoteSoundMetadata getSoundMetadata(final int pitch) {
+        return new NoteSoundMetadata(
+            getSoundSourcePos(),
+            pitch, instrumentScreen.volume,
+            instrumentScreen.getInstrumentId(),
+            Optional.ofNullable(getIdentifier())
+        );
     }
 
 
@@ -300,7 +314,7 @@ public abstract class NoteButton extends AbstractButton {
     public boolean equals(Object obj) {
         return (this == obj) || (
             (obj instanceof NoteButton btn)
-            && getIdentifier().matches(btn)
+            && getIdentifier().matches(btn.getIdentifier())
         );
     }
 

@@ -1,15 +1,11 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.gloriousdrum;
 
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.INoteLabel;
-import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
-import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings.GlriousDrumKeys;
 import com.cstav.genshinstrument.sound.GISounds;
 import com.cstav.genshinstrument.sound.NoteSound;
+import com.cstav.genshinstrument.util.LabelUtil;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-// This class is also used by the server as an identifier for the drum
+// Also used by the server as an identifier for the drum, so it lives in the main
+// source set despite its package
 public enum GloriousDrumButtonType {
     DON(GISounds.GLORIOUS_DRUM[0], "glorious_drum.don"),
     KA(GISounds.GLORIOUS_DRUM[1], "glorious_drum.ka");
@@ -19,7 +15,7 @@ public enum GloriousDrumButtonType {
 
     private GloriousDrumButtonType(NoteSound sound, String transKey) {
         this.sound = sound;
-        this.transKey = INoteLabel.TRANSLATABLE_PATH + transKey;
+        this.transKey = LabelUtil.TRANSLATABLE_PATH + transKey;
     }
 
     public NoteSound getSound() {
@@ -27,12 +23,5 @@ public enum GloriousDrumButtonType {
     }
     public String getTransKey() {
         return transKey;
-    }
-
-
-    // Seperated for server compatibility
-    @Environment(EnvType.CLIENT)
-    public GlriousDrumKeys getKeys() {
-        return (this == DON) ? InstrumentKeyMappings.DON : InstrumentKeyMappings.KA;
     }
 }

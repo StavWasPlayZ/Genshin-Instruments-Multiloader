@@ -13,6 +13,7 @@ import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
 import com.cstav.genshinstrument.sound.NoteSound;
+import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 public abstract class GridInstrumentScreen extends InstrumentScreen {
     public static final String[] NOTE_LAYOUT = {"C", "D", "E", "F", "G", "A", "B"};
 
-    public static final int DEF_ROWS = 7, DEF_COLUMNS = 3,
+    public static final int DEF_ROWS = NoteSoundRegistrar.DEF_ROWS, DEF_COLUMNS = NoteSoundRegistrar.DEF_COLUMNS,
         CLEF_WIDTH = 26, CLEF_HEIGHT = 52;
 
     protected AbstractLayout grid;

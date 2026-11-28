@@ -1,6 +1,5 @@
 package com.cstav.genshinstrument.sound.registrar;
 
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainableNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainedNoteSoundRegistrar;
@@ -21,6 +20,11 @@ import java.util.function.IntFunction;
 
 public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> {
     public static final String STEREO_SUFFIX = "_stereo";
+
+    /**
+     * The default grid size of a grid instrument
+     */
+    public static final int DEF_ROWS = 7, DEF_COLUMNS = 3;
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -85,10 +89,10 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     }
     /**
      * Registers a matrix of sounds for a grid instrument, with the
-     * default amount of {@link GridInstrumentScreen#DEF_ROWS rows} and {@link GridInstrumentScreen#DEF_COLUMNS columns}.
+     * default amount of {@link #DEF_ROWS rows} and {@link #DEF_COLUMNS columns}.
      */
     public NoteSound[] registerGrid() {
-        return registerGrid(GridInstrumentScreen.DEF_ROWS, GridInstrumentScreen.DEF_COLUMNS);
+        return registerGrid(DEF_ROWS, DEF_COLUMNS);
     }
 
     protected NoteSound createNote(ResourceLocation soundLocation, int index, Map<String, Object> paramMap) {

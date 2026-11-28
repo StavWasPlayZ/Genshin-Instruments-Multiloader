@@ -1,17 +1,13 @@
 package com.cstav.genshinstrument.networking.buttonidentifier;
 
-import com.cstav.genshinstrument.client.gui.screen.instrument.djemdjemdrum.DjemDjemDrumNoteButton;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class DjemDjemDrumNoteIdentifier extends NoteButtonIdentifier {
 
     public final int index;
 
-    @Environment(EnvType.CLIENT)
-    public DjemDjemDrumNoteIdentifier(final DjemDjemDrumNoteButton note) {
-        index = note.index;
+    public DjemDjemDrumNoteIdentifier(final int index) {
+        this.index = index;
     }
 
     public DjemDjemDrumNoteIdentifier(FriendlyByteBuf buf) {

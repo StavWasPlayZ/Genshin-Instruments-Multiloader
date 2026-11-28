@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.event;
 
-import com.cstav.genshinstrument.block.partial.AbstractInstrumentBlock;
+import com.cstav.genshinstrument.client.InstrumentArmPoses;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.IHeldInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
@@ -10,7 +10,6 @@ import com.cstav.genshinstrument.event.HeldNoteSoundPlayedEvent.HeldNoteSoundPla
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
 import com.cstav.genshinstrument.event.MidiEvent.MidiEventArgs;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
-import com.cstav.genshinstrument.item.ItemPoseModifier;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
@@ -45,26 +44,21 @@ public abstract class ClientEvents {
 
     private static void poseForBlockInstrument(PosePlayerArmEventArgs args, Player player) {
         final Block block = player.level().getBlockState(InstrumentEntityData.getBlockPos(player)).getBlock();
-        if (!(block instanceof AbstractInstrumentBlock blockInstrument))
-            return;
 
         if (!InstrumentEntityData.isOpen(args.player) || InstrumentEntityData.isItem(args.player))
             return;
 
-        blockInstrument.onPosePlayerArm(args);
+        InstrumentArmPoses.get(block.getClass()).ifPresent((pose) -> pose.onPosePlayerArm(args));
     }
     private static void poseForItemInstrument(PosePlayerArmEventArgs args, Player player) {
         final ItemStack instrumentItem = player.getItemInHand(InstrumentEntityData.getHand(player));
         if (instrumentItem == ItemStack.EMPTY)
             return;
 
-        if (!(instrumentItem.getItem() instanceof ItemPoseModifier item))
-            return;
-
         if (!InstrumentEntityData.isOpen(args.player) || !InstrumentEntityData.isItem(args.player))
             return;
 
-        item.onPosePlayerArm(args);
+        InstrumentArmPoses.get(instrumentItem.getItem().getClass()).ifPresent((pose) -> pose.onPosePlayerArm(args));
     }
 
     public static void posePlayerArmEvent(final PosePlayerArmEventArgs args) {
