@@ -1,7 +1,5 @@
 package com.cstav.genshinstrument.client;
 
-import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.ModModels;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.InstrumentScreenRegistry;
 import com.cstav.genshinstrument.client.gui.screen.instrument.djemdjemdrum.DjemDjemDrumScreen;
@@ -47,7 +45,6 @@ public class ClientInitiator {
 		InstrumentThemeLoader.load();
 
 		ModItemPredicates.register();
-		ModModels.register();
 
 		InstrumentKeyMappings.load();
 
