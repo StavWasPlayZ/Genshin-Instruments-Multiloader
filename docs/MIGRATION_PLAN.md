@@ -454,7 +454,8 @@ correct one look identical there. Phase 4's in-game checks remain the real gate.
 - **#14 config screen** - `ForgeClientInit` registers `ConfigScreenFactory` at mod construction,
   alongside common's client init.
 
-**Not yet verified in-game:** Forge arm poses in third person, Forge config button.
+**Verified in-game on both loaders:** horn model swap, third-person arm poses.
+**Not yet verified:** Forge config button.
 
 ## Decisions
 
