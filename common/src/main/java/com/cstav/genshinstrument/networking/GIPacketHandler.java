@@ -10,14 +10,20 @@ import com.cstav.genshinstrument.networking.packet.instrument.s2c.OpenInstrument
 
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CHeldNoteSoundPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CNoteSoundPacket;
-import com.cstav.genshinstrument.platform.Services;
+import dev.architectury.networking.NetworkManager;
+import dev.architectury.networking.NetworkManager.Side;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
 public class GIPacketHandler {
 
     /**
      * Network protocol version. Loaders that negotiate one (Forge's channel handshake)
-     * refuse to connect when the two sides disagree.
+     * refuse to connect when the two sides disagree. Architectury's networking
+     * negotiates none, so the Forge module registers an empty channel carrying it.
      * <p>
      * Bump this whenever a packet's wire format, or the packet list itself, changes.
      *
@@ -39,24 +45,42 @@ public class GIPacketHandler {
 
 
     /**
-     * Registers every packet, in a fixed order, regardless of side.
-     * <p>
-     * This is deliberately not split per side the way the Fabric donor had it:
-     * Forge's channel keys packets by registration index, so both sides must walk
-     * the same list in the same order or those indices disagree. Which side
-     * actually listens is the implementation's concern.
+     * Registers a receiver for every packet on the side that handles it.
+     * Receivers are per direction, so a packet arriving from the wrong side is dropped.
      */
     public static void register() {
-        S2C_PACKETS.forEach((packet) -> Services.network().register(packet, PacketDirection.S2C));
-        C2S_PACKETS.forEach((packet) -> Services.network().register(packet, PacketDirection.C2S));
+        C2S_PACKETS.forEach((packet) -> registerReceiver(Side.C2S, packet));
+
+        // Client receivers only exist on a physical client
+        if (Platform.getEnvironment() == Env.CLIENT) {
+            S2C_PACKETS.forEach((packet) -> registerReceiver(Side.S2C, packet));
+        }
+    }
+
+    private static <T extends IModPacket> void registerReceiver(final Side side, final Class<T> packetClass) {
+        NetworkManager.registerReceiver(side, IModPacket.id(packetClass), (buf, context) -> {
+            // Decode on the network thread - the buffer is not valid past this call.
+            final T packet = IModPacket.decode(packetClass, buf);
+            // decode already logged the failure
+            if (packet != null) {
+                context.queue(() -> packet.handle(context.getPlayer()));
+            }
+        });
     }
 
 
     public static void sendToServer(final IModPacket packet) {
-        Services.network().sendToServer(packet);
+        NetworkManager.sendToServer(packet.id(), write(packet));
     }
     public static void sendToClient(final IModPacket packet, final ServerPlayer player) {
-        Services.network().sendToClient(packet, player);
+        NetworkManager.sendToPlayer(player, packet.id(), write(packet));
+    }
+
+    private static FriendlyByteBuf write(final IModPacket packet) {
+        final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        packet.write(buf);
+
+        return buf;
     }
 
 }
