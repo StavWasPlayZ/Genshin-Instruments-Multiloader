@@ -3,6 +3,7 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.gloriousdrum;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButtonRenderer;
+import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.networking.buttonidentifier.GloriousDrumNoteIdentifier;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 
@@ -29,11 +30,12 @@ public class GloriousDrumNoteButton extends NoteButton {
     
     @Override
     public GloriousDrumNoteIdentifier getIdentifier() {
-        return new GloriousDrumNoteIdentifier(this);
+        return new GloriousDrumNoteIdentifier(btnType, isRight);
     }
 
     public Key getKey() {
-        return btnType.getKeys().getKey(isRight);
+        return ((btnType == GloriousDrumButtonType.DON) ? InstrumentKeyMappings.DON : InstrumentKeyMappings.KA)
+            .getKey(isRight);
     }
 
 

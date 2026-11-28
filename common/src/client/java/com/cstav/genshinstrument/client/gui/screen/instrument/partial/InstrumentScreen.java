@@ -215,7 +215,7 @@ public abstract class InstrumentScreen extends Screen {
      */
     public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
         for (NoteButton note : notesIterable())
-            if (noteIdentifier.matches(note))
+            if (noteIdentifier.matches(note.getIdentifier()))
                 return note;
 
         throw new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier");

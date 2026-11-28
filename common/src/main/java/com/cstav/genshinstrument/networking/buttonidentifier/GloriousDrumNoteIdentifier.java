@@ -1,10 +1,7 @@
 package com.cstav.genshinstrument.networking.buttonidentifier;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.gloriousdrum.GloriousDrumButtonType;
-import com.cstav.genshinstrument.client.gui.screen.instrument.gloriousdrum.GloriousDrumNoteButton;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class GloriousDrumNoteIdentifier extends NoteButtonIdentifier {
@@ -12,10 +9,9 @@ public class GloriousDrumNoteIdentifier extends NoteButtonIdentifier {
     public final GloriousDrumButtonType noteType;
     public final boolean isRight;
 
-    @Environment(EnvType.CLIENT)
-    public GloriousDrumNoteIdentifier(final GloriousDrumNoteButton note) {
-        noteType = note.btnType;
-        isRight = note.isRight;
+    public GloriousDrumNoteIdentifier(final GloriousDrumButtonType noteType, final boolean isRight) {
+        this.noteType = noteType;
+        this.isRight = isRight;
     }
 
     public GloriousDrumNoteIdentifier(FriendlyByteBuf buf) {

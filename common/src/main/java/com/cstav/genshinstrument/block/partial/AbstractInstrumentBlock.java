@@ -1,13 +1,9 @@
 package com.cstav.genshinstrument.block.partial;
 
-import com.cstav.genshinstrument.client.ModArmPose;
-import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
 import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -75,12 +71,6 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
         }
 
         super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
-    }
-
-
-    @Environment(EnvType.CLIENT)
-    public void onPosePlayerArm(PosePlayerArmEventArgs args) {
-        ModArmPose.poseForBlockInstrument(args);
     }
 
 }

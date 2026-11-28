@@ -94,8 +94,7 @@ public interface IHoldableNoteButton {
 
     default void sendNoteHeldPacket(HeldNoteSound sound, int pitch, HeldSoundPhase phase) {
         GIPacketHandler.sendToServer(new C2SHeldNoteSoundPacket(
-            asNoteBtn(),
-            sound, pitch,
+            sound, asNoteBtn().getSoundMetadata(pitch),
             phase
         ));
     }

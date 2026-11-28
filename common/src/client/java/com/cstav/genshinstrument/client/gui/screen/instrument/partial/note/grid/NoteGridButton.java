@@ -90,7 +90,7 @@ public class NoteGridButton extends NoteButton {
 
     @Override
     public NoteGridButtonIdentifier getIdentifier() {
-        return new NoteGridButtonIdentifier(this);
+        return new NoteGridButtonIdentifier(row, column);
     }
 
 
