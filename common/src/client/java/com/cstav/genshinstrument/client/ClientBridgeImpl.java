@@ -194,7 +194,7 @@ public class ClientBridgeImpl extends ClientBridge {
 
     private static void attackFromServer(HeldNoteSound sound, InitiatorID initiatorID, NoteSoundMetadata meta) {
         final ClientLevel level = Minecraft.getInstance().level;
-        final Entity initiator = (level != null && initiatorID.type().equals("entity"))
+        final Entity initiator = (level != null && initiatorID.type() == InitiatorID.Type.ENTITY)
             ? level.getEntity(Integer.parseInt(initiatorID.identifier()))
             : null;
 
