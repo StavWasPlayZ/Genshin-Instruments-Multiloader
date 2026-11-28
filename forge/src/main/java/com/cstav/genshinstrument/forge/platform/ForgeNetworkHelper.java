@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.forge.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.IModPacket;
 import com.cstav.genshinstrument.networking.PacketDirection;
 import com.cstav.genshinstrument.platform.services.INetworkHelper;
@@ -20,13 +21,11 @@ import java.util.Optional;
 
 public class ForgeNetworkHelper implements INetworkHelper {
 
-    private static final String PROTOCOL_VERSION = "1";
-
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         new ResourceLocation(GInstrumentMod.MODID, "main"),
-        () -> PROTOCOL_VERSION,
-        PROTOCOL_VERSION::equals,
-        PROTOCOL_VERSION::equals
+        () -> GIPacketHandler.PROTOCOL_VERSION,
+        GIPacketHandler.PROTOCOL_VERSION::equals,
+        GIPacketHandler.PROTOCOL_VERSION::equals
     );
 
     /**
