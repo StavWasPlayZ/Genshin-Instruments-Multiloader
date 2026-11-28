@@ -106,9 +106,9 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     protected NoteSound createNote(ResourceLocation soundLocation, int index, Map<RegistrarParam, Object> paramMap) {
         final NoteSound sound = new NoteSound(index, baseSoundLocation);
 
-        setSoundField((soundEvent) -> sound.mono = soundEvent, soundLocation);
+        setSoundField((soundEvent) -> sound.mono = soundEvent, soundLocation, paramMap);
         if (getBool(paramMap, Param.HAS_STEREO)) {
-            setSoundField((soundEvent) -> sound.stereo = soundEvent, soundLocation.withSuffix(STEREO_SUFFIX));
+            setSoundField((soundEvent) -> sound.stereo = soundEvent, soundLocation.withSuffix(STEREO_SUFFIX), paramMap);
         }
 
         return sound;
@@ -119,9 +119,11 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     /**
      * Registers a sound event if necessary,
      * and passes it to the consumer upon its registration.
+     * @param paramMap The params of the note being created
      */
-    protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, ResourceLocation soundLocation) {
-        if (getBool(paramsMap, Param.ALREADY_REGISTERED)) {
+    protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, ResourceLocation soundLocation,
+                                 Map<RegistrarParam, Object> paramMap) {
+        if (getBool(paramMap, Param.ALREADY_REGISTERED)) {
             fieldConsumer.apply(BuiltInRegistries.SOUND_EVENT.get(soundLocation));
         } else {
             SOUND_EVENTS.computeIfAbsent(soundLocation.getNamespace(), (namespace) -> {
@@ -149,6 +151,10 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     }
     public final class Chained extends ChainedNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> {
         private final ResourceLocation soundLocation;
+        /**
+         * This chained note's own params, so they don't carry over to the registrar or later chains
+         */
+        private final Map<RegistrarParam, Object> chainParams = new HashMap<>();
         public Chained(ResourceLocation soundLocation) {
             super(NoteSoundRegistrar.this.getThis());
             this.soundLocation = soundLocation;
@@ -157,7 +163,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
 
         @Override
         protected NoteSound createNote() {
-            return NoteSoundRegistrar.this.createNote(soundLocation, stackedSounds.size(), paramsMap);
+            return NoteSoundRegistrar.this.createNote(soundLocation, stackedSounds.size(), chainParams);
         }
 
         /**
@@ -165,7 +171,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
          * For use with already registered sounds.
          */
         public ChainedNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> alreadyRegistered() {
-            paramsMap.put(Param.ALREADY_REGISTERED, true);
+            chainParams.put(Param.ALREADY_REGISTERED, true);
             return getThis();
         }
         /**
@@ -173,7 +179,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
          * Stereo sounds are suffixed with {@code "_stereo"}.
          */
         public ChainedNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> stereo() {
-            paramsMap.put(Param.HAS_STEREO, true);
+            chainParams.put(Param.HAS_STEREO, true);
             return getThis();
         }
     }
