@@ -24,8 +24,21 @@ dependencies {
     compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
 }
 
+// Client-only code. Nothing enforces the split here - this project compiles against a
+// merged client+server Minecraft - so Fabric's server-only main source set is the check.
+sourceSets {
+    client {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 configurations {
     commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonClientJava {
         canBeResolved = false
         canBeConsumed = true
     }
@@ -37,5 +50,6 @@ configurations {
 
 artifacts {
     commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonClientJava sourceSets.client.java.sourceDirectories.singleFile
     commonResources sourceSets.main.resources.sourceDirectories.singleFile
 }

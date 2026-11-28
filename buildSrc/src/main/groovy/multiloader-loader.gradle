@@ -6,6 +6,11 @@ configurations {
     commonJava{
         canBeResolved = true
     }
+    // Not compiled here: each loader feeds it to the source set that suits it - Forge folds it
+    // into main, Fabric into its split client source set.
+    commonClientJava{
+        canBeResolved = true
+    }
     commonResources{
         canBeResolved = true
     }
@@ -18,6 +23,7 @@ dependencies {
         }
     }
     commonJava project(path: ':common', configuration: 'commonJava')
+    commonClientJava project(path: ':common', configuration: 'commonClientJava')
     commonResources project(path: ':common', configuration: 'commonResources')
 }
 
@@ -34,11 +40,15 @@ processResources {
 tasks.named('javadoc', Javadoc).configure {
     dependsOn(configurations.commonJava)
     source(configurations.commonJava)
+    dependsOn(configurations.commonClientJava)
+    source(configurations.commonClientJava)
 }
 
 tasks.named('sourcesJar', Jar) {
     dependsOn(configurations.commonJava)
     from(configurations.commonJava)
+    dependsOn(configurations.commonClientJava)
+    from(configurations.commonClientJava)
     dependsOn(configurations.commonResources)
     from(configurations.commonResources)
 }
