@@ -15,12 +15,6 @@ import net.minecraft.resources.ResourceKey;
  */
 public interface IRegistryHelper {
 
-    /**
-     * Opens a provider for the given registry under the given mod id.
-     * <p>
-     * On Forge, providers created after the mod event bus has been handed out will
-     * never be filled, so create them from static initialisers as usual.
-     */
     <T> RegistrationProvider<T> provider(ResourceKey<? extends Registry<T>> registry, String modId);
 
 }

@@ -4,7 +4,6 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridI
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainableNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainedNoteSoundRegistrar;
-import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.platform.registry.RegistrationProvider;
 import com.mojang.logging.LogUtils;
@@ -16,6 +15,7 @@ import org.slf4j.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 
@@ -25,12 +25,10 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
-     * Every note SoundEvent this mod registers goes through here.
-     * Shared by all registrar instances, since a registry provider is per-registry,
-     * not per-instrument.
+     * Sound event providers by namespace, so that addon sounds register under their own.
+     * Concurrent because Forge constructs mods in parallel.
      */
-    private static final RegistrationProvider<SoundEvent> SOUND_EVENTS =
-        Services.registry().provider(Registries.SOUND_EVENT, GInstrumentMod.MODID);
+    private static final Map<String, RegistrationProvider<SoundEvent>> SOUND_EVENTS = new ConcurrentHashMap<>();
 
     private static final HashMap<ResourceLocation, NoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
     public static NoteSound[] getSounds(final ResourceLocation baseSoundName) {
@@ -117,7 +115,9 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
             // The consumer populates NoteSound's mono/stereo field. On Forge this runs
             // during the registry event rather than right now, which is why NoteSound
             // holds mutable fields rather than being handed a finished SoundEvent.
-            SOUND_EVENTS.register(soundLocation.getPath(), () ->
+            SOUND_EVENTS.computeIfAbsent(soundLocation.getNamespace(), (namespace) ->
+                Services.registry().provider(Registries.SOUND_EVENT, namespace)
+            ).register(soundLocation.getPath(), () ->
                 fieldConsumer.apply(SoundEvent.createVariableRangeEvent(soundLocation))
             );
         }
