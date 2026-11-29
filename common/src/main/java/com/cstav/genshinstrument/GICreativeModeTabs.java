@@ -46,9 +46,10 @@ public abstract class GICreativeModeTabs {
         DeferredRegister.create(GInstrumentMod.MODID, Registries.CREATIVE_MODE_TAB);
 
     /**
-     * You are encouraged to add to this tab via {@link GICreativeModeTabs#addToTab}.
+     * You are encouraged to add to this tab via {@link GICreativeModeTabs#addToInstrumentsTab}.
+     * Addon tabs may use its key to be ordered after it.
      */
-    private static final ResourceKey<CreativeModeTab> INSTRUMENTS_TAB = register("instruments_tab", () ->
+    public static final ResourceKey<CreativeModeTab> INSTRUMENTS_TAB = register("instruments_tab", () ->
         CreativeTabRegistry.create(
             Component.translatable("genshinstrument.itemGroup.instruments"),
             () -> new ItemStack(GIItems.FLORAL_ZITHER.get())
