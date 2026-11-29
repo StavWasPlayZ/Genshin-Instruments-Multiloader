@@ -22,6 +22,11 @@ public record InitiatorID(Type type, String identifier) {
          */
         ENTITY("entity"),
         /**
+         * A block, played at its position; the identifier is up to the initiator,
+         * as long as it is unique to that block
+         */
+        BLOCK("block"),
+        /**
          * Anything else; the identifier is up to the initiator
          */
         OTHER("other");
