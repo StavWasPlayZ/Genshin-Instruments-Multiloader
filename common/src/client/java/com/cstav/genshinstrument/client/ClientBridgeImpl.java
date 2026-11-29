@@ -11,6 +11,7 @@ import com.cstav.genshinstrument.event.NoteSoundPlayedEvent.NoteSoundPlayedEvent
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
+import com.cstav.genshinstrument.sound.NoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
 import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
@@ -120,19 +121,18 @@ public class ClientBridgeImpl extends ClientBridge {
     @Override
     public void playLocally(final NoteSound noteSound, float pitch, float volume, BlockPos pos, double playDistSqr) {
         final Minecraft minecraft = Minecraft.getInstance();
-        final ClientLevel level = minecraft.level;
-        if (level == null)
+        if (minecraft.level == null)
             return;
 
         final SoundEvent sound = noteSound.getByPreference(playDistSqr);
 
         if (playDistSqr > Mth.square(NoteSound.LOCAL_RANGE)) {
-            level.playLocalSound(
-                pos, sound,
+            minecraft.getSoundManager().play(new NoteSoundInstance(
+                sound,
                 INSTRUMENT_SOUND_SOURCE,
                 volume, pitch,
-                false
-            );
+                pos
+            ));
         } else {
             minecraft.getSoundManager().play(new SimpleSoundInstance(
                 sound.getLocation(),
