@@ -123,7 +123,8 @@ public abstract class MidiController {
             return;
         }
 
-        reloadIfEmpty();
+        // The device may have been plugged in or out since the list was last read
+        reloadDevices();
 
         final Info configuredInfo = getConfiguredDevice();
         if (configuredInfo == null) {
@@ -135,9 +136,8 @@ public abstract class MidiController {
             return;
         }
 
-        if (isTransmitting && configuredInfo.equals(info))
-            return;
-
+        // Reopen it even if it is already open: a device that was unplugged and plugged back in
+        // may keep its Info, while the connection we opened before is dead
         loadDevice(configuredInfo);
         openForListen();
     }
