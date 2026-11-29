@@ -667,12 +667,23 @@ Architectury Loom.
   `EventBuses.registerModEventBus(modId, bus)` in their constructor first (and the namespace must
   equal that mod id), or Architectury throws.
 - Architectury API is a new required dependency on both loaders.
-- `InitiatorID.type` is an `InitiatorID.Type` enum (`ENTITY`, `OTHER`), not a free-form string.
-  The wire format is unchanged (`entity` / `other`); unknown types are rejected.
+- `InitiatorID.type` is an `InitiatorID.Type` enum (`ENTITY`, `BLOCK`, `OTHER`), not a free-form string.
+  The wire format is unchanged (`entity` / `block` / `other`; `block` is EMI's looper's); unknown types
+  are rejected. Non-entity initiators play at the sound's position.
+- `IModPacket.id()` and `IModPacket.id(Class)` removed: channel ids belong to a `ModPacketHandler`, as
+  `<namespace>:<simple class name, lowercased>`. Addons create one with their mod ID and their packet
+  lists instead of sending through `GIPacketHandler`, which now only takes GI's own packets (others
+  throw). GI's own ids are unchanged on the wire.
 - Legacy instrument styler format removed: `get/setNoteTheme`, `get/setPressedNoteTheme`,
   `get/setLabelTheme`, `get/setNoteRingTheme`, `getColorTheme`, `getTheme(T, T)`. **Resource-pack
   break:** packs still on the old keys (`note_theme`, `label_theme`, ...) fall back to default
   colors, with a warning in the log.
+- Added for addons: `GICreativeModeTabs.INSTRUMENTS_TAB` is public (to order a tab after GI's); on
+  Forge, `InstrumentKeyConflictContext.INSTANCE` is the conflict context of GI's instrument-screen keys,
+  for addon keys to share.
+- The published `common` artifact includes the client classes, so addons' common client code compiles
+  against it. GI's modules no longer declare the bare `com.cstav:<project name>` capability, which
+  collided with consumer projects named `common`/`forge`/`fabric` in group `com.cstav`.
 - Registrar params are keyed by `RegistrarParam`, not `String`: `ChainableNoteSoundRegistrar.paramsMap`,
   `getBool` and `NoteSoundRegistrar.createNote(..., Map)`. GI's keys are `NoteSoundRegistrar.Param`;
   addon registrars define their own enum implementing `RegistrarParam`.
