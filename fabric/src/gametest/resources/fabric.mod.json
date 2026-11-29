@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "genshinstrument_gametest",
+	"version": "1.0.0",
+	"name": "Genshin Instruments GameTests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.cstav.genshinstrument.gametest.InstrumentOpenStateTests"
+		]
+	},
+	"depends": {
+		"genshinstrument": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}
