@@ -15,6 +15,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -111,18 +112,36 @@ public class InstrumentOpenStateTests implements FabricGameTest {
      * {@code subject} is open. Consumes the receiver's sent packets.
      */
     private static boolean receivedOpenNotify(final ServerPlayer receiver, final UUID subject) {
+        return indexOfOpenNotify(drainSentPackets(receiver), subject, true) != -1;
+    }
+
+    /**
+     * @return The index of the first {@link NotifyInstrumentOpenPacket} in {@code packets} saying
+     * {@code subject}'s open state is {@code isOpen}, or -1 if there is none
+     */
+    private static int indexOfOpenNotify(final List<Packet<?>> packets, final UUID subject, final boolean isOpen) {
         // GI's channel id scheme: <namespace>:<packet class simple name, lowercased>
         final ResourceLocation id = new ResourceLocation("genshinstrument", "notifyinstrumentopenpacket");
-        boolean found = false;
-        for (final Packet<?> msg : drainSentPackets(receiver)) {
-            if (msg instanceof ClientboundCustomPayloadPacket payload && payload.getIdentifier().equals(id)) {
+        for (int i = 0; i < packets.size(); i++) {
+            if (packets.get(i) instanceof ClientboundCustomPayloadPacket payload && payload.getIdentifier().equals(id)) {
                 final FriendlyByteBuf buf = new FriendlyByteBuf(payload.getData().copy());
-                if (buf.readUUID().equals(subject) && buf.readBoolean()) {
-                    found = true;
-                }
+                if (buf.readUUID().equals(subject) && (buf.readBoolean() == isOpen))
+                    return i;
             }
         }
-        return found;
+        return -1;
+    }
+
+    /**
+     * @return The index of the first packet in {@code packets} removing the entity {@code entityId}
+     * from the client, or -1 if there is none
+     */
+    private static int indexOfRemoval(final List<Packet<?>> packets, final int entityId) {
+        for (int i = 0; i < packets.size(); i++) {
+            if (packets.get(i) instanceof ClientboundRemoveEntitiesPacket removal && removal.getEntityIds().contains(entityId))
+                return i;
+        }
+        return -1;
     }
 
     //#endregion
@@ -220,6 +239,28 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         logout(player);
         check(!InstrumentEntityData.isOpen(player), "still open after logout");
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void logoutNotifiesOthersBeforeRemoval(final GameTestHelper helper) {
+        final ServerPlayer a = player(helper, 1, 1);
+        final ServerPlayer b = player(helper, 2, 2);
+        openItem(a, GIItems.NIGHTWIND_HORN.get(), InteractionHand.MAIN_HAND);
+
+        helper.succeedWhen(() -> {
+            check(TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
+            drainSentPackets(b);
+            logout(a);
+
+            // Clients release A's held notes when told its instrument closed, which needs A's entity
+            final List<Packet<?>> packets = drainSentPackets(b);
+            final int closed = indexOfOpenNotify(packets, a.getUUID(), false);
+            final int removed = indexOfRemoval(packets, a.getId());
+            check(closed != -1, "B was not told A's instrument closed");
+            check(removed != -1, "B was not told to remove A");
+            check(closed < removed, "B was told A's instrument closed only after removing A");
+            logout(b);
+        });
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
