@@ -1,5 +1,6 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.function.Supplier;
 
@@ -21,6 +22,13 @@ public class NoteButtonRenderer {
     protected static final Minecraft MINECRAFT = Minecraft.getInstance();
 
     private static final double SHARP_MULTIPLIER = .9;
+    /**
+     * White fill and outline layers of the accidental glyphs, laid out like {@code accidentals.png}.
+     * Tinted by the theme when the instrument has no {@code accidentals.png}.
+     */
+    private static final ResourceLocation
+        ACCIDENTALS_FILL_LOCATION = InstrumentScreen.getInternalResourceFromGlob("note/accidentals/fill.png"),
+        ACCIDENTALS_OUTLINE_LOCATION = InstrumentScreen.getInternalResourceFromGlob("note/accidentals/outline.png");
     protected static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
     
     public final NoteButton noteButton;
@@ -28,6 +36,11 @@ public class NoteButtonRenderer {
 
     // Resources
     protected final ResourceLocation rootLocation, accidentalsLocation;
+    /**
+     * Whether a resource pack or addon provides an accidentals PNG.
+     * Otherwise, the accidentals are drawn from the default sprite in the theme's note colors.
+     */
+    protected final boolean hasAccidentalsTexture;
 
     protected final ResourceLocation notePressedLocation, noteReleasedLocation, noteHoverLocation;
 
@@ -53,6 +66,7 @@ public class NoteButtonRenderer {
         
         rootLocation = instrumentScreen.getResourceFromRoot("note");
         accidentalsLocation = getResourceFromRoot("accidentals.png");
+        hasAccidentalsTexture = MINECRAFT.getResourceManager().getResource(accidentalsLocation).isPresent();
 
         notePressedLocation = getResourceFromRoot("note/pressed.png");
         noteReleasedLocation = getResourceFromRoot("note/released.png");
@@ -150,35 +164,59 @@ public class NoteButtonRenderer {
     }
 
 
+    /**
+     * Renders the accidentals in the note's colors.
+     * A {@code accidentals.png} is drawn as-is instead, if a pack provides one.
+     */
     protected void renderAccidentals(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
         RenderSystem.enableBlend();
-        
-        switch (noteButton.getNotation()) {
-            case NONE: break;
 
-            case FLAT:
-                renderAccidental(gui, 0);
-                break;
-            case SHARP:
-                renderAccidental(gui, 1);
-                break;
-            case DOUBLE_FLAT:
-                renderAccidental(gui, 0, -6, -3);
-                renderAccidental(gui, 0, 5, 2);
-                break;
-            case DOUBLE_SHARP:
-                renderAccidental(gui, 2, -1, 0);
-                break;
+        if (hasAccidentalsTexture) {
+            renderAccidentals(gui, accidentalsLocation);
+        } else {
+            final Color pressed = themeLoader.notePressed(noteButton),
+                released = themeLoader.noteReleased(noteButton);
+            final boolean isPressed = noteButton.isPlaying() && !foreignPlaying;
 
+            ClientUtil.setShaderColor(isPressed ? released : pressed);
+            renderAccidentals(gui, ACCIDENTALS_OUTLINE_LOCATION);
+            ClientUtil.setShaderColor(isPressed ? pressed : released);
+            renderAccidentals(gui, ACCIDENTALS_FILL_LOCATION);
+
+            ClientUtil.resetShaderColor();
         }
 
         RenderSystem.disableBlend();
     }
-    
-    protected void renderAccidental(final GuiGraphics gui, int index) {
-        renderAccidental(gui, index, 0, 0);
+
+    /**
+     * @param texture An accidentals texture spritesheet: 3 glyphs (flat, sharp, double sharp)
+     * in a released and a pressed row.
+     *
+     * See the built-in pack for an example.
+     */
+    protected void renderAccidentals(GuiGraphics gui, ResourceLocation texture) {
+        switch (noteButton.getNotation()) {
+            case NONE: break;
+
+            case FLAT:
+                renderAccidental(gui, texture, 0, 0, 0);
+                break;
+            case SHARP:
+                renderAccidental(gui, texture, 1, 0, 0);
+                break;
+            case DOUBLE_FLAT:
+                renderAccidental(gui, texture, 0, -6, -3);
+                renderAccidental(gui, texture, 0, 5, 2);
+                break;
+            case DOUBLE_SHARP:
+                renderAccidental(gui, texture, 2, -1, 0);
+                break;
+
+        }
     }
-    protected void renderAccidental(GuiGraphics gui, int index, int offsetX, int offsetY) {
+
+    protected void renderAccidental(GuiGraphics gui, ResourceLocation texture, int index, int offsetX, int offsetY) {
         final double textureMultiplier = noteButton.getWidth() * (
             // Handle sharp size
             (index == 1) ? SHARP_MULTIPLIER : 1
@@ -190,9 +228,9 @@ public class NoteButtonRenderer {
         final int spritePartWidth = textureWidth/3 + 1;
 
 
-        gui.blit(accidentalsLocation,
+        gui.blit(texture,
             noteButton.getX() - 9 + offsetX, noteButton.getY() - 5 + offsetY,
-            spritePartWidth * index, noteButton.isPlaying() ? (textureHeight + 1)/2 : 0,
+            spritePartWidth * index, noteButton.isPlaying() ? (float)((textureHeight + 1) / 2) : 0,
             
             spritePartWidth - 1, textureHeight/2,
             textureWidth, textureHeight
