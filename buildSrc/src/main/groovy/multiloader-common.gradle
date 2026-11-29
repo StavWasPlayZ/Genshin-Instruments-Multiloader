@@ -81,11 +81,11 @@ repositories {
     }
 }
 
-// Declare capabilities on the outgoing configurations.
+// Declare capabilities on the outgoing configurations. No bare "$group:${project.name}" one: every
+// MultiLoader project is named common/forge/fabric, so it would collide with consumers in the same group.
 // Read more about capabilities here: https://docs.gradle.org/current/userguide/component_capabilities.html#sec:declaring-additional-capabilities-for-a-local-component
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
     configurations."$variant".outgoing {
-        capability("$group:${project.name}:$version")
         capability("$group:${base.archivesName.get()}:$version")
         capability("$group:$mod_id-${project.name}-${minecraft_version}:$version")
         capability("$group:$mod_id:$version")
