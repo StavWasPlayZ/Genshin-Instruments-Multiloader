@@ -3,13 +3,10 @@ package com.cstav.genshinstrument.networking;
 import com.cstav.genshinstrument.GInstrumentMod;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.Locale;
-
 /**
- * An interface for all packets under the Genshin Instruments mod.
+ * A packet registered and sent through a {@link ModPacketHandler}, which also gives it its channel id.
  * All its implementers must have a constructor that takes a {@link FriendlyByteBuf}.
  */
 public interface IModPacket {
@@ -24,23 +21,6 @@ public interface IModPacket {
 
     default void write(FriendlyByteBuf buf) {}
 
-
-    /**
-     * This packet's channel id.
-     */
-    default ResourceLocation id() {
-        return id(getClass());
-    }
-
-    /**
-     * The channel id a packet class is registered under.
-     */
-    static ResourceLocation id(final Class<? extends IModPacket> packetType) {
-        return new ResourceLocation(
-            GInstrumentMod.MODID,
-            packetType.getSimpleName().toLowerCase(Locale.ENGLISH)
-        );
-    }
 
     /**
      * Reconstructs a packet from its buffer, via the required
