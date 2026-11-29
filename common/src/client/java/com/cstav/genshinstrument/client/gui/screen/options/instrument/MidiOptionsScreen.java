@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
+import javax.sound.midi.MidiDevice;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,11 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
         MIN_OCTAVE_SHIFT = -5, MAX_OCTAVE_SHIFT = 5,
         MIN_MIDI_CHANNEL = 0, MAX_MIDI_CHANNEL = 15
     ;
+
+    /**
+     * The devices shown by the device button, as of the last {@link MidiOptionsScreen#init}
+     */
+    protected List<MidiDevice.Info> devices = List.of();
 
     public MidiOptionsScreen(Component pTitle, Screen prevScreen, InstrumentScreen instrumentScreen) {
         super(pTitle, instrumentScreen, prevScreen);
@@ -111,21 +117,17 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
         rowHelper.addChild(inputSensitivity);
 
         MidiController.reloadDevices();
+        devices = List.copyOf(MidiController.DEVICES.keySet());
 
-        // The saved device may have been disconnected since
-        int deviceIndex = ModClientConfigs.MIDI_DEVICE_INDEX.get();
-        if (MidiController.getInfoFromIndex(deviceIndex) == null) {
-            deviceIndex = -1;
-        }
+        // Shows None if the saved device was since disconnected
+        final MidiDevice.Info configuredInfo = MidiController.getConfiguredDevice();
+        final int deviceIndex = (configuredInfo == null) ? -1 : devices.indexOf(configuredInfo);
 
         final CycleButton<Integer> midiDevice = CycleButton.<Integer>builder((value) -> {
                 if (value == -1)
                     return Component.translatable("button.none");
 
-                //noinspection DataFlowIssue
-                return Component.literal(
-                    MidiController.infoAsString(MidiController.getInfoFromIndex(value))
-                );
+                return Component.literal(MidiController.infoAsString(devices.get(value)));
             })
                 .withValues(getMidiDevicesRange())
                 .withInitialValue(deviceIndex)
@@ -227,7 +229,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
     }
 
     protected void onMidiDeviceChanged(final CycleButton<Integer> button, final int value) {
-        ModClientConfigs.MIDI_DEVICE_INDEX.set(value);
+        ModClientConfigs.MIDI_DEVICE.set((value == -1) ? "" : MidiController.getDeviceId(devices.get(value)));
         MidiController.loadByConfigs();
     }
 
