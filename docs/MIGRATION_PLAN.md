@@ -510,6 +510,8 @@ correct one look identical there. Phase 4's in-game checks remain the real gate.
 
 - **No major version bump.** The API removals here (`IModPacket.handle`'s `PacketSender`, the
   two model events) ship without one - maintainer decision.
+- **The multiloader release is 5.2** (5.0 and 5.1 already exist): only the second number goes up. GI's major
+  version follows the Genshin Impact version its instruments come from, not API changes.
 - **`PROTOCOL_VERSION` = `"6.0"`**, now `GIPacketHandler.PROTOCOL_VERSION` in common. Fresh
   number to mark the multiloader move; old Forge was `"5.1"`, so old and new refuse each other
   by design. Independent of the mod version; bump by hand when the wire format changes.
