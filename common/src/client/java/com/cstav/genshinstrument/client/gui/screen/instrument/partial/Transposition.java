@@ -54,6 +54,14 @@ public class Transposition {
     }
 
 
+    /**
+     * @return Whether the pitch is fixed (hence transposition is unmodifiable)
+     */
+    public boolean isFixed() {
+        return fixed;
+    }
+
+
     public int getPitch() {
         return pitch;
     }
