@@ -271,14 +271,17 @@ public abstract class NoteButton extends AbstractButton {
 
 
     public void playNoteAnimation(final boolean isForeign) {
-        if (instrumentScreen.instrumentRenders()) {
+        if (animationPlays()) {
             noteRenderer.playNoteAnimation(isForeign);
         }
     }
     public void playReleaseAnimation(final boolean isForeign) {
-        if (instrumentScreen.instrumentRenders()) {
+        if (animationPlays()) {
             noteRenderer.playRelease(isForeign);
         }
+    }
+    private boolean animationPlays() {
+        return instrumentScreen.instrumentRenders() || noteRenderer.noteAnimation.playsWhileHidden();
     }
 
 

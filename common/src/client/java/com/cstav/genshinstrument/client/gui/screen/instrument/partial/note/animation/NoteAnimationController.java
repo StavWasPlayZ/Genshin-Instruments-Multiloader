@@ -90,6 +90,13 @@ public class NoteAnimationController extends AnimationController {
         return false;
     }
     /**
+     * @return Whether this animation must still be played while the instrument is hidden.
+     * @implNote Should be `true` for notes whose animation still needs to be played for sync reasons
+     */
+    public boolean playsWhileHidden() {
+        return false;
+    }
+    /**
      * @return Whether the note shows as played by another player
      */
     public boolean isForeign() {

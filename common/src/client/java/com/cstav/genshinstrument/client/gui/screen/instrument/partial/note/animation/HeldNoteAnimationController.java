@@ -133,6 +133,10 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     public boolean isHeld() {
         return held;
     }
+    @Override
+    public boolean playsWhileHidden() {
+        return true;
+    }
 
 
     //#region Deprecated
