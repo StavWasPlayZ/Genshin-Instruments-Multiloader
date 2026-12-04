@@ -448,3 +448,90 @@ Audio note for future runs: the production client's bundled LWJGL OpenAL picks t
 Using the system OpenAL Soft 1.25 (`-Dorg.lwjgl.openal.libname=/usr/lib/libopenal.so.1`) with `PIPEWIRE_NODE=gi_test`
 works; the log then names the default device, but the stream's `target.object` is `gi_test` (check with
 `pactl list sink-inputs` before raising the volume).
+
+## Screen refactor (2026-12-04)
+
+Automated run on branch `screen-refactor` @ 2e16519 (same tree as `1.20.1` @ 0fea517, "split InstrumentScreen
+into components"). No human input. Evidence (screenshots, driver logs, client logs) in
+`/tmp/claude-1000/gi-tests-refactor/`.
+
+| Check | Loader | Result |
+|---|---|---|
+| 1. All 7 instruments open, layout, note count, keys, sounds, theme colours | Fabric | PASS |
+| 1. Same | Forge | PASS |
+| 1. Grid label types (incl. accidentals ♯/♭ glyphs, vintage E/B flats), drum and djem djem label types | Fabric | PASS |
+| 1. Grid label types (NOTE_NAME, DO_RE_MI, FIXED_ABC, NONE, KEYBOARD_LAYOUT) | Forge | PASS |
+| 2. Keyboard + mouse taps: one press animation, one NoteRing, one sound | Fabric, Forge | PASS |
+| 2. Transposition (Right/Left Alt = ±1, labels, reset on release) | Fabric, Forge | PASS |
+| 2. Initial pitch/volume from config; zither OLD/NEW; ukulele CHORDS/TREBLE | Fabric (all), Forge (pitch/volume/zither) | PASS |
+| 3. Horn: held press, single NoteRing then HeldNoteRings, sound release, close-while-holding releases | Fabric, Forge | PASS |
+| 3. Horn: note size after release | Fabric, Forge | **FAIL A** |
+| 3. Horn: hide UI while held, release hidden, show UI | Fabric, Forge | **FAIL B** |
+| 3. Horn: press hidden, show, release | Fabric | PASS (note not shown pressed after showing, minor) |
+| 4. Glorious drum keys S/K/A/L | Fabric, Forge | PASS |
+| 4. Drum MIDI per dominant type (BOTH 38-59 don / 60-79 ka, DON 38-62, KA 55-79, L/R alternate, out of range ignored) | Fabric (real MIDI device), Forge (injected events) | PASS |
+| 4. MIDI on a grid instrument (lyre 48/60/72 → rows, 61 → transposed +1); horn MIDI hold/release | Fabric, Forge | PASS (horn shows FAIL A) |
+| 5. Shared screen: taps from another player (foreign press, one ring, sound) | Fabric, 2 clients + dedicated server | PASS |
+| 5. Shared screen: held notes from another player, overlap both orders | Fabric | PASS (FAIL A; duplicate ring, see oddity 1) |
+| 5. Other player disconnects mid-hold | Fabric | Sound PASS; note stays pressed (known open issue) |
+| 6. Every options screen, live apply + save, MIDI options, drum MIDI options | Fabric | PASS |
+| 6. Options screens | Forge | NOT RUN (Forge scope was groups 1-4) |
+| 7. `./gradlew :fabric:runGametest` | Fabric | PASS (10/10) |
+
+### Findings
+
+**FAIL A - held note stays shrunk after release (regression).** Hold any horn note (keys, mouse, MIDI or
+another player's), release: the release spring goes 43→47 (local) / →50 (foreign), then snaps back to 43
+and stays smaller than its neighbours until the screen is reopened. Cause: `HeldNoteAnimationController`
+never clears `releasing`; `stop()` → `AnimationController.stop()` → `resetAnimation()` → `if (releasing)
+shrink()`. The old code flipped `holding` in `stop()`. Also, a local `playRelease` sets
+`foreign = !isForeign` unconditionally, so a local release plays the smaller foreign spring
+(targetValue/1.75) and the note keeps `foreign=true` afterwards.
+
+**FAIL B - release while UI hidden leaves the note held forever (regression).** Hold a horn note, click
+the eye (hide), release the key, click the eye again: the note is still pressed/held and spawns a
+HeldNoteRing every ~4 ticks until the screen is reopened, although the key is up and the sound released.
+Cause: `NoteButton.playNoteAnimation`/`playReleaseAnimation` return early on `!instrumentRenders()`, so
+`HeldNoteAnimationController` (held flag, pressed counter) never sees the release. The old
+`IHoldableNoteButton` updated them regardless of visibility.
+
+**Oddities (pre-existing, not from the refactor):**
+1. On a shared screen, another player's held press gives two foreign NoteRings:
+   `ClientBridgeImpl.playFromServer(HeldNoteSound...)` fires `HeldNoteSoundPlayedEvent` twice for other
+   players (with entity, then level-only), so `SharedScreen.play`/`release` run twice and the press counter
+   goes +2/-2. Addons also get duplicate events. Taps fire once.
+2. Disconnect mid-hold: the other client's sound stops (`onOpenStateChanged` releases it), but the note
+   stays pressed and keeps spawning HeldNoteRings as the client's own (foreign=false) note.
+   `HeldNotes.releaseForeign` seems not to clear it.
+3. Accepting the consent screen closes the instrument instead of returning to it (`removed()` notifies
+   close when the consent screen replaces it).
+4. Ukulele TREBLE top-right note is named "G" (from the G7 chord slot).
+5. "Dominant Drum Type: don" is lowercase; "Both" is capitalised.
+6. `AbstractInstrumentOptionsScreen.saveOptions()` calls `set()` for every option back to back, and each
+   one autosaves. When the test harness did this, the NightConfig file watcher read a half-written file and
+   reset every key, consent included. This was not reproduced through the UI, but it is a risk.
+7. Fabric dev `runServer` still needs the client resources (Finding 1).
+8. Clefs are clipped in a small window (same layout as before; not an issue).
+
+**Not tested:** Forge groups 5-7 (out of scope); Forge MIDI used events injected into `MidiEvent.EVENT`
+instead of a device; `snd-virmidi` not used (Fabric used a user-space aseqdump bridge instead); the
+"out of 5.5 blocks" shared-screen check.
+
+### How it was driven (`tools/test-driver/`, uncommitted)
+
+- `build.sh` builds the `gidriver` client mod (Fabric + Forge jars) and copies it to `fabric/run/mods` and
+  `forge/run/mods`. The classpaths come from `dump.init.gradle` (`giDump`).
+- The driver reads commands from `<rundir>/gidriver.fifo` and logs to `<rundir>/gidriver.out`. Send commands
+  with `send.sh <rundir> "cmd ..." "kd z" "sleep 200" ...`. Commands are listed in `core/gidriver/Driver.java`
+  (`state`, `sample on`, `sounds`, `kd/ku`, `nmd/nmu`, `cfg`, `midi on/off`, `shot`, `world`, `join`, ...).
+- Clients: capture argv once from `/proc/<pid>/cmdline` of a Gradle launch. Then use
+  `start-client.sh -w 2 <argv> <rundir> <log>`, which spawns via `hl.exec_cmd` on workspace 2 silent, with
+  no initial focus (`-w` is optional).
+  - Forge only: add `-Dorg.lwjgl.openal.libname=/usr/lib/libopenal.so.1`. Without it the Gradle-launched
+    client loses its audio device.
+  - Forge only: `launch-java.sh` exports `MOD_CLASSES`. Without it GI is not loaded.
+- Audio: PipeWire null sink `gi_test`, with `PIPEWIRE_NODE=gi_test` on the game only. Unload the sink
+  afterwards.
+- MIDI on Fabric: `BridgeProvider` (in the Fabric jar) exposes `aseqdump -p 14:0` as a Java Sound device.
+  Feed it with `aplaymidi -p 14:0` files from `mkmid.py`.
+- Config changes need to be ≥1.2 s apart (NightConfig autosave race, see oddity 6).
