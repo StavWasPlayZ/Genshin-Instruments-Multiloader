@@ -54,6 +54,7 @@ public abstract class InstrumentScreen extends Screen {
     
 
     private final ResourceLocation instrumentId;
+    private final InstrumentDefaults defaults;
 
     private InstrumentResources resources;
     private final Transposition transposition;
@@ -88,11 +89,11 @@ public abstract class InstrumentScreen extends Screen {
         return transposition;
     }
     /**
-     * Creates the pitch of this instrument, defaulting to the one set in {@link ModClientConfigs#PITCH}.
+     * Creates the pitch of this instrument, defaulting to the {@link InstrumentDefaults#pitch() default pitch}.
      * Called during construction.
      */
     protected Transposition createTransposition() {
-        return new Transposition(() -> ModClientConfigs.PITCH.get());
+        return new Transposition(defaults::pitch);
     }
 
     /**
@@ -121,7 +122,7 @@ public abstract class InstrumentScreen extends Screen {
     /**
      * Represents the volume of this instrument in percentages (0% - 100%)
      */
-    public int volume = (int)(ModClientConfigs.VOLUME.get() * 100);
+    public int volume;
     /**
      * Convenience method to get the {@link InstrumentScreen#volume volume}
      * of this instrument as a {@code float} percentage
@@ -376,8 +377,17 @@ public abstract class InstrumentScreen extends Screen {
      * @param instrumentId The ID of this instrument
      */
     protected InstrumentScreen(final ResourceLocation instrumentId) {
+        this(instrumentId, InstrumentDefaults.CONFIGS);
+    }
+    /**
+     * @param defaults The values this instrument starts with
+     */
+    protected InstrumentScreen(final ResourceLocation instrumentId, final InstrumentDefaults defaults) {
         super(CommonComponents.EMPTY);
         this.instrumentId = instrumentId;
+        this.defaults = defaults;
+
+        volume = (int)(defaults.volume() * 100);
 
         transposition = createTransposition();
         transposition.addListener((t) -> notes().setPitch(t.getPitch()));
