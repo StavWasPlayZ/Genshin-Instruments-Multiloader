@@ -46,15 +46,15 @@ public abstract class MidiController {
             }
 
             if (device.getMaxTransmitters() == 0) {
-                LOGGER.warn("MIDI device {} cannot transmit MIDI; omitting!", info.getName().strip());
+                LOGGER.debug("MIDI device {} cannot transmit MIDI; omitting!", info.getName().strip());
                 continue;
             }
             if (isJavaBuiltIn(device)) {
-                LOGGER.info("MIDI device {} is a Java builtin; omitting!", info.getName().strip());
+                LOGGER.debug("MIDI device {} is a Java builtin; omitting!", info.getName().strip());
                 continue;
             }
 
-            LOGGER.info("Found transmittable MIDI device {}", info.getName().strip());
+            LOGGER.debug("Found transmittable MIDI device {}", info.getName().strip());
             DEVICES.put(info, device);
         }
     }

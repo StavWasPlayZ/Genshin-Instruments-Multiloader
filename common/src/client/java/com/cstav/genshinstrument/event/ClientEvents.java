@@ -13,6 +13,7 @@ import com.cstav.genshinstrument.event.MidiEvent.MidiEventArgs;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
+import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
+import java.util.Collection;
 import java.util.Optional;
 
 @Environment(EnvType.CLIENT)
@@ -190,7 +192,18 @@ public abstract class ClientEvents {
         if (!player.level().isClientSide || player.equals(MINECRAFT.player))
             return;
 
-        HeldNoteSounds.release(InitiatorID.fromEntity(player));
+        final Collection<HeldNoteSoundInstance> released = HeldNoteSounds.getUnique(
+            HeldNoteSounds.release(InitiatorID.fromEntity(player))
+        );
+
+        // Shared screen: their notes would otherwise stay pressed
+        if (!ModClientConfigs.SHARED_INSTRUMENT.get())
+            return;
+
+        InstrumentScreen.getCurrentScreen(MINECRAFT)
+            .filter((screen) -> screen instanceof IHeldInstrumentScreen)
+            .map((screen) -> (IHeldInstrumentScreen) screen)
+            .ifPresent((screen) -> released.forEach(screen::releaseForeign));
     }
 
     
