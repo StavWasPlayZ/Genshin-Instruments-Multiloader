@@ -11,13 +11,13 @@ For some technical, probably outdated docs, visit [the Forge version's repositor
 Note that it documents the API from before this port, and some of it has changed since.
 
 >[!WARNING]
-> # This is a Porting-Only Repository
+> ## This is a Porting-Only Repository
 > **No new features or instruments will be added.** This includes any instrument added after Genshin Impact v5.0.
 >
 > See the CurseForge page for more info.
 
 >[!NOTE]
-> # AI heavily contributes to this repo.
+> ## AI heavily contributes to this repo.
 > This repository releases **AIP Versions** *(AI Ports)* of Genshin Instruments. They continue from Genshin Instruments v5.1, the latest version of the [archives](#loader-specific-repos).
 
 ## Branches
