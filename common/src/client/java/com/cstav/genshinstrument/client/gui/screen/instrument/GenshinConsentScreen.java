@@ -7,6 +7,7 @@ import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,7 +50,8 @@ public class GenshinConsentScreen extends WarningScreen {
     protected void init() {
         final Button acknowledgeButton = Button.builder(CommonComponents.GUI_ACKNOWLEDGE, (button) -> {
             ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.set(true);
-            minecraft.setScreen(previousScreen);
+            ModClientConfigs.CONFIGS.save();
+            Minecraft.getInstance().setScreen(previousScreen);
         }).build();
 
 

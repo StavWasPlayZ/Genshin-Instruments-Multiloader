@@ -161,6 +161,15 @@
     "genshinstrument.advancements.main.people_of_the_springs.description": "Play any of the People of the Springs' instruments",
 
     "genshinstrument.advancements.main.master_of_the_springs.title": "Master of the Springs",
-    "genshinstrument.advancements.main.master_of_the_springs.description": "Play all of the People of the Springs' instruments"
+    "genshinstrument.advancements.main.master_of_the_springs.description": "Play all of the People of the Springs' instruments",
+
+
+    "tag.item.genshinstrument.instruments": "Instruments",
+    "tag.item.genshinstrument.genshin.instruments": "Genshin Instruments",
+    "tag.item.genshinstrument.genshin.people_of_the_springs": "People of the Springs Instruments",
+    "tag.item.genshinstrument.instrument_families.brass": "Brass Instruments",
+    "tag.item.genshinstrument.instrument_families.drums": "Drums",
+    "tag.item.genshinstrument.instrument_families.percussion": "Percussion Instruments",
+    "tag.item.genshinstrument.instrument_families.strings": "String Instruments"
 
 }

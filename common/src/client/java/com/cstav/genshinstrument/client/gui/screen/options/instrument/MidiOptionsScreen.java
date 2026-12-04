@@ -112,16 +112,23 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
 
         MidiController.reloadDevices();
 
+        // The saved device may have been disconnected since
+        int deviceIndex = ModClientConfigs.MIDI_DEVICE_INDEX.get();
+        if (MidiController.getInfoFromIndex(deviceIndex) == null) {
+            deviceIndex = -1;
+        }
+
         final CycleButton<Integer> midiDevice = CycleButton.<Integer>builder((value) -> {
                 if (value == -1)
                     return Component.translatable("button.none");
 
+                //noinspection DataFlowIssue
                 return Component.literal(
                     MidiController.infoAsString(MidiController.getInfoFromIndex(value))
                 );
             })
                 .withValues(getMidiDevicesRange())
-                .withInitialValue(ModClientConfigs.MIDI_DEVICE_INDEX.get())
+                .withInitialValue(deviceIndex)
                 .create(0, 0,
                     getBigButtonWidth(), getButtonHeight(),
                     Component.translatable("button.genshinstrument.midiDevice"), this::onMidiDeviceChanged
