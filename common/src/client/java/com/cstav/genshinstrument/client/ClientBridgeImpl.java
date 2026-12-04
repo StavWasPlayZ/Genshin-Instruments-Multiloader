@@ -87,10 +87,11 @@ public class ClientBridgeImpl extends ClientBridge {
 
     @Override
     public void playFromServer(final NoteSound sound, final Optional<Integer> initiatorID, final NoteSoundMetadata meta) {
-        final Minecraft minecraft = Minecraft.getInstance();
-        final Player player = minecraft.player;
+        final Player player = Minecraft.getInstance().player;
+        if (player == null)
+            return;
 
-        final Level level = minecraft.level;
+        final Level level = player.level();
         final Entity initiator = initiatorID.map(level::getEntity).orElse(null);
 
         final double playDistSqr = meta.pos().getCenter().distanceToSqr(player.position());
@@ -119,10 +120,14 @@ public class ClientBridgeImpl extends ClientBridge {
     @Override
     public void playLocally(final NoteSound noteSound, float pitch, float volume, BlockPos pos, double playDistSqr) {
         final Minecraft minecraft = Minecraft.getInstance();
+        final ClientLevel level = minecraft.level;
+        if (level == null)
+            return;
+
         final SoundEvent sound = noteSound.getByPreference(playDistSqr);
 
         if (playDistSqr > Mth.square(NoteSound.LOCAL_RANGE)) {
-            minecraft.level.playLocalSound(
+            level.playLocalSound(
                 pos, sound,
                 INSTRUMENT_SOUND_SOURCE,
                 volume, pitch,
@@ -194,7 +199,7 @@ public class ClientBridgeImpl extends ClientBridge {
 
     private static void attackFromServer(HeldNoteSound sound, InitiatorID initiatorID, NoteSoundMetadata meta) {
         final ClientLevel level = Minecraft.getInstance().level;
-        final Entity initiator = (level != null && initiatorID.type().equals("entity"))
+        final Entity initiator = (level != null && initiatorID.type() == InitiatorID.Type.ENTITY)
             ? level.getEntity(Integer.parseInt(initiatorID.identifier()))
             : null;
 

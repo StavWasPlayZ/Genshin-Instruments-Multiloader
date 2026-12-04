@@ -15,10 +15,11 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     @Override
     protected void animFrame(final double targetTime, final double deltaValue) {
         // Assuming the shape will always be a square
-        if (holding)
+        if (holding) {
             dSize -= deltaValue * SCALE_FACTOR;
-        else
+        } else {
             dSize += deltaValue * SCALE_FACTOR;
+        }
 
         updateButton();
     }

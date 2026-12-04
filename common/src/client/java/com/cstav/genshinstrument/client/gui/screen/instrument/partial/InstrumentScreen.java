@@ -117,12 +117,14 @@ public abstract class InstrumentScreen extends Screen {
         final Iterator<NoteButton> noteIterator = notesIterable().iterator();
 
         int i = 0;
-        while (noteIterator.hasNext() && (i < sounds.length))
+        while (noteIterator.hasNext() && (i < sounds.length)) {
             noteIterator.next().setSound(sounds[i++]);
+        }
 
 
-        if (noteIterator.hasNext() || (i < sounds.length))
+        if (noteIterator.hasNext() || (i < sounds.length)) {
             LogUtils.getLogger().warn("Not all sounds were set for instrument {}!", getInstrumentId());
+        }
     }
 
     private NoteLabelSupplier noteLabelSupplier;
@@ -164,8 +166,9 @@ public abstract class InstrumentScreen extends Screen {
      */
     public void handleAbruptClosing() {
         final Player player = Minecraft.getInstance().player;
-        if (player != null && !InstrumentEntityData.isOpen(player))
+        if (player != null && !InstrumentEntityData.isOpen(player)) {
             onClose(false);
+        }
     }
     
 
@@ -206,10 +209,11 @@ public abstract class InstrumentScreen extends Screen {
     public NoteButton getNoteButton(Optional<NoteButtonIdentifier> noteIdentifier,
             NoteSound noteSound, int pitch) throws NoSuchElementException {
 
-        if (noteIdentifier.isEmpty())
+        if (noteIdentifier.isEmpty()) {
             return getNoteButton(noteSound, pitch);
-        else
+        } else {
             return getNoteButton(noteIdentifier.get());
+        }
 
     }
 
@@ -217,9 +221,10 @@ public abstract class InstrumentScreen extends Screen {
      * @return The first {@link NoteButton} that matches the description of the given {@code noteIdentifier}.
      */
     public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
-        for (NoteButton note : notesIterable())
+        for (NoteButton note : notesIterable()) {
             if (noteIdentifier.matches(note.getIdentifier()))
                 return note;
+        }
 
         throw new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier");
     }
@@ -341,15 +346,17 @@ public abstract class InstrumentScreen extends Screen {
 
         boolean wasEnabled = false;
         // Could be not null on screen refresh event
-        if (visibilityButton != null)
+        if (visibilityButton != null) {
             wasEnabled = visibilityButton.enabled();
+        }
 
         visibilityButton = initVisibilityButton();
         addRenderableWidget(visibilityButton);
         visibilityButton.setEnabled(wasEnabled);
 
-        if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get())
+        if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get()) {
             Minecraft.getInstance().setScreen(new GenshinConsentScreen(this));
+        }
     }
 
     /**
@@ -421,8 +428,9 @@ public abstract class InstrumentScreen extends Screen {
         }
 
         children().forEach((renderable) -> {
-            if (renderable instanceof AbstractWidget widget)
+            if (renderable instanceof AbstractWidget widget) {
                 widget.active = isVisible;
+            }
         });
         visibilityButton.active = true;
     }
@@ -464,8 +472,9 @@ public abstract class InstrumentScreen extends Screen {
             return true;
 
         // Release a focused note (in case pressed Enter)
-        if (isFocused() && (getFocused() instanceof NoteButton btn))
+        if (isFocused() && (getFocused() instanceof NoteButton btn)) {
             btn.release();
+        }
 
         // Filter non-instrument keys
         if (!isKeyConsumed(pKeyCode, pScanCode))
@@ -474,8 +483,9 @@ public abstract class InstrumentScreen extends Screen {
         unlockFocused();
 
         final NoteButton note = getNoteByKey(pKeyCode);
-        if (note != null)
+        if (note != null) {
             note.release();
+        }
 
         return super.keyReleased(pKeyCode, pScanCode, pModifiers);
     }
@@ -600,11 +610,13 @@ public abstract class InstrumentScreen extends Screen {
     }
     public void onClose(final boolean notify) {
         if (!closed) {
-            if (notify)
+            if (notify) {
                 notifyClosed();
+            }
 
-            if (isOptionsScreenActive)
+            if (isOptionsScreenActive) {
                 optionsScreen.onClose();
+            }
 
             closed = true;
         }

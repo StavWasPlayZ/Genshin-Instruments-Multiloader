@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
 
 import java.awt.*;
 
@@ -33,13 +34,13 @@ public class UkuleleThemeLoader extends InstrumentThemeLoader {
             return;
 
 
-        final JsonObject ukuleleMeta = theme.getAsJsonObject("ukulele");
+        final JsonObject ukuleleMeta = GsonHelper.getAsJsonObject(theme, "ukulele");
 
-        final JsonObject noteMeta = ukuleleMeta.getAsJsonObject("note");
+        final JsonObject noteMeta = GsonHelper.getAsJsonObject(ukuleleMeta, "note", new JsonObject());
         topColumnNoteReleasedColor = getTheme(noteMeta, "released", topColumnNoteReleasedColor);
         topColumnNotePressedColor = getTheme(noteMeta, "pressed", topColumnNotePressedColor);
 
-        final JsonObject labelMeta = ukuleleMeta.getAsJsonObject("label");
+        final JsonObject labelMeta = GsonHelper.getAsJsonObject(ukuleleMeta, "label", new JsonObject());
         topColumnLabelReleasedColor = getTheme(labelMeta, "released", topColumnLabelReleasedColor);
         topColumnLabelPressedColor = getTheme(labelMeta, "pressed", topColumnLabelPressedColor);
     }

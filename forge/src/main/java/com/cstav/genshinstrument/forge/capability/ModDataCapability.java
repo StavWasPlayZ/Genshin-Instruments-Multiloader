@@ -76,8 +76,9 @@ public class ModDataCapability {
 
         @SubscribeEvent
         public static void onAttachCapabilities(final AttachCapabilitiesEvent<Entity> event) {
-            if (event.getObject() instanceof Player)
+            if (event.getObject() instanceof Player) {
                 event.addCapability(ID, new Provider());
+            }
         }
     }
 

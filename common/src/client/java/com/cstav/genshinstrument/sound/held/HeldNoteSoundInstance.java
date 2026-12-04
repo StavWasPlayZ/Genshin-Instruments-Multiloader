@@ -195,8 +195,9 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
             }
 
             volume -= heldSoundContainer.releaseFadeOut() * fadeOutMultiplier;
-            if (volume <= 0)
+            if (volume <= 0) {
                 stopHeld();
+            }
         }
 
         timeAlive++;

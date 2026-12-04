@@ -85,8 +85,9 @@ public abstract class InstrumentMidiReceiver {
             int newInsPitch = overflowRes.pitchOffset() + instrument.getPitch();
             if ((newInsPitch < NoteSound.MIN_PITCH) || (newInsPitch > NoteSound.MIN_PITCH)) {
                 // Reset their pitch to middle C.
-                if (!ModClientConfigs.PITCH.get().equals(0))
+                if (!ModClientConfigs.PITCH.get().equals(0)) {
                     ModClientConfigs.PITCH.set(0);
+                }
                 instrument.setPitch(0);
             }
         }
@@ -205,12 +206,14 @@ public abstract class InstrumentMidiReceiver {
         boolean shouldSharpen = (layoutNote % 2) != (key % 2);
 
         // Negate logic for notes higher than 3 on the scale
-        if (higherThan3)
+        if (higherThan3) {
             shouldSharpen = !shouldSharpen;
+        }
 
         // Negate logic for notes beyond the 12th note
-        if (layoutNote < key)
+        if (layoutNote < key) {
             shouldSharpen = !shouldSharpen;
+        }
 
         return shouldSharpen;
     }
@@ -222,10 +225,11 @@ public abstract class InstrumentMidiReceiver {
     }
 
     protected void transposeMidi(final boolean shouldSharpen, final boolean shouldFlatten) {
-        if (shouldFlatten)
+        if (shouldFlatten) {
             instrument.transposeDown();
-        else if (shouldSharpen)
+        } else if (shouldSharpen) {
             instrument.transposeUp();
+        }
     }
 
 

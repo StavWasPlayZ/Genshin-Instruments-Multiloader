@@ -286,7 +286,7 @@ Also skim `Genshin-Instruments#21` (public TODO list) for bug items.
 
 1. Both `runClient` + both `runServer` launch.
 2. Play each of the 5 instruments end-to-end; MIDI in; held notes; note rings.
-3. Config screen opens on both (ModMenu / Forge config UI).
+3. Config screen opens on both (ModMenu / Forge config UI) - now through Architectury.
 4. Keybinds register and conflict-check correctly.
 5. **Save-compat matrix — the highest-risk item.** Instrument-open state moved storage mechanism. Load a
    world saved by the *old Forge jar* and by the *old Fabric jar*, on both new loaders. Check NBT keys in
@@ -578,13 +578,13 @@ Architectury Loom.
 | 4 | Networking | **Replaced** - `NetworkManager.registerReceiver/sendToServer/sendToPlayer`. See below. |
 | 5 | Entity data | Kept - no Architectury equivalent. Capability (Forge) / mixin (Fabric) unchanged. |
 | 6 | Creative tabs | **Replaced underneath** - `CreativeTabRegistry.create` / `modify(defer(key), ...)`. GI's priority API (`GICreativeModeTabs`) stays on top: Architectury has no ordering. |
-| 7 | Game events | **Replaced** - `ServerEvents.register()` / `ClientEvents.register()` subscribe to Architectury's `TickEvent`, `PlayerEvent`, `EntityEvent`, `ClientTickEvent`, `ClientLifecycleEvent`, `ClientPlayerEvent`, `LifecycleEvent` in common. All four bridge classes deleted. |
+| 7 | Game events | **Replaced** - `ServerEvents.register()` / `ClientEvents.register()` subscribe to Architectury's `TickEvent`, `PlayerEvent`, `ClientTickEvent`, `ClientLifecycleEvent`, `ClientPlayerEvent`, `LifecycleEvent` in common. All four bridge classes deleted. |
 | 8 | Keybinds | **Replaced** - `KeyMappingRegistry`. The Forge instrument-screen conflict context is not expressible in Architectury, so `ForgeClientInit` sets it on the two transpose keys after common's client init. |
 | 9 | Reload listener | **Replaced** - `ReloadListenerRegistry`. The listener still names itself `genshinstrument:instrument_theme_loaders`. |
 | 10 | Model predicates | **Replaced** - `ItemPropertiesRegistry.registerGeneric`; the `registerGeneric` AT entry is gone. |
 | 11/15 | Horn model swap | Kept - Forge `forge:separate_transforms`; Fabric `ModifyItemRendersModelEvent` (now an Architectury event) + `ModelLoadingPlugin`. |
 | 12 | Arm pose | Kept - `ForgeArmPoseBridge` / `InstrumentAnimMixin` unchanged, firing the Architectury-shaped `PosePlayerArmEvent`. |
-| 14 | Config screen | Kept - `ConfigScreenFactory` / ModMenu. |
+| 14 | Config screen | **Replaced** - `Platform.getMod(MODID).registerConfigurationScreen` in `ClientInitiator`. Architectury hands it to Forge's `ConfigScreenFactory` and to ModMenu (its own `modmenu` entrypoint). `ModMenuImpl` deleted; ModMenu is a dev-run-only dependency. |
 
 `Services` now holds only `config()` and `entityData()`; the other five interfaces and their
 `META-INF/services` entries are deleted. GI's own event infrastructure (`event/impl`: `Event`,
@@ -639,6 +639,15 @@ Architectury Loom.
   `EventBuses.registerModEventBus(modId, bus)` in their constructor first (and the namespace must
   equal that mod id), or Architectury throws.
 - Architectury API is a new required dependency on both loaders.
+- `InitiatorID.type` is an `InitiatorID.Type` enum (`ENTITY`, `OTHER`), not a free-form string.
+  The wire format is unchanged (`entity` / `other`); unknown types are rejected.
+- Legacy instrument styler format removed: `get/setNoteTheme`, `get/setPressedNoteTheme`,
+  `get/setLabelTheme`, `get/setNoteRingTheme`, `getColorTheme`, `getTheme(T, T)`. **Resource-pack
+  break:** packs still on the old keys (`note_theme`, `label_theme`, ...) fall back to default
+  colors, with a warning in the log.
+- Registrar params are keyed by `RegistrarParam`, not `String`: `ChainableNoteSoundRegistrar.paramsMap`,
+  `getBool` and `NoteSoundRegistrar.createNote(..., Map)`. GI's keys are `NoteSoundRegistrar.Param`;
+  addon registrars define their own enum implementing `RegistrarParam`.
 
 **Merged after Phase 1.5.** The migration was written on the pre-Phase-1.5 tree and rebased onto
 it, which superseded two Phase 1.5 pieces: `ClientServices` is gone (its only service,
@@ -647,6 +656,24 @@ it, which superseded two Phase 1.5 pieces: `ClientServices` is gone (its only se
 clients itself). Phase 1.5's arm-pose registry stays: `ItemPoseModifier` lives in the client source
 set and now returns `EventResult`. The server-side bodies of `NoteSound`/`HeldNoteSound` playback
 stay in `ClientBridgeImpl`, carrying the migration's event and null-safety changes.
+
+## Open-state sync on start tracking
+
+Other players' instrument-open state is pushed to a client **when it starts tracking them**
+(`StartTrackingEntityEvent` → `ServerEvents.onStartTracking`), sent only when open, because the new
+client entity always starts closed. This covers world join, dimension change and walking back into
+range. The previous sync ran on the joining player's `EntityEvent.ADD`: it missed the other
+direction and re-entering range, and could reach the client before the entities it described.
+
+`StartTrackingEntityEvent` fires after the tracker was sent the spawn packet. Forge fires it from
+`PlayerEvent.StartTracking` (already after); Fabric from `StartTrackingMixin` at the tail of
+`ServerEntity.addPairing`, because Fabric API's `START_TRACKING` fires *before* the spawn packet.
+`NotifyInstrumentOpenPacket` now ignores players the client does not have, since open/close
+broadcasts reach the whole level.
+
+**Forward-port:** old Forge 1.20.4+ fixed the same bug client-side in `d2a06cd9`
+(`ReqInstrumentOpenStatePacket`, a request on `EntityJoinLevelEvent`). Port the start-tracking
+push instead of that request packet; NeoForge has `PlayerEvent.StartTracking` too.
 
 ## Open questions
 

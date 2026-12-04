@@ -210,10 +210,11 @@ public abstract class GICreativeModeTabs {
                 ? -1
                 : items.indexOf(entry.appearsBefore().get());
 
-            if (index == -1)
+            if (index == -1) {
                 items.add(item);
-            else
+            } else {
                 items.add(index, item);
+            }
         }
 
         return items;

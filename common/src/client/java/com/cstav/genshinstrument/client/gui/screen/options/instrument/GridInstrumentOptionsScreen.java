@@ -37,8 +37,9 @@ public class GridInstrumentOptionsScreen extends InstrumentOptionsScreen {
 
     @Override
     protected void saveLabel(final INoteLabel newLabel) {
-        if (newLabel instanceof NoteGridLabel)
+        if (newLabel instanceof NoteGridLabel) {
             ModClientConfigs.GRID_LABEL_TYPE.set((NoteGridLabel)newLabel);
+        }
     }
 
 

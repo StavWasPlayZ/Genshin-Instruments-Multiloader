@@ -2,13 +2,10 @@ package com.cstav.genshinstrument.forge.client;
 
 import com.cstav.genshinstrument.client.ClientInitiator;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
-import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.forge.GenshinInstrumentForge;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
 import net.minecraftforge.client.settings.IKeyConflictContext;
-import net.minecraftforge.fml.ModLoadingContext;
 
 /**
  * Forge client init. Runs during mod construction - see {@link GenshinInstrumentForge}.
@@ -36,10 +33,6 @@ public class ForgeClientInit {
 
         InstrumentKeyMappings.TRANSPOSE_UP_MODIFIER.setKeyConflictContext(INSTRUMENT_SCREEN_CONTEXT);
         InstrumentKeyMappings.TRANSPOSE_DOWN_MODIFIER.setKeyConflictContext(INSTRUMENT_SCREEN_CONTEXT);
-
-        ModLoadingContext.get().registerExtensionPoint(ConfigScreenFactory.class,
-            () -> new ConfigScreenFactory((minecraft, screen) -> new GridInstrumentOptionsScreen(screen))
-        );
     }
 
 }

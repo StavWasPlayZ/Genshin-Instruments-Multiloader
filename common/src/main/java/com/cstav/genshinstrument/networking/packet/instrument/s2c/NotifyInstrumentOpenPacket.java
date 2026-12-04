@@ -77,13 +77,19 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
     @SuppressWarnings("resource")
     public void handle(Player player) {
         final Player _player = ClientBridge.get().level().getPlayerByUUID(playerUUID);
+        // Open states go to the whole level, including clients not tracking this player.
+        // They get the state once they start tracking - see ServerEvents#onStartTracking.
+        if (_player == null)
+            return;
 
         if (isOpen) {
 
-            if (pos.isPresent()) // is block instrument
+            if (pos.isPresent()) { // is block instrument
                 InstrumentEntityData.setOpen(_player, pos.get());
-            else // is item instrument
+            } else { // is item instrument
+                //noinspection OptionalGetWithoutIsPresent
                 InstrumentEntityData.setOpen(_player, hand.get());
+            }
 
         } else {
             InstrumentEntityData.setClosed(_player);

@@ -229,8 +229,9 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
         ModClientConfigs.EXTEND_OCTAVES.set(value);
     }
     protected void onOctaveShiftChanged(final AbstractSliderButton button, final int value) {
-        if (ModClientConfigs.OCTAVE_SHIFT.get() != value)
+        if (ModClientConfigs.OCTAVE_SHIFT.get() != value) {
             ModClientConfigs.OCTAVE_SHIFT.set(value);
+        }
     }
 
     protected void onFixedTouchChanged(final CycleButton<Boolean> button, final boolean value) {
@@ -239,14 +240,16 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
     protected void onMidiSensitivityChanged(final AbstractSliderButton button, double value) {
         value = CommonUtil.round(value, 3);
 
-        if (ModClientConfigs.MIDI_IN_SENSITIVITY.get() != value)
+        if (ModClientConfigs.MIDI_IN_SENSITIVITY.get() != value) {
             ModClientConfigs.MIDI_IN_SENSITIVITY.set(value);
+        }
     }
     protected void onAcceptAllChannelsChanged(final CycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.ACCEPT_ALL_CHANNELS.set(value);
     }
     protected void onMidiChannelChanged(final AbstractSliderButton button, final int value) {
-        if (ModClientConfigs.MIDI_CHANNEL.get() != value)
+        if (ModClientConfigs.MIDI_CHANNEL.get() != value) {
             ModClientConfigs.MIDI_CHANNEL.set(value);
+        }
     }
 }
