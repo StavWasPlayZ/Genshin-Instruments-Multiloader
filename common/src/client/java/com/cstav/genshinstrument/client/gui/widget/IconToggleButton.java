@@ -1,21 +1,15 @@
 package com.cstav.genshinstrument.client.gui.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
 
-public class IconToggleButton extends Button {
-    private static final int ICON_MARGIN = 1;
-
+public class IconToggleButton extends SquareIconButton {
     protected boolean enabled = false;
     private final ResourceLocation iconEnabled, iconDisabled;
 
     public IconToggleButton(int x, int y, int size,
                             ResourceLocation iconEnabled, ResourceLocation iconDisabled,
                             OnPress onPress) {
-        super(x, y, size, size, CommonComponents.EMPTY, onPress, Button.DEFAULT_NARRATION);
+        super(x, y, size, iconDisabled, onPress);
 
         this.iconDisabled = iconDisabled;
         this.iconEnabled = iconEnabled;
@@ -42,18 +36,8 @@ public class IconToggleButton extends Button {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
-
-        final int size = getHeight() - ICON_MARGIN;
-        pGuiGraphics.blit(
-            enabled ? iconEnabled : iconDisabled,
-            getX() + ICON_MARGIN, getY() + ICON_MARGIN,
-
-            0, 0,
-            size, size,
-            size, size
-        );
+    protected ResourceLocation getIcon() {
+        return enabled ? iconEnabled : iconDisabled;
     }
 
     @Override
