@@ -42,7 +42,7 @@ public class GloriousDrumNoteButton extends NoteButton {
     @Override
     protected NoteButtonRenderer initNoteRenderer() {
         return new NoteButtonRenderer(this, () ->
-            instrumentScreen.getResourceFromRoot("note/label/" + switch (btnType) {
+            instrumentScreen.resources().getResourceFromRoot("note/label/" + switch (btnType) {
                 case DON -> "don";
                 case KA -> "ka_" + (isRight ? "right" : "left");
             }+".png", false)

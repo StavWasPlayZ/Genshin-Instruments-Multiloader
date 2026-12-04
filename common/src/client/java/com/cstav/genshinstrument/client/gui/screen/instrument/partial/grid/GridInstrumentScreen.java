@@ -1,7 +1,9 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid;
 
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Transposition;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid.NoteGridButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
@@ -24,7 +26,6 @@ import net.minecraft.client.gui.layouts.AbstractLayout;
 import java.awt.*;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.function.Consumer;
 
 @Environment(EnvType.CLIENT)
 public abstract class GridInstrumentScreen extends InstrumentScreen {
@@ -71,18 +72,12 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
         return false;
     }
 
+    /**
+     * SSTI notes carry their own pitch, so their pitch is fixed
+     */
     @Override
-    public void setPitch(int pitch) {
-        if (!isSSTI()) {
-            super.setPitch(pitch);
-        }
-    }
-
-    @Override
-    protected void initPitch(Consumer<Integer> pitchConsumer) {
-        if (!isSSTI()) {
-            super.initPitch(pitchConsumer);
-        }
+    protected Transposition createTransposition() {
+        return isSSTI() ? Transposition.fixed() : super.createTransposition();
     }
 
 
@@ -227,7 +222,7 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     protected void renderClef(GuiGraphics gui, int index, int x, String clefName) {
         RenderSystem.enableBlend();
 
-        gui.blit(getInternalResourceFromGlob("background/clef/"+clefName+".png"),
+        gui.blit(InstrumentResources.getInternalResourceFromGlob("background/clef/"+clefName+".png"),
             x, grid.getY() + NoteGrid.getPaddingVert() + getLayerAddition(index) - 5,
             0, 0,
 
@@ -240,7 +235,7 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     protected void renderStaff(final GuiGraphics gui, final int index) {
         RenderSystem.enableBlend();
 
-        gui.blit(getInternalResourceFromGlob("background/staff.png"),
+        gui.blit(InstrumentResources.getInternalResourceFromGlob("background/staff.png"),
             grid.getX() + 2, grid.getY() + NoteGrid.getPaddingVert() + getLayerAddition(index),
             0, 0,
             

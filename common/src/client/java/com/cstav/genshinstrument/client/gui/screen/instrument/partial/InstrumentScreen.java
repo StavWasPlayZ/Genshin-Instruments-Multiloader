@@ -8,7 +8,6 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.AbstractInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.widget.IconToggleButton;
-import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
 import com.cstav.genshinstrument.event.NoteSoundPlayedEvent.NoteSoundPlayedEventArgs;
@@ -36,7 +35,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,34 +57,63 @@ public abstract class InstrumentScreen extends Screen {
     }
     
 
+    private final ResourceLocation instrumentId;
+
+    private InstrumentResources resources;
+    private final Transposition transposition;
+
     /**
-     * The set pitch of all note buttons in this screen
+     * @return The textures and theme of this instrument
      */
-    private int pitch;
+    public InstrumentResources resources() {
+        if (resources == null) {
+            resources = createResources();
+        }
+
+        return resources;
+    }
+    /**
+     * Creates the textures and theme of this instrument.
+     * Called once, upon first use.
+     */
+    protected InstrumentResources createResources() {
+        return new InstrumentResources(getInstrumentId(), getSourcePath(), getThemeLoader());
+    }
+
+    /**
+     * @return The pitch of this instrument and its transposition
+     */
+    public Transposition transposition() {
+        return transposition;
+    }
+    /**
+     * Creates the pitch of this instrument, defaulting to the one set in {@link ModClientConfigs#PITCH}.
+     * Called during construction.
+     */
+    protected Transposition createTransposition() {
+        return new Transposition(() -> ModClientConfigs.PITCH.get());
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#getPitch()} of {@link #transposition()}
+     */
+    @Deprecated
     public int getPitch() {
-        return pitch;
+        return transposition.getPitch();
     }
-
     /**
-     * Sets the pitch of all notes in this instrument
-     * @param pitch The new pitch to apply
+     * @deprecated Use {@link Transposition#setPitch(int)} of {@link #transposition()}
      */
-    public void setPitch(int pitch) {
-        this.pitch = NoteSound.clampPitch(pitch);
-        notesIterable().forEach((note) -> note.setPitch(this.pitch));
+    @Deprecated
+    public void setPitch(final int pitch) {
+        transposition.setPitch(pitch);
     }
-
     /**
-     * Supplies the given consumer with the configured default pitch
-     * set in {@link ModClientConfigs#PITCH}.
+     * @deprecated Use {@link Transposition#resetPitch()} of {@link #transposition()}
      */
-    protected void initPitch(final Consumer<Integer> pitchConsumer) {
-        pitchConsumer.accept(ModClientConfigs.PITCH.get());
-    }
-
-
+    @Deprecated
     public void resetPitch() {
-        initPitch(this::setPitch);
+        transposition.resetPitch();
     }
 
 
@@ -143,8 +170,20 @@ public abstract class InstrumentScreen extends Screen {
     }
 
 
-    public abstract InstrumentThemeLoader getThemeLoader();
-    public abstract ResourceLocation getInstrumentId();
+    public ResourceLocation getInstrumentId() {
+        return instrumentId;
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#themeLoader()} of {@link #resources()}.
+     * To change it, override {@link #createResources()}.
+     */
+    @Deprecated
+    public InstrumentThemeLoader getThemeLoader() {
+        return (resources != null)
+            ? resources.themeLoader()
+            : InstrumentThemeLoader.of(getInstrumentId());
+    }
 
     protected abstract InstrumentOptionsScreen initInstrumentOptionsScreen();
 
@@ -275,71 +314,86 @@ public abstract class InstrumentScreen extends Screen {
     }
 
     /**
-     * @return The path of the root directory of the mod
+     * @deprecated Use {@link InstrumentResources#getGlobalRootPath()}
      */
+    @Deprecated
     public static String getGlobalRootPath() {
-        return "textures/gui/genshinstrument/";
+        return InstrumentResources.getGlobalRootPath();
     }
     /**
-     * @return The resource laid inside of this instrument's directory
+     * @deprecated Use {@link InstrumentResources#getResourceFromGlob(String)} of {@link #resources()}
      */
+    @Deprecated
     public ResourceLocation getResourceFromGlob(final String path) {
-        return getSourcePath().withPath(getGlobalRootPath() + "instrument/" + path);
+        return resources().getResourceFromGlob(path);
     }
+    /**
+     * @deprecated Use {@link InstrumentResources#getInternalResourceFromGlob(String)}
+     */
+    @Deprecated
     public static ResourceLocation getInternalResourceFromGlob(final String path) {
-        return new ResourceLocation(GInstrumentMod.MODID, getGlobalRootPath() + path);
+        return InstrumentResources.getInternalResourceFromGlob(path);
     }
-
+    /**
+     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(ResourceLocation)}
+     */
+    @Deprecated
     public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {
-        return instrumentId.withPath(getGlobalRootPath() + "instrument/" + instrumentId.getPath());
+        return InstrumentResources.getInstrumentRootPath(instrumentId);
     }
 
     /**
-     * Gets the resource path under this instrument.
-     * It will usually be {@code textures/gui/genshinstrument/instrument/<instrument>/}.
-     * {@code instrument} is as specified by {@link InstrumentScreen#getSourcePath getSourcePath}.
+     * @deprecated Use {@link InstrumentResources#sourceId()} of {@link #resources()}.
+     * To change it, override {@link #createResources()}.
      */
-    protected String getPath() {
-        return getGlobalRootPath() + "instrument/" + getSourcePath().getPath() + "/";
-    }
-
-    /**
-     * Override this method if you want to reference another directory for resources
-     */
+    @Deprecated
     public ResourceLocation getSourcePath() {
-        return getThemeLoader().subjectInstrumentId;
+        return (resources != null)
+            ? resources.sourceId()
+            : getThemeLoader().subjectInstrumentId;
     }
 
     public String getModId() {
         return getInstrumentId().getNamespace();
     }
 
-    
     /**
-     * @param path The desired path to obtain from the instrument's root directory
-     * @param considerGlobal If {@link InstrumentThemeLoader#isGlobalThemed() a global resource pack is enabled}, take the resource from there
-     * @return The resource contained in this instrument's root directory
+     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String, boolean)} of {@link #resources()}
      */
+    @Deprecated
     public ResourceLocation getResourceFromRoot(final String path, final boolean considerGlobal) {
-        return (considerGlobal && InstrumentThemeLoader.isGlobalThemed())
-            ? InstrumentThemeLoader.GLOBAL_LOC.withSuffix("/" + path)
-            : getSourcePath().withPath(getPath() + path);
+        return resources().getResourceFromRoot(path, considerGlobal);
     }
     /**
-     * Gets The desired path to obtain from either the instrument's root or global directory.
-     * The global directory will be used if {@link InstrumentThemeLoader#isGlobalThemed()} is true.
-     * @return The resource contained in this instrument's root directory
+     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String)} of {@link #resources()}
      */
+    @Deprecated
     public ResourceLocation getResourceFromRoot(final String path) {
-        return getResourceFromRoot(path, true);
+        return resources().getResourceFromRoot(path);
     }
 
 
     public final InstrumentOptionsScreen optionsScreen = initInstrumentOptionsScreen();
 
-    public InstrumentScreen() {
+    /**
+     * @param instrumentId The ID of this instrument
+     */
+    protected InstrumentScreen(final ResourceLocation instrumentId) {
         super(CommonComponents.EMPTY);
+        this.instrumentId = instrumentId;
+
+        transposition = createTransposition();
+        transposition.addListener((t) -> notesIterable().forEach((note) -> note.setPitch(t.getPitch())));
+
         midiReceiver = initMidiReceiver();
+    }
+    /**
+     * @deprecated Pass the instrument ID to {@link #InstrumentScreen(ResourceLocation)}
+     * instead of overriding {@link #getInstrumentId()}
+     */
+    @Deprecated
+    public InstrumentScreen() {
+        this(null);
     }
 
 
@@ -347,7 +401,7 @@ public abstract class InstrumentScreen extends Screen {
 
     @Override
     protected void init() {
-        resetPitch();
+        transposition.resetPitch();
         optionsScreen.init(Minecraft.getInstance(), width, height);
 
         boolean wasEnabled = false;
@@ -468,7 +522,7 @@ public abstract class InstrumentScreen extends Screen {
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (checkPitchTransposeUp(pKeyCode, pScanCode))
+        if (transposition.keyPressed(pKeyCode, pScanCode))
             return true;
 
         final NoteButton note = getNoteByKey(pKeyCode);
@@ -482,7 +536,7 @@ public abstract class InstrumentScreen extends Screen {
     }
     @Override
     public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-        if (checkTransposeDown(pKeyCode, pScanCode))
+        if (transposition.keyReleased(pKeyCode, pScanCode))
             return true;
 
         // Release a focused note (in case pressed Enter)
@@ -504,54 +558,33 @@ public abstract class InstrumentScreen extends Screen {
         return super.keyReleased(pKeyCode, pScanCode, pModifiers);
     }
 
-    private boolean pitchChanged;
-    protected boolean checkPitchTransposeUp(int pKeyCode, int pScanCode) {
-        if (pitchChanged)
-            return false;
-
-        if (checkTransposeUpKey(pKeyCode, pScanCode)) {
-            transposeUp();
-            return true;
-        }
-        else if (checkTransposeDownKey(pKeyCode, pScanCode)) {
-            transposeDown();
-            return true;
-        }
-
-        return false;
-    }
-    protected boolean checkTransposeDown(int pKeyCode, int pScanCode) {
-        if (!pitchChanged)
-            return false;
-
-        if (checkTransposeUpKey(pKeyCode, pScanCode) || checkTransposeDownKey(pKeyCode, pScanCode)) {
-            resetTransposition();
-            return true;
-        }
-
-        return false;
-    }
-
-
-    public void transposeUp() {
-        setPitch(getPitch() + 1);
-        pitchChanged = true;
-    }
-    public void transposeDown() {
-        setPitch(getPitch() - 1);
-        pitchChanged = true;
-    }
-
-    public void resetTransposition() {
-        resetPitch();
-        pitchChanged = false;
-    }
-
     /**
-     * @return Whether this instrument's pitch is being transposed up/down as requested by the keybindings
+     * @deprecated Use {@link Transposition#transposeUp()} of {@link #transposition()}
      */
+    @Deprecated
+    public void transposeUp() {
+        transposition.transposeUp();
+    }
+    /**
+     * @deprecated Use {@link Transposition#transposeDown()} of {@link #transposition()}
+     */
+    @Deprecated
+    public void transposeDown() {
+        transposition.transposeDown();
+    }
+    /**
+     * @deprecated Use {@link Transposition#resetTransposition()} of {@link #transposition()}
+     */
+    @Deprecated
+    public void resetTransposition() {
+        transposition.resetTransposition();
+    }
+    /**
+     * @deprecated Use {@link Transposition#isTransposed()} of {@link #transposition()}
+     */
+    @Deprecated
     public boolean isTransposed() {
-        return pitchChanged;
+        return transposition.isTransposed();
     }
 
 
@@ -560,15 +593,7 @@ public abstract class InstrumentScreen extends Screen {
      * Otherwise, {@code false}.
      */
     public boolean isKeyConsumed(final int keyCode, final int scanCode) {
-        return (getNoteByKey(keyCode) != null)
-            || checkTransposeDownKey(keyCode, scanCode) || checkTransposeUpKey(keyCode, scanCode);
-    }
-
-    protected boolean checkTransposeDownKey(final int keyCode, final int scanCode) {
-        return InstrumentKeyMappings.TRANSPOSE_DOWN_MODIFIER.matches(keyCode, scanCode);
-    }
-    protected boolean checkTransposeUpKey(final int keyCode, final int scanCode) {
-        return InstrumentKeyMappings.TRANSPOSE_UP_MODIFIER.matches(keyCode, scanCode);
+        return (getNoteByKey(keyCode) != null) || transposition.isTransposeKey(keyCode, scanCode);
     }
 
 
@@ -605,7 +630,7 @@ public abstract class InstrumentScreen extends Screen {
         setFocused(null);
         Minecraft.getInstance().setScreen(optionsScreen);
 
-        resetPitch();
+        transposition.resetPitch();
     }
     public void onOptionsClose() {
         isOptionsScreenActive = false;
