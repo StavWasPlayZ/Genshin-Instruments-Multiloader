@@ -91,6 +91,9 @@ public interface IHeldInstrumentScreen {
 
     default void closeHeldScreen() {
         final Player player = Minecraft.getInstance().player;
+        // Already left the world; ClientEvents#onLevelUnload releases all held sounds
+        if (player == null)
+            return;
 
         HeldNoteSounds.getUnique(
             // Release all sounds relating to this player
@@ -100,7 +103,7 @@ public interface IHeldInstrumentScreen {
         ).forEach((sound) -> {
             // Then, notify their release.
             //NOTE: We don't care for the 'notify' parameter.
-            // The server will not know about this behaviour ever
+            // The server will not know about this behavior ever
             // if we don't tell it.
             HeldNoteSounds.notifyRelease(
                 sound,
