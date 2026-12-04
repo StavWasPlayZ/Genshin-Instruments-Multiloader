@@ -48,12 +48,9 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
         if (!(be instanceof InstrumentBlockEntity))
             return InteractionResult.FAIL;
 
-        if (InstrumentPacketUtil.sendOpenPacket((ServerPlayer)pPlayer, this::onInstrumentOpen, pPos)) {
-            ((InstrumentBlockEntity)be).users.add(pPlayer.getUUID());
-            return InteractionResult.SUCCESS;
-        }
-
-        return InteractionResult.FAIL;
+        return InstrumentPacketUtil.sendOpenPacket((ServerPlayer)pPlayer, this::onInstrumentOpen, pPos)
+            ? InteractionResult.SUCCESS
+            : InteractionResult.FAIL;
     }
 
 
