@@ -46,7 +46,7 @@ public class DjemDjemDrumNoteButton extends NoteButton {
     @Override
     protected NoteButtonRenderer initNoteRenderer() {
         return new NoteButtonRenderer(this, () ->
-            instrumentScreen.getResourceFromRoot("note/label/" + column + ".png", false)
+            instrumentScreen.resources().getResourceFromRoot("note/label/" + column + ".png", false)
         );
     }
 

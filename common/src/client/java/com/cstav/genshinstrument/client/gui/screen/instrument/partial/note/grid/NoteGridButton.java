@@ -1,7 +1,7 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid;
 
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.NoteGrid;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
@@ -21,7 +21,7 @@ public class NoteGridButton extends NoteButton {
     private static final ResourceLocation[] GRID_LABELS = new ResourceLocation[LabelUtil.ABC.length];
     static {
         for (int i = 0; i < LabelUtil.ABC.length; i++) {
-            GRID_LABELS[i] = InstrumentScreen.getInternalResourceFromGlob(
+            GRID_LABELS[i] = InstrumentResources.getInternalResourceFromGlob(
                 "note/label/grid/" + Character.toLowerCase(LabelUtil.ABC[i]) + ".png"
             );
         }

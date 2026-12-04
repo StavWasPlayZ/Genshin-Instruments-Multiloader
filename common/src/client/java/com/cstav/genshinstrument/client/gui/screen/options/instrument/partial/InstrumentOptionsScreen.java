@@ -244,7 +244,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
     }
 
     private int getPitch() {
-        return instrumentScreen.map(InstrumentScreen::getPitch).orElseGet(ModClientConfigs.PITCH);
+        return instrumentScreen.map((screen) -> screen.transposition().getPitch()).orElseGet(ModClientConfigs.PITCH);
     }
     private double getVolume() {
         return instrumentScreen.map(screen -> (double) screen.volume()).orElseGet(ModClientConfigs.VOLUME);
@@ -257,12 +257,12 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
             (screen) -> {
                 // This is a double slide, hence conversions to int would
                 // make unnecessary calls
-                if (screen.getPitch() == pitch)
+                if (screen.transposition().getPitch() == pitch)
                     return;
 
                 // Directly save the pitch if we're on an instrument
                 // Otherwise transpositions will reset to their previous pitch
-                screen.setPitch(pitch);
+                screen.transposition().setPitch(pitch);
                 savePitch(pitch);
             },
             () -> {

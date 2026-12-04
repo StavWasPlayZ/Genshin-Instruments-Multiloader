@@ -93,7 +93,7 @@ public class UkuleleScreen extends GridInstrumentScreen {
     private void renderClefChord(GuiGraphics gui, int index, int x) {
         RenderSystem.enableBlend();
 
-        gui.blit(getResourceFromRoot("background/clef/chord.png"),
+        gui.blit(resources().getResourceFromRoot("background/clef/chord.png"),
             x, grid.getY() + NoteGrid.getPaddingVert() + getLayerAddition(index) - 5,
             0, 0,
 

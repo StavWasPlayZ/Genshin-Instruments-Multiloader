@@ -116,7 +116,7 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
             protected @Nullable NoteButton handleMidiPress(int note, int key) {
                 final boolean isKa = (ddt() == DominantGloriousDrumType.KA) || ((ddt() == DominantGloriousDrumType.BOTH) && (note >= 12));
 
-                setPitch(note - (isKa ? 19 : 2));
+                transposition().setPitch(note - (isKa ? 19 : 2));
 
                 for (final NoteButton noteButton : notesIterable()) {
                     final GloriousDrumNoteButton dnb = (GloriousDrumNoteButton) noteButton;

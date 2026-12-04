@@ -69,7 +69,7 @@ public abstract class NoteButton extends AbstractButton {
         this.pitch = pitch;
     }
     public NoteButton(NoteSound sound, NoteLabelSupplier labelSupplier, InstrumentScreen instrumentScreen) {
-        this(sound, labelSupplier, instrumentScreen, instrumentScreen.getPitch());
+        this(sound, labelSupplier, instrumentScreen, instrumentScreen.transposition().getPitch());
     }
 
 
@@ -174,7 +174,7 @@ public abstract class NoteButton extends AbstractButton {
         if (instrumentScreen.noteLayout() == null)
             return "";
 
-        return LabelUtil.getNoteName(instrumentScreen.getPitch(), instrumentScreen.noteLayout(), getNoteOffset());
+        return LabelUtil.getNoteName(instrumentScreen.transposition().getPitch(), instrumentScreen.noteLayout(), getNoteOffset());
     }
     /**
      * Defines the offset of this note relative to the this screen's {@link InstrumentScreen#noteLayout() note layout}
@@ -195,7 +195,7 @@ public abstract class NoteButton extends AbstractButton {
 
     @Override
     public void renderWidget(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
-        noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.getThemeLoader());
+        noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.resources().themeLoader());
     }
     private boolean locked = false;
     public void release() {

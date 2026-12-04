@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.function.Supplier;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation.NoteAnimationController;
 import com.cstav.genshinstrument.client.util.ClientUtil;
@@ -27,8 +28,8 @@ public class NoteButtonRenderer {
      * Tinted by the theme when the instrument has no {@code accidentals.png}.
      */
     private static final ResourceLocation
-        ACCIDENTALS_FILL_LOCATION = InstrumentScreen.getInternalResourceFromGlob("note/accidentals/fill.png"),
-        ACCIDENTALS_OUTLINE_LOCATION = InstrumentScreen.getInternalResourceFromGlob("note/accidentals/outline.png");
+        ACCIDENTALS_FILL_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/fill.png"),
+        ACCIDENTALS_OUTLINE_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/outline.png");
     protected static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
     
     public final NoteButton noteButton;
@@ -64,7 +65,7 @@ public class NoteButtonRenderer {
         noteAnimation = initNoteAnimation();
 
         
-        rootLocation = instrumentScreen.getResourceFromRoot("note");
+        rootLocation = instrumentScreen.resources().getResourceFromRoot("note");
         accidentalsLocation = getResourceFromRoot("accidentals.png");
         hasAccidentalsTexture = MINECRAFT.getResourceManager().getResource(accidentalsLocation).isPresent();
 

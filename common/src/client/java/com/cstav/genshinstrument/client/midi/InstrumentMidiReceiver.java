@@ -69,7 +69,7 @@ public abstract class InstrumentMidiReceiver {
         handleDynamicTouch(message[2]);
 
         // So we don't do transpositions on a sharpened scale
-        instrument.resetTransposition();
+        instrument.transposition().resetTransposition();
 
         //NOTE: Math.abs(getPitch()) was here instead, but transposition seems fair enough
         final int pitch = 0;
@@ -82,19 +82,19 @@ public abstract class InstrumentMidiReceiver {
             note = overflowRes.fixedOctaveNote();
 
             // Handle overflowing from Minecraft pitch limitations
-            int newInsPitch = overflowRes.pitchOffset() + instrument.getPitch();
+            int newInsPitch = overflowRes.pitchOffset() + instrument.transposition().getPitch();
             if (!NoteSound.isPitchInRange(newInsPitch)) {
                 // Reset their pitch to middle C.
                 if (!ModClientConfigs.PITCH.get().equals(0)) {
                     ModClientConfigs.PITCH.set(0);
                 }
-                instrument.setPitch(0);
+                instrument.transposition().setPitch(0);
             }
         }
 
 
         // Actually play the note
-        int basePitch = instrument.getPitch();
+        int basePitch = instrument.transposition().getPitch();
         final NoteButton pressedNote = handleMidiPress(note, pitch);
 
         if (pressedNote != null) {
@@ -221,14 +221,14 @@ public abstract class InstrumentMidiReceiver {
      * Minecraft pitch limitations will want us to go down a pitch instead of up.
      */
     protected boolean shouldFlatten(final boolean shouldSharpen) {
-        return shouldSharpen && (instrument.getPitch() == NoteSound.MAX_PITCH);
+        return shouldSharpen && (instrument.transposition().getPitch() == NoteSound.MAX_PITCH);
     }
 
     protected void transposeMidi(final boolean shouldSharpen, final boolean shouldFlatten) {
         if (shouldFlatten) {
-            instrument.transposeDown();
+            instrument.transposition().transposeDown();
         } else if (shouldSharpen) {
-            instrument.transposeUp();
+            instrument.transposition().transposeUp();
         }
     }
 
