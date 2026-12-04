@@ -29,6 +29,13 @@ class InitiatorIDTest {
     }
 
     @Test
+    void typesKeepTheirWireIds() {
+        assertEquals(Type.ENTITY, Type.byId("entity"));
+        assertEquals(Type.BLOCK, Type.byId("block"));
+        assertEquals(Type.OTHER, Type.byId("other"));
+    }
+
+    @Test
     void rejectsMalformedIds() {
         assertThrows(IllegalArgumentException.class, () -> new InitiatorID("entity"));
         assertThrows(IllegalArgumentException.class, () -> new InitiatorID("bogus:1"));
@@ -45,7 +52,8 @@ class InitiatorIDTest {
     @Test
     void roundTripsThroughNetwork() {
         for (final InitiatorID id : new InitiatorID[] {
-            InitiatorID.fromEntityId(7), new InitiatorID(Type.OTHER, "minecraft:zombie")
+            InitiatorID.fromEntityId(7), new InitiatorID(Type.OTHER, "minecraft:zombie"),
+            new InitiatorID(Type.BLOCK, "x1y-2z3")
         }) {
             final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             id.writeToNetwork(buf);

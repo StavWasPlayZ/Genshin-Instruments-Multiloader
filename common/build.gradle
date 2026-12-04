@@ -40,6 +40,20 @@ sourceSets {
     }
 }
 
+// The published common artifact is what addons compile their common code against, and their
+// client code extends GI's client classes (screens, MIDI, themes). Both halves are one mod, so they
+// ship in one jar; Fabric's split compile, not the artifact, is what keeps server code off them.
+tasks.named('jar', Jar) {
+    from(sourceSets.client.output)
+}
+tasks.named('sourcesJar', Jar) {
+    from(sourceSets.client.allSource)
+}
+tasks.named('javadoc', Javadoc) {
+    source(sourceSets.client.allJava)
+    classpath += sourceSets.client.compileClasspath
+}
+
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
