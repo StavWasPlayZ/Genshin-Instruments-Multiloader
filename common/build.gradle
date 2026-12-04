@@ -17,6 +17,11 @@ legacyForge {
 dependencies {
     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+
+    // Common code uses ForgeConfigSpec directly; the -common artifact is the loader-neutral half.
+    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common:${forgeconfigapiport_version}"
+    // @Environment is class-retention, so it compiles here and is silently ignored on Forge at runtime.
+    compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
 }
 
 configurations {

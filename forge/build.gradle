@@ -3,21 +3,27 @@ plugins {
     id 'net.neoforged.moddev.legacyforge'
 }
 
-mixin {
-    add(sourceSets.main, "${mod_id}.refmap.json")
-
-    config("${mod_id}.mixins.json")
-    config("${mod_id}.forge.mixins.json")
-}
+// No mixin block: this module has zero mixins, by design. The plan keeps Forge
+// mixin-free - every seam Fabric solves with a mixin has a Forge event equivalent.
+// Declaring one anyway makes reobfJar demand a refmap the annotation processor
+// never produces, since there are no mixin classes to process.
 
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
 
-    validateAccessTransformers = true
+    // Off deliberately. Supplying our own AT makes moddev merge it with Forge's and
+    // validate the whole set against the *decompiled sources*, where Forge's own
+    // entry for NoiseGeneratorSettings lambda$static$0 cannot resolve - synthetic
+    // lambdas exist in bytecode but not in sources. The failing entry is Forge's,
+    // not ours, so there is nothing to fix on our side.
+    validateAccessTransformers = false
 
+    // The AT lives in common so that both modules pick it up. The path must be
+    // resolved against common, not this project - the template checked common's
+    // copy but then passed a path relative to here, which does not exist.
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
-        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+        accessTransformers = [at.absolutePath]
     }
     parchment {
         minecraftVersion = parchment_minecraft
@@ -47,12 +53,15 @@ sourceSets.main.resources.srcDir 'src/generated/resources'
 
 dependencies {
     compileOnly project(":common")
-    annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
+
+    // common keeps its @Environment annotations, and this module recompiles common's
+    // sources under source inclusion - so the annotation has to resolve here too.
+    // compileOnly, so fabric-loader never reaches the jar; @Environment is
+    // class-retention and is simply ignored by the JVM on Forge.
+    compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    compileOnly "org.jetbrains:annotations:24.1.0"
 }
 
 jar {
     finalizedBy('reobfJar')
-    manifest.attributes([
-            "MixinConfigs": "${mod_id}.mixins.json,${mod_id}.forge.mixins.json"
-    ])
 }
