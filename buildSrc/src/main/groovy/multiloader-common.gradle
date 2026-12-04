@@ -42,6 +42,34 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Fabric'
+                url = 'https://maven.fabricmc.net/'
+            }
+        }
+        // common needs fabric-loader compileOnly for @Environment; Loom adds this itself in :fabric.
+        filter { includeGroupAndSubgroups('net.fabricmc') }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'TerraformersMC'
+                url = 'https://maven.terraformersmc.com/releases'
+            }
+        }
+        filter { includeGroup('com.terraformersmc') }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Fuzs Mod Resources'
+                url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+            }
+        }
+        filter { includeGroup('fuzs.forgeconfigapiport') }
+    }
 }
 
 // Declare capabilities on the outgoing configurations.
@@ -56,6 +84,19 @@ repositories {
     publishing.publications.configureEach {
         suppressPomMetadataWarningsFor(variant)
     }
+}
+
+tasks.withType(Javadoc).configureEach {
+    // apiNote/implNote/implSpec are only known to javadoc when declared, and the
+    // mod's existing docs use them throughout.
+    options.tags = [
+            'apiNote:a:API Note:',
+            'implNote:a:Implementation Note:',
+            'implSpec:a:Implementation Requirements:'
+    ]
+    // The docs predate this build and carry some malformed HTML. Doclint failing the
+    // whole build over prose is not worth it; javadoc still builds and is still read.
+    options.addStringOption('Xdoclint:none', '-quiet')
 }
 
 sourcesJar {
@@ -98,7 +139,9 @@ processResources {
             "forge_version": forge_version,
             "forge_loader_version_range": forge_loader_version_range,
             'credits'                      : credits,
-            'java_version'                 : java_version
+            'java_version'                 : java_version,
+            'forgeconfigapiport_version'   : forgeconfigapiport_version,
+            'modmenu_version'              : modmenu_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {

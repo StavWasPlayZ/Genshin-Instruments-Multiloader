@@ -1,0 +1,99 @@
+{
+    "genshinstrument.keymaps": "инструменты",
+    "genshinstrument.keymaps.transpose_up_modifier": "Повышение высоты инструмента",
+    "genshinstrument.keymaps.transpose_down_modifier": "Уменьшение высоты инструмента",
+
+
+    "genshinstrument.itemGroup.instruments": "инструменты",
+
+    "item.genshinstrument.windsong_lyre": "Лира ветров",
+    "item.genshinstrument.floral_zither": "Цветочная цитра",
+    "item.genshinstrument.vintage_lyre": "Старинная лира",
+    "item.genshinstrument.glorious_drum": "Грандиозный барабан Аратаки",
+    "item.genshinstrument.nightwind_horn": "Горн ночного ветра",
+    "item.genshinstrument.ukulele": "Укулеле",
+    "item.genshinstrument.djem_djem_drum": "Барабан джем-джем",
+
+
+
+    "soundCategory.record": "инструменты",
+
+    "button.genshinstrument.audioChannels": "Тип инструментального аудиоканала",
+    "button.genshinstrument.audioChannels.stereo.tooltip":
+        "ВНИМАНИЕ: Из-за некоторых раздражающих спецификаций OpenAL, все звуки, произведенные на Stereo, будут застряли на 100%.\nЭто включает некоторые инструменты.",
+    "button.genshinstrument.audioChannels.stereo": "Стерео",
+    "button.genshinstrument.audioChannels.mono": "Моно",
+    "button.genshinstrument.audioChannels.mixed.tooltip":
+        "Если для категории звука Instruments установлено значение 100%, то в пределах %s блоков диапазона вы будете слышать инструменты в режиме Stereo.\nВ противном случае вы будете слышать Mono.",
+    "button.genshinstrument.audioChannels.mixed": "Смешанные",
+    "button.genshinstrument.stop_music_on_play.tooltip": "Когда вы или другие игроки в радиусе %s блоков играют на инструменте, фоновая музыка Minecraft остановится.",
+    "button.genshinstrument.stop_music_on_play": "Остановка музыки при воспроизведении",
+    "button.genshinstrument.shared_instrument.tooltip": "Смотрите на экране своего инструмента, какие ноты нажимают другие игроки поблизости",
+    "button.genshinstrument.shared_instrument": "Экран общего инструмента",
+
+    "button.genshinstrument.render_background": "Показать фоновые визуальные",
+    "button.genshinstrument.accurate_notes": "Точные примечания",
+    "button.genshinstrument.accurate_notes.tooltip": "Во включенном состоянии обеспечивает точное отображение нотных символов и аккомпанементов, используемых в раскладке данного инструмента",
+
+    
+    "button.genshinstrument.instrumentOptions": "Варианты инструментов",
+    "label.genshinstrument.zither_options": "Варианты цитры",
+
+    
+    "button.genshinstrument.label": "Наклейки для заметок",
+    "button.genshinstrument.volume": "Громкость инструмента",
+
+    "button.genshinstrument.zither.soundType": "Тип звука",
+    "button.genshinstrument.zither.soundType.old": "Старый",
+    "button.genshinstrument.zither.soundType.new": "Новый",
+
+    "button.genshinstrument.ukulele_extend_2nd_octave" : "Расширение 2-й октавы укулеле",
+
+
+    "button.genshinstrument.label.do_re_mi": "до ре ми",
+    "button.genshinstrument.label.do_re_mi.description": "Наклейки будут иметь нотную запись \"до ре ми\".",
+
+    "genshinstrument.label.do": "до",
+    "genshinstrument.label.re": "ре",
+    "genshinstrument.label.mi": "ми",
+    "genshinstrument.label.fa": "фа",
+    "genshinstrument.label.so": "соль",
+    "genshinstrument.label.la": "ля",
+    "genshinstrument.label.ti": "ти",
+
+    "button.genshinstrument.label.note_name.description": "Этикетки будут иметь нотную запись \"ABC\".",
+
+    "button.genshinstrument.label.keyboard_layout": "Клавиатура",
+    "button.genshinstrument.label.keyboard_layout.description": "Метки будут соответствовать вашей локальной раскладке клавиатуры",
+    "button.genshinstrument.label.qwerty": "Клавиатура (QWERTY)",
+    "button.genshinstrument.label.qwerty.description": "Ярлыки будут иметь раскладку клавиатуры QWERTY",
+    "button.genshinstrument.label.fixed_do_re_mi": "фиксированные до ре ми",
+    "button.genshinstrument.label.fixed_do_re_mi.description": "Метки ABC, на которые не влияют пользовательские транспозиции (питч)",
+    "button.genshinstrument.label.fixed_abc": "фиксированные ABC",
+    "button.genshinstrument.label.fixed_abc.description": "до ре ми метки, на которые не влияют пользовательские транспозиции (питч)",
+    "button.genshinstrument.label.none": "Без этикетки",
+
+
+
+    "genshinstrument.advancements.main.root.title": "Путешествие барда",
+    "genshinstrument.advancements.main.root.description": "Хотя вина может не быть рядом с вами, инструменты всегда проведут вас через Игру свободы",
+
+    "genshinstrument.advancements.main.master.title": "Группа одного",
+    "genshinstrument.advancements.main.master.description": "Иметь все инструменты в инвентаре одновременно",
+    
+    "genshinstrument.advancements.main.windsong_lyre.title": "Звук ветра",
+    "genshinstrument.advancements.main.windsong_lyre.description": "Играть на лире Windsong",
+    
+    "genshinstrument.advancements.main.vintage_lyre.title": "Лес будет помнить",
+    "genshinstrument.advancements.main.vintage_lyre.description": "Играть на старинной лире",
+    
+    "genshinstrument.advancements.main.glorious_drum.title": "Абсолютно не мошенничество",
+    "genshinstrument.advancements.main.glorious_drum.description": "Играйте на славном барабане Аратаки",
+    
+    "genshinstrument.advancements.main.floral_zither.title": "Проигрыватель инкогнито",
+    "genshinstrument.advancements.main.floral_zither.description": "Играть на цветочной цитре",
+
+    "genshinstrument.advancements.main.nightwind_horn.title": "Заключительная симфония",
+    "genshinstrument.advancements.main.nightwind_horn.description": "Играть в Горн ночного ветра"
+
+}

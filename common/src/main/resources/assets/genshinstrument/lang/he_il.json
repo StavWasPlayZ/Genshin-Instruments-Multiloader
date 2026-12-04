@@ -1,0 +1,151 @@
+{
+    "genshinstrument.keymaps": "כלי נגינה",
+    "genshinstrument.keymaps.transpose_down_modifier": "המנך גובה צליל",
+    "genshinstrument.keymaps.transpose_up_modifier": "הגבהה גובה צליל",
+
+
+    "genshinstrument.itemGroup.instruments": "כלי נגינה",
+
+    "item.genshinstrument.windsong_lyre": "נבל הרוחות",
+    "item.genshinstrument.floral_zither": "הציטר הפרחי",
+    "item.genshinstrument.vintage_lyre": "נבל הבציר",
+    "item.genshinstrument.glorious_drum": "התוף הגדול והמפואר של ארטאקי",
+    "item.genshinstrument.nightwind_horn": "צופר רוח הלילות",
+    "item.genshinstrument.ukulele": "יוקלילי",
+    "item.genshinstrument.djem_djem_drum": "תוף הג'ימג'ום",
+
+
+    "genshinstrument.genshin_disclaimer.content": "מוד כלי הנגינה של גנשין הינו %s ו%s, כלפי שום קשר עם Genshin Impact או HoYoverse.\n\nלכן, כל נכס הנעשה בו שימוש בתוסף, כגון צלילים, תמונות, כלי נגינה וכו' שייכים במלואן ל- HoYoverse.\n\nכמשתמש, עליך מוטלת האחריות המלאה על מעשיך במשחק זה, הכולל ניגון ושיתוף של כל שיר/פיסת מוזיקה המוגן תחת זכויות יוצרים ועוד.",
+    "genshinstrument.genshin_disclaimer.bolden1": "תוצר קהילתי",
+    "genshinstrument.genshin_disclaimer.bolden2": "לא רשמי",
+
+
+    "soundCategory.record": "כלי נגינה",
+
+    "button.genshinstrument.audioChannels": "סוג אאודיו לכלי נגינה",
+    "button.genshinstrument.audioChannels.stereo.tooltip":
+    "בגלל ספציפיקציות מפגרות של OpenAL, כל צליל שנשמע בסטריאו יהיה תקוע על 100%.\nזה כולל חלק מכלי הנגינה.",
+    "button.genshinstrument.audioChannels.stereo": "סטריאו",
+    "button.genshinstrument.audioChannels.mono": "מונו",
+    "button.genshinstrument.audioChannels.mixed.tooltip":
+    "במצב מרובה משתתפים, אם קטגוריית הסאונד \"כלי נגינה\" מכוון על 100% - תשמע.י כלי נגינה על סטריאו במרחק של עד %s בלוקים.\nאחרת, ישמעו במונו, כנ\"ל אם את.ה מנגנ.ת בעצמך.",
+    "button.genshinstrument.audioChannels.mixed": "מעורב",
+    "button.genshinstrument.stop_music_on_play.tooltip": "כאשר את.ה או שחקנים אחרים בטווח של %s בלוקים מנגנים בכלי נגינה, מוזיקת הרקע תחדול לנגן.",
+    "button.genshinstrument.stop_music_on_play": "הפסק מוזיקה בעת נגינה",
+    "button.genshinstrument.shared_instrument.tooltip": "ראה מה שחקנים אחרים מנגנים במסך הנגינה שלך",
+    "button.genshinstrument.shared_instrument": "מסך נגינה משותף",
+
+    "button.genshinstrument.render_background": "הצג תפאורות רקע",
+    "button.genshinstrument.accurate_notes": "תווים מדוייקים",
+    "button.genshinstrument.accurate_notes.tooltip": "כאשר אופציה זו מופעלת, יוצגו התווים ויתקיהם בהתאם לגובה הצליל הנבחר",
+
+
+    "button.genshinstrument.midiEnabled": "MIDI מופעל",
+    "button.genshinstrument.midiDevice": "מכשיר MIDI",
+
+    "button.genshinstrument.fixedTouch": "מגע קבוע",
+    "button.genshinstrument.fixedTouch.tooltip": "מגדיר אם מהירות הלחיצה על תו לא תשפיע על הווליום של כלי הנגינה",
+    "button.genshinstrument.inputSensitivity": "רגישות",
+
+    "button.genshinstrument.extendOctaves": "הרחב אוקטבות",
+    "button.genshinstrument.extendOctaves.tooltip": "כאשר תו העובר את מגבלת האוקטבות המובנת מתנגן, יעלה/יוריד את גובה הצליל כדיי להתאימו. בגלל איך שמיינקראפט בנוי, יכול להעלות/לרדת עד דו מז'ור.",
+
+    "button.genshinstrument.midiOctaveShift": "הסטת אוקטבות",
+    "button.genshinstrument.midiChannel": "ערוץ MIDI",
+    "button.genshinstrument.acceptAllChannels": "הקשב לכל הערוצים",
+
+
+    "button.genshinstrument.dominantDrumType": "סוג הטוף השולט",
+    "button.genshinstrument.dominantDrumType.both": "שניהם",
+
+    "button.genshinstrument.dominantDrumType.both.tooltip": "מכשיר הMIDI יחולק ל- 2 בדו האמצעי, כך שמפתח פה מנגן Don ודו Ka",
+    "button.genshinstrument.dominantDrumType.don.tooltip": "כל התווים הם מסוג צליל Don",
+    "button.genshinstrument.dominantDrumType.ka.tooltip": "כל התווים הם מסוג צליל Ka",
+
+
+    "button.genshinstrument.normalize_vintage_lyre": "נרמל את הנבל",
+    "button.genshinstrument.normalize_vintage_lyre.tooltip": "מנרמל את כל צלילי הנבל תחת היתק במול. אינו חל על גובה הצליל המקסימלי.",
+
+    "button.genshinstrument.ukulele_3rd_octave" : "האוקטבה השלישית של היוקלילי",
+    "button.genshinstrument.ukulele_3rd_octave.chords" : "אקורדים",
+    "button.genshinstrument.ukulele_3rd_octave.treble" : "מפתח סול",
+    "button.genshinstrument.ukulele_3rd_octave.treble.tooltip": "בשל מגבלות טכניות במיינקראפט, ככל וגובה הצליל גובר, כך יותר מהתווים ישמעו כסי דיאז שני.",
+
+
+    "button.none": "כלום",
+
+
+
+    "button.genshinstrument.instrumentOptions": "אפשרויות כלי נגינה",
+    "label.genshinstrument.zither_options": "אפשרויות הציטר",
+    "label.genshinstrument.vintage_lyre_options": "אפשרויות נבל הבציר",
+    "label.genshinstrument.midiOptions": "אפשרויות MIDI",
+
+
+    "button.genshinstrument.label": "תגיות התווים",
+    "button.genshinstrument.pitch": "גובה צליל",
+    "button.genshinstrument.volume": "ווליום כלי הנגינה",
+
+    "button.genshinstrument.zither.soundType": "סוג צליל",
+    "button.genshinstrument.zither.soundType.old": "ישן",
+    "button.genshinstrument.zither.soundType.new": "חדש",
+
+
+    "button.genshinstrument.label.do_re_mi": "דו רה מי",
+    "button.genshinstrument.label.do_re_mi.description": "תגיות התווים יהיו מסוג הסימון המוזיקלי \"דו רה מי\"",
+
+    "genshinstrument.label.do": "דו",
+    "genshinstrument.label.re": "רה",
+    "genshinstrument.label.mi": "מי",
+    "genshinstrument.label.fa": "פה",
+    "genshinstrument.label.so": "סול",
+    "genshinstrument.label.la": "לה",
+    "genshinstrument.label.ti": "טי",
+
+    "button.genshinstrument.label.note_name.description": "תגיות התווים יהיו מסוג הסימון המוזיקלי \"ABC\"",
+
+    "button.genshinstrument.label.keyboard_layout": "מקלדת",
+    "button.genshinstrument.label.keyboard_layout.description": "תגיות התווים יתאימו לפריסת המקלדת הנוכחית",
+    "button.genshinstrument.label.qwerty": "מקלדת (QWERTY)",
+    "button.genshinstrument.label.qwerty.description": "תגיות התווים יתאימו לפריסת המקלדת QWERTY",
+
+    "button.genshinstrument.label.fixed_do_re_mi": "דו רה מי קבוע",
+    "button.genshinstrument.label.fixed_do_re_mi.description": "תגיות \"דו רו מי\" אשר אינם מושפעות בידי שינוי גובה הצליל",
+    "button.genshinstrument.label.fixed_abc": "ABC קבוע",
+    "button.genshinstrument.label.fixed_abc.description": "תגיות \"ABC\" אשר אינם מושפעות בידי שינוי גובה הצליל",
+
+    "button.genshinstrument.label.genshin_notation": "סימוני גנשין",
+    "button.genshinstrument.label.genshin_notation.description": "התווים מסומנים כמופיע בגנשין אימפקט עצמו.",
+
+    "button.genshinstrument.label.none": "ללא תגית",
+
+
+
+    "genshinstrument.advancements.main.root.title": "מסעו של משורר",
+    "genshinstrument.advancements.main.root.description": "למרות ו-יין אולי לא יהיה לצידך, כלי הנגינה תמיד יובילו אותך דרך משחק החופש.",
+
+    "genshinstrument.advancements.main.master.title": "להקת יחיד",
+    "genshinstrument.advancements.main.master.description": "החזק בכל כלי הנגינה של גנשין בתיקך בבת אחד",
+
+    "genshinstrument.advancements.main.windsong_lyre.title": "צלילי הרוחות",
+    "genshinstrument.advancements.main.windsong_lyre.description": "נגן בנבל הרוחות",
+
+    "genshinstrument.advancements.main.vintage_lyre.title": "היער יזכור",
+    "genshinstrument.advancements.main.vintage_lyre.description": "נגן בנבל הבציר",
+
+    "genshinstrument.advancements.main.glorious_drum.title": "לגמרי לא עקיצה",
+    "genshinstrument.advancements.main.glorious_drum.description": "נגן בטוף של ארטאקי",
+
+    "genshinstrument.advancements.main.floral_zither.title": "נגן בסתר",
+    "genshinstrument.advancements.main.floral_zither.description": "נגן בציטר הפרחי",
+
+    "genshinstrument.advancements.main.nightwind_horn.title": "הסימפוניה האחרונה",
+    "genshinstrument.advancements.main.nightwind_horn.description": "נגן בצופר רוח הלילות",
+
+    "genshinstrument.advancements.main.people_of_the_springs.title": "רודף הגלים",
+    "genshinstrument.advancements.main.people_of_the_springs.description": "נגן באחד מכלי הנגינה של אנשי המעיינות",
+
+    "genshinstrument.advancements.main.master_of_the_springs.title": "מומחה המעיינות",
+    "genshinstrument.advancements.main.master_of_the_springs.description": "נגן בכל כלי הנגינה של אנשי המעיינות",
+
+}
