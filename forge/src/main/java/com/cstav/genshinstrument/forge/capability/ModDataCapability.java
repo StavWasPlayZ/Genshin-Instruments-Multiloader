@@ -14,7 +14,6 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
@@ -80,23 +79,6 @@ public class ModDataCapability {
             if (event.getObject() instanceof Player)
                 event.addCapability(ID, new Provider());
         }
-
-        /**
-         * Capabilities are not carried across death or dimension change on their own.
-         */
-        @SubscribeEvent
-        public static void onPlayerClone(final PlayerEvent.Clone event) {
-            event.getOriginal().reviveCaps();
-
-            event.getOriginal().getCapability(CAPABILITY).ifPresent((original) ->
-                event.getEntity().getCapability(CAPABILITY).ifPresent((clone) ->
-                    clone.tag().merge(original.tag())
-                )
-            );
-
-            event.getOriginal().invalidateCaps();
-        }
-
     }
 
 }
