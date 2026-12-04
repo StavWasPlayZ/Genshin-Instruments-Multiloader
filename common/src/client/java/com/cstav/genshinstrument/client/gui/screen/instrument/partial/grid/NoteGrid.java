@@ -316,31 +316,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
         // Makes sure the notes were added
         instrumentScreen.notes();
 
-        // This is a basic 2x2 matrix iterator
-        return new Iterator<>() {
-
-            private int i, j;
-
-            @Override
-            public boolean hasNext() {
-                return i < columns;
-            }
-
-            @Override
-            public NoteGridButton next() {
-                final NoteGridButton btn = notes[getFlippedColumn(i)][j];
-
-                if (j >= (rows - 1)) {
-                    j = 0;
-                    i++;
-                } else {
-                    j++;
-                }
-
-                return btn;
-            }
-
-        };
+        return new NoteGridIterator(notes, rows, columns);
     }
 
 
