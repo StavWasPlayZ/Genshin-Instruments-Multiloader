@@ -136,7 +136,7 @@ public abstract class HeldNoteSounds {
 
     /**
      * Releases all note instances produced by the provided initiator.
-     @return The released sounds
+     * @return The released sounds
      */
     public static List<HeldNoteSoundInstance> release(InitiatorID initiatorId) {
         if (!SOUND_INSTANCES.containsKey(initiatorId))

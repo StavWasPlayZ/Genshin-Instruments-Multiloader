@@ -7,6 +7,7 @@ import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEve
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
+import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
 import net.fabricmc.api.EnvType;
@@ -67,6 +68,25 @@ public interface IHeldInstrumentScreen {
         } catch (Exception ignore) {
             // Button was prolly just not found
         }
+    }
+
+    /**
+     * Plays the release animation of the note that played the provided foreign sound,
+     * for when its player stopped playing without releasing it
+     */
+    default void releaseForeign(final HeldNoteSoundInstance sound) {
+        final IHoldableNoteButton heldNote;
+        try {
+            heldNote = getNoteButton(sound.heldSoundContainer, sound.notePitch);
+        } catch (NoSuchElementException ignore) {
+            // Played on another instrument
+            return;
+        }
+
+        if (!heldNote.isHeld())
+            return;
+
+        heldNote.playReleaseAnimation(true);
     }
 
     default void closeHeldScreen() {
