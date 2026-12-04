@@ -9,7 +9,8 @@ import com.cstav.genshinstrument.GInstrumentMod;
 
 import net.minecraft.network.chat.Component;
 
-public abstract class LabelUtil {
+public final class LabelUtil {
+    private LabelUtil() {}
 
     public static final String TRANSLATABLE_PATH = "genshinstrument.label.";
 

@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-public abstract class CommonUtil {
+public final class CommonUtil {
+    private CommonUtil() {}
 
     /**
      * @return What the default level should've returned, but without any conditions

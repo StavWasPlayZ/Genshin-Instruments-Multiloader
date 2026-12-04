@@ -19,7 +19,9 @@ import java.util.LinkedHashMap;
  * All of its methods are meant to be called from the render thread.
  */
 @Environment(EnvType.CLIENT)
-public abstract class MidiController {
+public final class MidiController {
+    private MidiController() {}
+
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final LinkedHashMap<MidiDevice.Info, MidiDevice> DEVICES = new LinkedHashMap<>();

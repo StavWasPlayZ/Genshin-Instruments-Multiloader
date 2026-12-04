@@ -2,7 +2,8 @@ package com.cstav.genshinstrument.mixin.util;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 
-public abstract class MixinConstants {
+public final class MixinConstants {
+    private MixinConstants() {}
 
     /**
      * The name of the root capability of this mod; all the entity data of the mod shall go under that compound tag

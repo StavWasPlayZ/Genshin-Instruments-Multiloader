@@ -11,7 +11,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 
 @Environment(EnvType.CLIENT)
-public abstract class ModArmPose {
+public final class ModArmPose {
+    private ModArmPose() {}
+
     public static final float HAND_HEIGHT_ROT = .9f;
 
     public static EventResult poseForItemInstrument(final PosePlayerArmEventArgs args) {
