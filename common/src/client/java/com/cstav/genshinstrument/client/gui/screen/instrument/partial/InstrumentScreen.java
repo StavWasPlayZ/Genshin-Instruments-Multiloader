@@ -408,15 +408,23 @@ public abstract class InstrumentScreen extends Screen {
         if (!(event instanceof NoteSoundPlayedEventArgs e))
             return;
 
+        findForeignNoteButton(event, e.sound())
+            .ifPresent((note) -> note.playNoteAnimation(true));
+    }
+
+    /**
+     * @param sound The sound to look the note up by, if the event has no note identifier
+     * @return The note button a foreign player played, if this instrument has it
+     */
+    protected Optional<NoteButton> findForeignNoteButton(final InstrumentPlayedEventArgs<?> event, final NoteSound sound) {
         try {
-
-            getNoteButton(
+            return Optional.of(getNoteButton(
                 event.soundMeta().noteIdentifier(),
-                e.sound(), event.soundMeta().pitch()
-            ).playNoteAnimation(true);
-
+                sound, event.soundMeta().pitch()
+            ));
         } catch (Exception ignore) {
             // Button was prolly just not found
+            return Optional.empty();
         }
     }
 

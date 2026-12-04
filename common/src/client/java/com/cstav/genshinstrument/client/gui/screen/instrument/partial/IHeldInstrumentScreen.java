@@ -33,41 +33,16 @@ public interface IHeldInstrumentScreen {
         if (e.phase == HeldSoundPhase.RELEASE)
             return;
 
-        try {
-
-            final NoteButton note = asScreen().getNoteButton(
-                event.soundMeta().noteIdentifier(),
-                e.sound().getSound(Phase.ATTACK),
-                event.soundMeta().pitch()
-            );
-
-            final IHoldableNoteButton heldNote = (IHoldableNoteButton) note;
-            heldNote.playAttackAnimation(true);
-
-        } catch (Exception ignore) {
-            // Button was prolly just not found
-        }
+        asScreen().findForeignNoteButton(event, e.sound().getSound(Phase.ATTACK))
+            .ifPresent((note) -> ((IHoldableNoteButton) note).playAttackAnimation(true));
     }
 
     default void releaseForeign(final HeldNoteSoundPlayedEventArgs event) {
-        try {
-
-            final NoteButton note = asScreen().getNoteButton(
-                event.soundMeta().noteIdentifier(),
-                event.sound().getSound(Phase.ATTACK),
-                event.soundMeta().pitch()
-            );
-
-            final IHoldableNoteButton heldNote = (IHoldableNoteButton) note;
+        asScreen().findForeignNoteButton(event, event.sound().getSound(Phase.ATTACK))
+            .map((note) -> (IHoldableNoteButton) note)
             // Don't play release if already released
-            if (!heldNote.isHeld())
-                return;
-
-            heldNote.playReleaseAnimation(true);
-
-        } catch (Exception ignore) {
-            // Button was prolly just not found
-        }
+            .filter(IHoldableNoteButton::isHeld)
+            .ifPresent((note) -> note.playReleaseAnimation(true));
     }
 
     /**
