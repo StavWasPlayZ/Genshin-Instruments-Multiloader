@@ -21,7 +21,7 @@ public class Transposition {
     private final List<Consumer<Transposition>> listeners = new ArrayList<>();
 
     private int pitch;
-    private boolean transposed;
+    private int transposeOffset;
 
     /**
      * @param defaultPitch The pitch to reset to
@@ -82,23 +82,29 @@ public class Transposition {
 
 
     /**
-     * @return Whether the pitch is being transposed up/down as requested by the keybindings
+     * @return Whether the pitch is being transposed up/down
      */
     public boolean isTransposed() {
-        return transposed;
+        return transposeOffset != 0;
+    }
+    /**
+     * @return 1 if transposed up, -1 if transposed down, 0 if not transposed
+     */
+    public int getTransposeOffset() {
+        return transposeOffset;
     }
 
     public void transposeUp() {
-        transposed = true;
+        transposeOffset = 1;
         setPitch(pitch + 1);
     }
     public void transposeDown() {
-        transposed = true;
+        transposeOffset = -1;
         setPitch(pitch - 1);
     }
 
     public void resetTransposition() {
-        transposed = false;
+        transposeOffset = 0;
         resetPitch();
     }
 
@@ -108,7 +114,7 @@ public class Transposition {
      * @return Whether the key was consumed
      */
     public boolean keyPressed(final int keyCode, final int scanCode) {
-        if (transposed)
+        if (isTransposed())
             return false;
 
         if (isUpKey(keyCode, scanCode)) {
@@ -127,7 +133,7 @@ public class Transposition {
      * @return Whether the key was consumed
      */
     public boolean keyReleased(final int keyCode, final int scanCode) {
-        if (!transposed)
+        if (!isTransposed())
             return false;
 
         if (isTransposeKey(keyCode, scanCode)) {

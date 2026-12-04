@@ -21,7 +21,6 @@ public class TransposeButton extends SquareIconButton {
     ;
 
     private final Transposition transposition;
-    private int transposeOffset;
 
     public TransposeButton(int x, int y, Transposition transposition) {
         super(x, y, ICON_0, (ignore) -> {});
@@ -44,21 +43,14 @@ public class TransposeButton extends SquareIconButton {
         return Component.translatable(GInstrumentMod.MODID + ".hint." + name, key.getTranslatedKeyMessage());
     }
 
-    /**
-     * @return The offset this button transposed, or 0 if the transposition was since reset
-     */
-    private int transpositionOffset() {
-        return transposition.isTransposed() ? transposeOffset : 0;
-    }
-
     @Override
     public void onPress() {
-        transposeOffset = getNextTransposeOffset();
+        final int nextOffset = getNextTransposeOffset();
 
         transposition.resetTransposition();
-        if (transposeOffset == 1) {
+        if (nextOffset == 1) {
             transposition.transposeUp();
-        } else if (transposeOffset == -1) {
+        } else if (nextOffset == -1) {
             transposition.transposeDown();
         }
 
@@ -66,7 +58,7 @@ public class TransposeButton extends SquareIconButton {
     }
 
     private int getNextTransposeOffset() {
-        return switch (transpositionOffset()) {
+        return switch (transposition.getTransposeOffset()) {
             case 0 -> 1;
             case 1 -> -1;
             default -> 0;
@@ -75,7 +67,7 @@ public class TransposeButton extends SquareIconButton {
 
     @Override
     protected ResourceLocation getIcon() {
-        return switch (transpositionOffset()) {
+        return switch (transposition.getTransposeOffset()) {
             case 1 -> ICON_UP;
             case -1 -> ICON_DOWN;
             default -> ICON_0;
