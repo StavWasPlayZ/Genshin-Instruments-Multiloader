@@ -7,12 +7,15 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.SoundTypeOptionsScreen;
 import com.cstav.genshinstrument.client.midi.MidiController;
 import com.cstav.genshinstrument.event.HeldNoteSoundPlayedEvent.HeldNoteSoundPlayedEventArgs;
+import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent.InstrumentOpenStateChangedEventArgs;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
 import com.cstav.genshinstrument.event.MidiEvent.MidiEventArgs;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
+import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
+import com.cstav.genshinstrument.sound.held.InitiatorID;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
+import java.util.Collection;
 import java.util.Optional;
 
 @Environment(EnvType.CLIENT)
@@ -40,6 +44,7 @@ public abstract class ClientEvents {
         HeldNoteSoundPlayedEvent.EVENT.register(ClientEvents::onHeldNoteSound);
         PosePlayerArmEvent.EVENT.register(ClientEvents::posePlayerArmEvent);
         MidiEvent.EVENT.register(ClientEvents::onMidiEvent);
+        InstrumentOpenStateChangedEvent.EVENT.register(ClientEvents::onOpenStateChanged);
 
         ClientTickEvent.CLIENT_PRE.register(ClientEvents::onClientTick);
         // Server level unload covers singleplayer, player quit covers leaving a remote server
@@ -173,6 +178,32 @@ public abstract class ClientEvents {
 
     public static void onLevelUnload() {
         HeldNoteSounds.releaseAll();
+    }
+
+    // Release the held notes of another player whose instrument closed for any reason
+    // (closed screen, abrupt close, disconnect...).
+    @SuppressWarnings("resource")
+    public static void onOpenStateChanged(final InstrumentOpenStateChangedEventArgs args) {
+        final Player player = args.player();
+
+        if (args.isOpen())
+            return;
+        // Our own are released by our screen
+        if (!player.level().isClientSide || player.equals(MINECRAFT.player))
+            return;
+
+        final Collection<HeldNoteSoundInstance> released = HeldNoteSounds.getUnique(
+            HeldNoteSounds.release(InitiatorID.fromEntity(player))
+        );
+
+        // Shared screen: their notes would otherwise stay pressed
+        if (!ModClientConfigs.SHARED_INSTRUMENT.get())
+            return;
+
+        InstrumentScreen.getCurrentScreen(MINECRAFT)
+            .filter((screen) -> screen instanceof IHeldInstrumentScreen)
+            .map((screen) -> (IHeldInstrumentScreen) screen)
+            .ifPresent((screen) -> released.forEach(screen::releaseForeign));
     }
 
     

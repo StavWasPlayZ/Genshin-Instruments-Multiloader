@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
@@ -221,12 +222,7 @@ public abstract class InstrumentScreen extends Screen {
      * @return The first {@link NoteButton} that matches the description of the given {@code noteIdentifier}.
      */
     public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
-        for (NoteButton note : notesIterable()) {
-            if (noteIdentifier.matches(note.getIdentifier()))
-                return note;
-        }
-
-        throw new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier");
+        return findNoteButton((note) -> noteIdentifier.matches(note.getIdentifier()));
     }
     /**
      * @param noteSound The sound of the note button to find.
@@ -236,17 +232,27 @@ public abstract class InstrumentScreen extends Screen {
      * that matches the sound of the given {@code sound}.
      */
     public NoteButton getNoteButton(final NoteSound noteSound, final int pitch) {
+        return findNoteButton((note) -> noteSound.equals(note.getSound()) && pitchMatches(note, pitch));
+    }
+
+    /**
+     * @return The first note button in this instrument that matches the provided {@code matcher}
+     * @throws NoSuchElementException If no note button matches
+     */
+    protected NoteButton findNoteButton(final Predicate<NoteButton> matcher) {
         for (final NoteButton note : notesIterable()) {
-            final NoteSound sound = note.getSound();
-
-            if (!noteSound.equals(sound))
-                continue;
-
-            if (!identifyByPitch() || (note.getPitch() == pitch))
+            if (matcher.test(note))
                 return note;
         }
 
         throw new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier");
+    }
+    /**
+     * @return Whether the provided note is of the provided {@code pitch},
+     * or always true if this instrument does not {@link InstrumentScreen#identifyByPitch() identify by pitch}.
+     */
+    protected boolean pitchMatches(final NoteButton note, final int pitch) {
+        return !identifyByPitch() || (note.getPitch() == pitch);
     }
 
     /**
@@ -402,15 +408,23 @@ public abstract class InstrumentScreen extends Screen {
         if (!(event instanceof NoteSoundPlayedEventArgs e))
             return;
 
+        findForeignNoteButton(event, e.sound())
+            .ifPresent((note) -> note.playNoteAnimation(true));
+    }
+
+    /**
+     * @param sound The sound to look the note up by, if the event has no note identifier
+     * @return The note button a foreign player played, if this instrument has it
+     */
+    protected Optional<NoteButton> findForeignNoteButton(final InstrumentPlayedEventArgs<?> event, final NoteSound sound) {
         try {
-
-            getNoteButton(
+            return Optional.of(getNoteButton(
                 event.soundMeta().noteIdentifier(),
-                e.sound(), event.soundMeta().pitch()
-            ).playNoteAnimation(true);
-
+                sound, event.soundMeta().pitch()
+            ));
         } catch (Exception ignore) {
             // Button was prolly just not found
+            return Optional.empty();
         }
     }
 

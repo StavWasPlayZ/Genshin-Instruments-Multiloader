@@ -16,6 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import net.minecraftforge.common.ForgeConfigSpec.Builder;
+import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
 import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
 import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
 import net.minecraftforge.common.ForgeConfigSpec.IntValue;
@@ -28,6 +29,7 @@ public class ModClientConfigs {
 
     public static final IntValue PITCH, MIDI_DEVICE_INDEX, OCTAVE_SHIFT, MIDI_CHANNEL;
     public static final DoubleValue VOLUME, MIDI_IN_SENSITIVITY;
+    public static final ConfigValue<String> MIDI_DEVICE;
 
     public static final EnumValue<NoteGridLabel> GRID_LABEL_TYPE;
     public static final EnumValue<InstrumentChannelType> CHANNEL_TYPE;
@@ -79,7 +81,12 @@ public class ModClientConfigs {
 
 
         MIDI_ENABLED = configBuilder.define("midi_enabled", false);
-        MIDI_DEVICE_INDEX = configBuilder.defineInRange("midi_device_index", -1, -1, Integer.MAX_VALUE);
+        MIDI_DEVICE = configBuilder.comment(
+            "The MIDI device to listen to, as shown in the MIDI options. Empty for none."
+        ).define("midi_device", "");
+        MIDI_DEVICE_INDEX = configBuilder.comment(
+            "Legacy: replaced by midi_device. -1 when unset. Migrated on load."
+        ).defineInRange("midi_device_index", -1, -1, Integer.MAX_VALUE);
         MIDI_IN_SENSITIVITY = configBuilder.defineInRange("midi_in_sensitivity", .8, 0, 1);
 
         EXTEND_OCTAVES = configBuilder.comment(

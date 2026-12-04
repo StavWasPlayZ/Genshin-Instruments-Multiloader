@@ -29,7 +29,10 @@
 		]
 	},
 	"mixins": [
-		"genshinstrument.optional.mixins.json",
+		{
+			"config": "genshinstrument.optional.mixins.json",
+			"environment": "client"
+		},
 		"genshinstrument.required.mixins.json"
 	],
 
