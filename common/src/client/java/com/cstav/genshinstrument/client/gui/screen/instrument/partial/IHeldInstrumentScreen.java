@@ -113,20 +113,14 @@ public interface IHeldInstrumentScreen {
         });
     }
 
+
     default IHoldableNoteButton getNoteButton(final HeldNoteSound noteSound, final int pitch) {
-        //FIXME duplicate of InstrumentScreen#getNoteButton. Convert to generic of sound type.
+        return (IHoldableNoteButton) asScreen()
+                .findNoteButton((note) -> heldNoteMatches(note, noteSound, pitch));
+    }
 
-        for (final NoteButton note : asScreen().notesIterable()) {
-            final IHoldableNoteButton heldNote = (IHoldableNoteButton) note;
-            final HeldNoteSound sound = heldNote.getHeldNoteSound();
-
-            if (!noteSound.equals(sound))
-                continue;
-
-            if (!asScreen().identifyByPitch() || (note.getPitch() == pitch))
-                return (IHoldableNoteButton) note;
-        }
-
-        throw new NoSuchElementException("Could not find a note in "+asScreen().getInstrumentId()+" based on the given identifier");
+    private boolean heldNoteMatches(final NoteButton note, final HeldNoteSound noteSound, final int pitch) {
+        return noteSound.equals(((IHoldableNoteButton) note).getHeldNoteSound())
+                && asScreen().pitchMatches(note, pitch);
     }
 }
