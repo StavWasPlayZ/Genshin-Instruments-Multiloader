@@ -1,6 +1,8 @@
 package com.cstav.genshinstrument.block;
 
-public abstract class ModBlocks {
+public final class ModBlocks {
+    private ModBlocks() {}
+
     public static void load() {};
 
 

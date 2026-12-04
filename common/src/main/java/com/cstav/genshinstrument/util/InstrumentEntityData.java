@@ -9,7 +9,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class InstrumentEntityData {
+public final class InstrumentEntityData {
+    private InstrumentEntityData() {}
+
     public static final String
         OPEN_TAG = "InstrumentOpen",
         IS_ITEM_TAG = "IsItem",

@@ -15,7 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 
-public abstract class ServerEvents {
+public final class ServerEvents {
+    private ServerEvents() {}
+
     private static final int MAX_BLOCK_INSTRUMENT_DIST = 6;
 
     public static void register() {

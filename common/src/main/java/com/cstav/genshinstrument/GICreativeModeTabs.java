@@ -22,7 +22,9 @@ import java.util.function.Supplier;
  * A class holding and managing creative mode tabs for the
  * Genshin Instruments mod
  */
-public abstract class GICreativeModeTabs {
+public final class GICreativeModeTabs {
+    private GICreativeModeTabs() {}
+
     public static void load() {
         TABS.register();
     }

@@ -21,7 +21,9 @@ import java.util.stream.Collectors;
  * Used for later releasing them.
  */
 @Environment(EnvType.CLIENT)
-public abstract class HeldNoteSounds {
+public final class HeldNoteSounds {
+    private HeldNoteSounds() {}
+
     /**
      * A map matching a sound initiator to a held note sound identifier to a
      * map of pitches to active note sound instances.

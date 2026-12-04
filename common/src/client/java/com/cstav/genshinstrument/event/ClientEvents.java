@@ -35,7 +35,8 @@ import java.util.Collection;
 import java.util.Optional;
 
 @Environment(EnvType.CLIENT)
-public abstract class ClientEvents {
+public final class ClientEvents {
+    private ClientEvents() {}
 
     private static final Minecraft MINECRAFT = Minecraft.getInstance();
 

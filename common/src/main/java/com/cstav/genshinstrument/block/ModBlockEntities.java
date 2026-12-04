@@ -1,6 +1,8 @@
 package com.cstav.genshinstrument.block;
 
-public abstract class ModBlockEntities {
+public final class ModBlockEntities {
+    private ModBlockEntities() {}
+
     public static void load() {};
 
     // public static final BlockEntityType<InstrumentBlockEntity> INSTRUMENT_BE = regsiter("instrument_be",
