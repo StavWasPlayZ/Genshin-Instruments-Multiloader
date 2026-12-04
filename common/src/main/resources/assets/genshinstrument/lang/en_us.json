@@ -2,6 +2,8 @@
     "genshinstrument.keymaps": "Instruments GUI",
     "genshinstrument.keymaps.transpose_up_modifier": "Transpose Instrument Up",
     "genshinstrument.keymaps.transpose_down_modifier": "Transpose Instrument Down",
+    "genshinstrument.hint.transpose_up": "%s: Transpose up",
+    "genshinstrument.hint.transpose_down": "%s: Transpose down",
 
 
     "genshinstrument.itemGroup.instruments": "Instruments",
