@@ -78,8 +78,9 @@ public class GenshinConsentScreen extends WarningScreen {
     private static Object[] boldenAll(final int amount) {
         final Object[] result = new Object[amount];
 
-        for (int i = 0; i < amount; i++)
+        for (int i = 0; i < amount; i++) {
             result[i] = bolden(i+1);
+        }
 
         return result;
     }

@@ -93,15 +93,17 @@ public class NoteButtonRenderer {
 
         if (noteButton.isPlaying()) {
 
-            if (foreignPlaying)
+            if (foreignPlaying) {
                 noteLocation = getNoteHoverLocation();
-            else
+            } else {
                 noteLocation = getNotePressedLocation();
+            }
 
-        } else if (noteButton.isHoveredOrFocused())
+        } else if (noteButton.isHoveredOrFocused()) {
             noteLocation = getNoteHoverLocation();
-        else
+        } else {
             noteLocation = getNoteReleasedLocation();
+        }
             
         
         gui.blit(noteLocation,

@@ -37,8 +37,9 @@ public class NightwindHornScreen extends HeldGridInstrumentScreen {
         renderClef(gui, 0, clefX, "treble");
         renderClef(gui, 1, clefX, "bass");
 
-        for (int i = 0; i < columns(); i++)
+        for (int i = 0; i < columns(); i++) {
             renderStaff(gui, i);
+        }
     }
 
 

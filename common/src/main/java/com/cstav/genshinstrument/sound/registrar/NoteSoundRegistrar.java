@@ -3,6 +3,7 @@ package com.cstav.genshinstrument.sound.registrar;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainableNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.impl.ChainedNoteSoundRegistrar;
+import com.cstav.genshinstrument.sound.registrar.impl.RegistrarParam;
 import com.mojang.logging.LogUtils;
 import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,6 +27,13 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     public static final int DEF_ROWS = 7, DEF_COLUMNS = 3;
 
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    public enum Param implements RegistrarParam {
+        /** Also register a stereo variant of each sound - see {@link #stereo()} */
+        HAS_STEREO,
+        /** Skip registering the sound events - see {@link #alreadyRegistered()} */
+        ALREADY_REGISTERED
+    }
 
     /**
      * Sound event registers by namespace, so that addon sounds register under their own.
@@ -54,7 +62,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      * For use with already registered sounds.
      */
     public NoteSoundRegistrar alreadyRegistered() {
-        paramsMap.put("ALREADY_REGISTERED", true);
+        paramsMap.put(Param.ALREADY_REGISTERED, true);
         return getThis();
     }
     /**
@@ -62,7 +70,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      * Stereo sounds are suffixed with {@code "_stereo"}.
      */
     public NoteSoundRegistrar stereo() {
-        paramsMap.put("HAS_STEREO", true);
+        paramsMap.put(Param.HAS_STEREO, true);
         return getThis();
     }
 
@@ -81,8 +89,9 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     public NoteSound[] registerGrid(final int rows, final int columns) {
         final NoteSound[] sounds = new NoteSound[rows * columns];
 
-        for (int i = 0; i < sounds.length; i++)
+        for (int i = 0; i < sounds.length; i++) {
             sounds[i] = createNote(i);
+        }
 
         return register(sounds);
     }
@@ -94,11 +103,11 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
         return registerGrid(DEF_ROWS, DEF_COLUMNS);
     }
 
-    protected NoteSound createNote(ResourceLocation soundLocation, int index, Map<String, Object> paramMap) {
+    protected NoteSound createNote(ResourceLocation soundLocation, int index, Map<RegistrarParam, Object> paramMap) {
         final NoteSound sound = new NoteSound(index, baseSoundLocation);
 
         setSoundField((soundEvent) -> sound.mono = soundEvent, soundLocation);
-        if (getBool(paramMap, "HAS_STEREO")) {
+        if (getBool(paramMap, Param.HAS_STEREO)) {
             setSoundField((soundEvent) -> sound.stereo = soundEvent, soundLocation.withSuffix(STEREO_SUFFIX));
         }
 
@@ -112,7 +121,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      * and passes it to the consumer upon its registration.
      */
     protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, ResourceLocation soundLocation) {
-        if (getBool(paramsMap, "ALREADY_REGISTERED")) {
+        if (getBool(paramsMap, Param.ALREADY_REGISTERED)) {
             fieldConsumer.apply(BuiltInRegistries.SOUND_EVENT.get(soundLocation));
         } else {
             SOUND_EVENTS.computeIfAbsent(soundLocation.getNamespace(), (namespace) -> {
@@ -156,7 +165,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
          * For use with already registered sounds.
          */
         public ChainedNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> alreadyRegistered() {
-            paramsMap.put("ALREADY_REGISTERED", true);
+            paramsMap.put(Param.ALREADY_REGISTERED, true);
             return getThis();
         }
         /**
@@ -164,7 +173,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
          * Stereo sounds are suffixed with {@code "_stereo"}.
          */
         public ChainedNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> stereo() {
-            paramsMap.put("HAS_STEREO", true);
+            paramsMap.put(Param.HAS_STEREO, true);
             return getThis();
         }
     }

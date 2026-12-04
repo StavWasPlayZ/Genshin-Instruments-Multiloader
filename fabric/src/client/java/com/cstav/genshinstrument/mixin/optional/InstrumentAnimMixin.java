@@ -40,8 +40,9 @@ public abstract class InstrumentAnimMixin {
             return;
 
 		final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(player, self(), HandType.LEFT, leftArm);
-		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse())
+		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse()) {
 			info.cancel();
+		}
 	}
 
 	@Inject(at = @At("HEAD"), method = "poseRightArm", cancellable = true)
@@ -50,8 +51,9 @@ public abstract class InstrumentAnimMixin {
             return;
 
 		final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(player, self(), HandType.RIGHT, rightArm);
-		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse())
+		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse()) {
 			info.cancel();
+		}
 	}
 
 }

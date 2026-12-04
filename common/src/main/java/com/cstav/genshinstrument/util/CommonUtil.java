@@ -21,8 +21,9 @@ public abstract class CommonUtil {
         final List<Player> list = Lists.newArrayList();
 
         for(Player player : level.players()) {
-            if (area.contains(player.getX(), player.getY(), player.getZ()))
+            if (area.contains(player.getX(), player.getY(), player.getZ())) {
                 list.add(player);
+            }
         }
 
         return list;
@@ -67,8 +68,9 @@ public abstract class CommonUtil {
      * where negatives are counted backwards.
      */
     public static int pyWrap(int index, final int arrLength) {
-        while (index < 0)
+        while (index < 0) {
             index += arrLength;
+        }
 
         return index;
     }

@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 
 import dev.architectury.registry.ReloadListenerRegistry;
@@ -27,6 +26,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
 
 /**
  * <p>
@@ -153,9 +153,8 @@ public class InstrumentThemeLoader {
     }
 
     private void loadColorTheme(final JsonObject theme) {
-        if (!theme.has("label") || !theme.has("note")) {
-            loadLegacyTheme(theme);
-            return;
+        if (theme.has("note_theme")) {
+            LOGGER.warn("Instrument {} uses the removed legacy styler format; its colors will be ignored", instrumentId);
         }
 
         setPressStatedTheme(theme, "note",
@@ -172,7 +171,7 @@ public class InstrumentThemeLoader {
     public void setPressStatedTheme(JsonObject theme, String propName,
             Consumer<Color> pressConsumer, Consumer<Color> releaseConsumer,
             Color defPress, Color defRelease) {
-        final JsonObject pressThemes = theme.getAsJsonObject(propName);
+        final JsonObject pressThemes = GsonHelper.getAsJsonObject(theme, propName, null);
  
         if (pressThemes == null) {
             pressConsumer.accept(defPress);
@@ -183,21 +182,6 @@ public class InstrumentThemeLoader {
         pressConsumer.accept(getTheme(pressThemes, "pressed", defPress));
         releaseConsumer.accept(getTheme(pressThemes, "released", defRelease));
     }
-
-    @Deprecated(forRemoval = true)
-    private void loadLegacyTheme(final JsonObject theme) {
-        LOGGER.warn("The active resourcepack is using the legacy instrument styler format on instrument {}!", instrumentId);
-        LOGGER.warn("The format is deprecated and will be left unsupported, and should be migrated to the new format.");
-        LOGGER.warn("Please update your pack, contact the author of it, or visit the Genshin Instruments GitHub repository to learn more."); //TODO add link to resourcepack wiki page
-
-        setNoteTheme(getTheme(theme, "note_theme", Color.BLACK));
-        setLabelTheme(getTheme(theme, "label_theme", Color.BLACK));
-        setPressedNoteTheme(getTheme(theme, "note_pressed_theme", DEF_PRESSED_THEME));
-        setNoteRingTheme(getTheme(theme, "note_ring_theme", rawLabelReleased));
-
-        setLabelPressed(rawNotePressed);
-    }
-
 
     /**
      * @param propertyName The name of the RGB array representation within {@code theme}
@@ -262,8 +246,9 @@ public class InstrumentThemeLoader {
     private static void reload(final ResourceManager resourceManager) {
         updateIsGlobalThemed(resourceManager);
 
-        for (final InstrumentThemeLoader instrumentLoader : LOADERS)
+        for (final InstrumentThemeLoader instrumentLoader : LOADERS) {
             instrumentLoader.performReload(resourceManager);
+        }
 
         CACHES.clear();
     }
@@ -277,14 +262,18 @@ public class InstrumentThemeLoader {
         }
 
         try (final BufferedReader reader = instrumentsMeta.get().openAsReader()) {
-            isGlobalThemed = JsonParser.parseReader(reader)
-                .getAsJsonObject()
-                .get("is_global_pack")
-                .getAsBoolean();
-        } catch (Exception e) {}
+            isGlobalThemed = GsonHelper.getAsBoolean(
+                GsonHelper.parse(reader),
+                "is_global_pack",
+                false
+            );
+        } catch (Exception e) {
+            LOGGER.warn("Could not read instrument meta {}; global themes disabled", INSTRUMENTS_META_LOC, e);
+        }
 
-        if (isGlobalThemed)
+        if (isGlobalThemed) {
             LOGGER.info("Instrument global themes enabled; loading all instrument resources from {}", GLOBAL_LOC);
+        }
     }
 
     private void performReload(final ResourceManager resourceManager) {
@@ -298,8 +287,9 @@ public class InstrumentThemeLoader {
             if (CACHES.containsKey(styleLocation)) {
                 styleInfo = CACHES.get(styleLocation);
 
-                for (final Consumer<JsonObject> listener : listeners)
+                for (final Consumer<JsonObject> listener : listeners) {
                     listener.accept(styleInfo);
+                }
 
                 LOGGER.info("Loaded instrument style from already cached {}{}", styleLocation, logSuffix);
                 return;
@@ -317,11 +307,12 @@ public class InstrumentThemeLoader {
         }
 
         try (final BufferedReader reader = styler.get().openAsReader()) {
-            styleInfo = JsonParser.parseReader(reader).getAsJsonObject();
+            styleInfo = GsonHelper.parse(reader);
 
             // Call all load listeners on the current loader
-            for (final Consumer<JsonObject> listener : listeners)
+            for (final Consumer<JsonObject> listener : listeners) {
                 listener.accept(styleInfo);
+            }
 
             CACHES.put(styleLocation, styleInfo);
         } catch (Exception e) {
@@ -396,58 +387,5 @@ public class InstrumentThemeLoader {
     public void setRawNoteRing(Color noteRingTheme) {
         this.rawNoteRing = noteRingTheme;
     }
-
-
-
-    /* --------- Legacy Styler Properties --------- */
-    //#region TODO remove in v6.0
-
-    @Deprecated(forRemoval = true)
-    public Color getNoteTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawLabelReleased);
-    }
-    @Deprecated(forRemoval = true)
-    public void setNoteTheme(Color noteTheme) {
-        this.rawLabelReleased = noteTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    public Color getPressedNoteTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawNotePressed);
-    }
-    @Deprecated(forRemoval = true)
-    public void setPressedNoteTheme(Color pressedNoteTheme) {
-        this.rawNotePressed = pressedNoteTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    public Color getLabelTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawNoteReleased);
-    }
-    @Deprecated(forRemoval = true)
-    public void setLabelTheme(Color labelTheme) {
-        this.rawNoteReleased = labelTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    public Color getNoteRingTheme(final NoteButton noteButton) {
-        return getColorTheme(noteButton, rawNoteRing);
-    }
-    @Deprecated(forRemoval = true)
-    public void setNoteRingTheme(Color noteRingTheme) {
-        this.rawNoteRing = noteRingTheme;
-    }
-
-    @Deprecated(forRemoval = true)
-    protected Color getColorTheme(final NoteButton noteButton, final Color theme) {
-        return getTheme(theme, Color.BLACK);
-    }
-
-    @Deprecated(forRemoval = true)
-    protected <T> T getTheme(final T theme, final T def) {
-        return (theme == null) ? def : theme;
-    }
-
-    //#endregion
 
 }

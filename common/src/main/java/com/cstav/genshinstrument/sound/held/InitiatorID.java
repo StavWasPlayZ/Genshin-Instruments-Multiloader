@@ -9,11 +9,41 @@ import java.util.Optional;
 /**
  * A tuple holding an initiator type and identifier.
  */
-public record InitiatorID(String type, String identifier) {
+public record InitiatorID(Type type, String identifier) {
     public static final int MAX_UTF_LEN = 65; // account for ":"
 
+    /**
+     * What kind of initiator an {@link InitiatorID} identifies.
+     * Sent over the network as its {@link #id}.
+     */
+    public enum Type {
+        /**
+         * An entity; the identifier is its {@link Entity#getId() entity ID}
+         */
+        ENTITY("entity"),
+        /**
+         * Anything else; the identifier is up to the initiator
+         */
+        OTHER("other");
+
+        public final String id;
+
+        Type(final String id) {
+            this.id = id;
+        }
+
+        public static Type byId(final String id) {
+            for (final Type type : values()) {
+                if (type.id.equals(id))
+                    return type;
+            }
+
+            throw new IllegalArgumentException("Unknown initiator type: " + id);
+        }
+    }
+
     public InitiatorID {
-        if ((type.length() + identifier.length()) > MAX_UTF_LEN - 1) {
+        if ((type.id.length() + identifier.length()) > MAX_UTF_LEN - 1) {
             throw new IllegalArgumentException("Initiator type and ID must not exceed length " + MAX_UTF_LEN);
         }
     }
@@ -25,7 +55,7 @@ public record InitiatorID(String type, String identifier) {
         this(decompose(id));
     }
     private InitiatorID(String[] decomposed) {
-        this(decomposed[0], decomposed[1]);
+        this(Type.byId(decomposed[0]), decomposed[1]);
     }
 
     private static String[] decompose(final String id) {
@@ -64,31 +94,31 @@ public record InitiatorID(String type, String identifier) {
     public static InitiatorID fromObj(@NotNull Object initiator) {
         return (initiator instanceof Entity entity)
             ? fromEntity(entity)
-            : new InitiatorID("other", initiator.toString());
+            : new InitiatorID(Type.OTHER, initiator.toString());
     }
     public static InitiatorID fromEntity(@NotNull Entity entity) {
         return fromEntityId(entity.getId());
     }
     public static InitiatorID fromEntityId(final int entityId) {
-        return new InitiatorID("entity", String.valueOf(entityId));
+        return new InitiatorID(Type.ENTITY, String.valueOf(entityId));
     }
 
 
     public static InitiatorID readFromNetwork(final FriendlyByteBuf buf) {
         return new InitiatorID(
-            buf.readUtf(),
+            Type.byId(buf.readUtf()),
             buf.readUtf()
         );
     }
 
     public void writeToNetwork(final FriendlyByteBuf buf) {
-        buf.writeUtf(type);
+        buf.writeUtf(type.id);
         buf.writeUtf(identifier);
     }
 
 
     public @NotNull String toString() {
-        return String.format("%s:%s", type, identifier);
+        return String.format("%s:%s", type.id, identifier);
     }
 
 }

@@ -258,8 +258,9 @@ public abstract class NoteButton extends AbstractButton {
 
 
     public void playNoteAnimation(final boolean isForeign) {
-        if (instrumentScreen.instrumentRenders())
+        if (instrumentScreen.instrumentRenders()) {
             noteRenderer.playNoteAnimation(isForeign);
+        }
     }
 
 
@@ -277,9 +278,10 @@ public abstract class NoteButton extends AbstractButton {
 
         final char note = noteName.charAt(0);
 
-        for (int i = 0; i < LabelUtil.ABC.length; i++)
+        for (int i = 0; i < LabelUtil.ABC.length; i++) {
             if (note == LabelUtil.ABC[i])
                 return i;
+        }
 
         GInstrumentMod.LOGGER.warn("Could not get note {} for instrument {}!", note, instrumentScreen.getInstrumentId());
         return 0;

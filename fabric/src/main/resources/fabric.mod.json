@@ -26,9 +26,6 @@
 		],
 		"client": [
 			"com.cstav.genshinstrument.fabric.GenshinInstrumentFabricClient"
-		],
-		"modmenu": [
-			"com.cstav.genshinstrument.client.ModMenuImpl"
 		]
 	},
 	"mixins": [
