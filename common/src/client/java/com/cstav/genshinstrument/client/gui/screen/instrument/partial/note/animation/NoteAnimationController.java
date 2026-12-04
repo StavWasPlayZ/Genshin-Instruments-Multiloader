@@ -55,4 +55,10 @@ public class NoteAnimationController extends AnimationController {
             targetValue /= 1.75f;
         }
     }
+
+    /**
+     * Plays the release of a note that stays pressed while held.
+     * A tapped note springs back on its own.
+     */
+    public void playRelease(final boolean isForeign) {}
 }

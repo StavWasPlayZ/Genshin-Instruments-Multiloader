@@ -2,7 +2,6 @@ package com.cstav.genshinstrument.event;
 
 import com.cstav.genshinstrument.client.InstrumentArmPoses;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.IHeldInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.SoundTypeOptionsScreen;
 import com.cstav.genshinstrument.client.midi.MidiController;
@@ -119,7 +118,7 @@ public abstract class ClientEvents {
             return EventResult.pass();
 
         foreignPlayableInstrumentScreen(args)
-            .ifPresent((screen) -> screen.foreignPlay(args));
+            .ifPresent((screen) -> screen.sharedScreen().play(args));
         return EventResult.pass();
     }
 
@@ -134,9 +133,7 @@ public abstract class ClientEvents {
             return EventResult.pass();
 
         foreignPlayableInstrumentScreen(args)
-            .filter((screen) -> screen instanceof IHeldInstrumentScreen)
-            .map((screen) -> (IHeldInstrumentScreen) screen)
-            .ifPresent((screen) -> screen.releaseForeign(args));
+            .ifPresent((screen) -> screen.sharedScreen().release(args));
         return EventResult.pass();
     }
 
@@ -201,9 +198,7 @@ public abstract class ClientEvents {
             return;
 
         InstrumentScreen.getCurrentScreen(MINECRAFT)
-            .filter((screen) -> screen instanceof IHeldInstrumentScreen)
-            .map((screen) -> (IHeldInstrumentScreen) screen)
-            .ifPresent((screen) -> released.forEach(screen::releaseForeign));
+            .ifPresent((screen) -> released.forEach(screen.heldNotes()::releaseForeign));
     }
 
     
