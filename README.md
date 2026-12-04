@@ -1,5 +1,3 @@
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/D1D1LE3HC)
-
 <img align="right" src="common/src/main/resources/icon.png" width="100" alt="Genshin Instruments mod logo">
 
 # Genshin Instruments (MultiLoader)
