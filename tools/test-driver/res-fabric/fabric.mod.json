@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "gidriver",
+  "version": "1.0",
+  "name": "GI test driver",
+  "environment": "client",
+  "entrypoints": { "client": ["gidriver.FabricEntry"] },
+  "depends": { "genshinstrument": "*" }
+}

@@ -1,0 +1,93 @@
+# gidriver - in-game test driver
+
+A small client mod that drives a running dev client from the shell, so in-game checks can be
+scripted: press notes, read note and ring state, change configs, feed MIDI and take screenshots.
+It only uses vanilla and GI's common API, so one source tree builds for both loaders.
+
+Developer tooling only. It's not part of the shipped jars, and everything it generates goes to
+gitignored folders (`build/`, the run dirs).
+
+## Platform
+
+Linux only, as a whole:
+
+| Part | Needs | Runs on |
+|---|---|---|
+| Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input | Linux, macOS (not Windows) |
+| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/openjdk-23.0.2` | Linux, macOS |
+| Capturing client argv | `/proc/<pid>/cmdline` | Linux |
+| `start-client.sh` | Hyprland (`hyprctl`) to open the game without focus, optionally on a given workspace | Linux + Hyprland |
+| `gi_test` audio sink | PipeWire or PulseAudio (`pactl`, `PIPEWIRE_NODE`) | Linux |
+| MIDI bridge | ALSA sequencer (`aseqdump`, `aplaymidi`) | Linux |
+| `mkmid.py` | Python 3 | Any |
+
+On another Linux desktop, launch clients with `launch-java.sh` directly instead of `start-client.sh`.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `core/gidriver/Driver.java` | The driver: reads commands, runs them on the client thread, logs results |
+| `fabric/`, `forge/`, `res-fabric/`, `res-forge/` | Loader entrypoints and mod metadata |
+| `forgestub/` | Compile-only stub of Forge's `@Mod` |
+| `midi/`, `res-midi/` | `BridgeProvider`: exposes an ALSA sequencer port as a Java Sound MIDI device (Fabric jar) |
+| `dump.init.gradle` | Gradle init script adding `giDump`, which writes the compile classpaths and run commands to `build/dump/` |
+| `build.sh` | Compiles the jars into `build/` and installs them into `fabric/run/mods` and `forge/run/mods` |
+| `launch-gradle.sh`, `launch-java.sh`, `start-client.sh`, `start-server.sh` | Launch clients (without focus, `-w <workspace>` to pick one) and a dedicated server, with game audio on the `gi_test` sink |
+| `send.sh` | Sends commands to a running client and prints its output |
+| `mkmid.py` | Writes small MIDI files for `aplaymidi` |
+
+## Setup
+
+From the repo root:
+
+```sh
+JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :forge:giDump
+tools/test-driver/build.sh
+```
+
+To launch a client without Gradle, capture its argv once from a Gradle launch
+(`tr '\0' '\n' < /proc/<pid>/cmdline > tools/test-driver/build/fabric-client.argv`), then:
+
+```sh
+pactl load-module module-null-sink sink_name=gi_test   # keep game audio off the speakers
+tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.argv fabric/run /tmp/client.log
+```
+
+`-w <workspace>` is optional; without it the game opens on the current workspace, still without focus.
+
+Forge clients also need `-Dorg.lwjgl.openal.libname=/usr/lib/libopenal.so.1` in their argv, or they lose
+the audio device.
+
+## Sending commands
+
+The driver reads `<run dir>/gidriver.fifo` and appends to `<run dir>/gidriver.out`:
+
+```sh
+tools/test-driver/send.sh fabric/run "world New World" "sleep 8000" "slot 0" "use"
+tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "state"
+```
+
+`sleep N` waits N ms between commands. Common commands:
+
+| Command | Does |
+|---|---|
+| `world <name>`, `join <host:port>`, `disconnect`, `quit` | World and server control |
+| `slot <n>`, `use [off]`, `cmd <command>`, `chat <text>` | Player actions |
+| `kd <key>` / `ku <key>`, `md x y` / `mu x y`, `nmd i` / `nmu i` | Key, mouse and note-index presses on the current screen |
+| `state [all]`, `sample on/off`, `widgets`, `screen` | Note, ring and screen state; `sample` logs every change |
+| `sounds`, `soundstate` | Playing note sounds |
+| `cfg <key> <value>`, `cfgget <key>`, `cfgsave`, `opts` | Client config and the options screen |
+| `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
+| `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
+
+See `Driver.java` for the full list.
+
+## Notes
+
+- Space config changes at least 1.2 s apart. Faster writes can race NightConfig's autosave and reset the
+  whole config file.
+- MIDI on Fabric: run `aseqdump -p 14:0`, select the bridge device, and play files from `mkmid.py` with
+  `aplaymidi -p 14:0`.
+- Afterwards, remove the jars from `fabric/run/mods` and `forge/run/mods` so normal dev runs don't load the
+  driver, and unload the `gi_test` sink.
