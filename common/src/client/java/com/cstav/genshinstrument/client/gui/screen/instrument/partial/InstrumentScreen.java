@@ -8,7 +8,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.AbstractInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.widget.IconToggleButton;
-import com.cstav.genshinstrument.client.gui.widget.TransposeHintButton;
+import com.cstav.genshinstrument.client.gui.widget.TransposeButton;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
@@ -287,7 +287,7 @@ public abstract class InstrumentScreen extends Screen {
         visibilityButton.setEnabled(wasEnabled);
 
         if (!transposition.isFixed()) {
-            addRenderableWidget(initTransposeHintButton());
+            addRenderableWidget(initTransposeButton());
         }
 
         if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get()) {
@@ -330,17 +330,18 @@ public abstract class InstrumentScreen extends Screen {
 
 
     /**
-     * Initializes a new button whose tooltip hints the transposition keys.
+     * Initializes a new button that cycles the transposition, and whose tooltip hints the transposition keys.
      * Not called for an instrument that cannot be transposed.
      * <p>
      * Exists because people were not aware that you could transpose the instrument.
-     * 
-     * @return A new transpose hint button
+     *
+     * @return A new transpose button
      */
-    protected Button initTransposeHintButton() {
-        return new TransposeHintButton(
+    protected Button initTransposeButton() {
+        return new TransposeButton(
             visibilityButton.getX() + visibilityButton.getWidth() + VISIBILITY_BUTTON_MARGIN / 2,
-            visibilityButton.getY()
+            visibilityButton.getY(),
+            transposition
         );
     }
 
