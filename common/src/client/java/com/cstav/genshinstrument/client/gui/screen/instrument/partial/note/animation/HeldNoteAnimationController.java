@@ -18,7 +18,15 @@ public class HeldNoteAnimationController extends NoteAnimationController {
      */
     private int pressedCounter = 0;
     private boolean held = false;
-    private boolean releasing = false;
+    private AnimationState animationState = AnimationState.IDLE;
+
+    private enum AnimationState {
+        IDLE,
+        /** Shrinking to the pressed size */
+        PRESSING,
+        /** Springing back to full size */
+        RELEASING
+    }
 
     private static final int RING_ADDITION_INTERVAL = 4;
     private float ringTicksAlive = 0;
@@ -31,7 +39,7 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     @Override
     protected void animateFrame(final double targetTime, final double deltaValue) {
         // Assuming the shape will always be a square
-        if (releasing) {
+        if (animationState == AnimationState.RELEASING) {
             dSize += deltaValue * SCALE_FACTOR;
         } else {
             dSize -= deltaValue * SCALE_FACTOR;
@@ -41,29 +49,18 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     }
 
     @Override
-    protected void resetAnimation() {
-        super.resetAnimation();
-
-        // The release springs back from the pressed size
-        if (releasing) {
-            shrink();
-        }
-    }
-
-    @Override
     public void stop() {
-        // The release ends at full size
-        releasing = false;
+        animationState = AnimationState.IDLE;
         super.stop();
 
         // Stay pressed until released
         if (held) {
-            shrink();
+            snapToPressedSize();
         }
     }
 
-    private void shrink() {
-        final int size = (int)(button.instrumentScreen.getNoteSize() - targetValue);
+    private void snapToPressedSize() {
+        final int size = (int)(button.instrumentScreen.getNoteSize() - initTargetValue);
         button.setWidth(size);
         button.setHeight(size);
         dSize = size;
@@ -79,7 +76,7 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     public void play(final boolean isForeign) {
         pressedCounter++;
         held = true;
-        releasing = false;
+        animationState = AnimationState.PRESSING;
         super.play(isForeign);
     }
     /**
@@ -100,8 +97,10 @@ public class HeldNoteAnimationController extends NoteAnimationController {
             return;
 
         held = false;
-        releasing = true;
+        animationState = AnimationState.RELEASING;
+
         super.play(foreign);
+        snapToPressedSize();
     }
 
     /**
