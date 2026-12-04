@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.awt.*;
 import java.util.HashMap;
 import java.util.Optional;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The base class for all instrument options screens.
@@ -63,7 +64,7 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
 
 
     @Override
-    public void render(GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
+    public void render(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
         // Render the base instrument screen
         instrumentScreen.ifPresent((screen) -> {
             screen.render(gui, Integer.MAX_VALUE, Integer.MAX_VALUE, pPartialTick);
@@ -100,7 +101,7 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
 
     // Also resizing
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(@NotNull Minecraft minecraft, int width, int height) {
         instrumentScreen.ifPresent((screen) ->
             screen.resize(minecraft, width, height)
         );
@@ -154,7 +155,7 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
         appliedOptions.values().forEach(Runnable::run);
         ModClientConfigs.CONFIGS.save();
 
-        GInstrumentMod.LOGGER.info("Successfully saved "+appliedOptions.size()+" option(s) for "+title.getString());
+        GInstrumentMod.LOGGER.info("Successfully saved {} option(s) for {}", appliedOptions.size(), title.getString());
     }
 
 

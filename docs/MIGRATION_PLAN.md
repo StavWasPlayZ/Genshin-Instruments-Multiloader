@@ -2,6 +2,9 @@
 
 **Decision: vanilla MultiLoader-Template. No Architectury (not the API, not the Loom fork, not the hybrid).**
 
+> **Superseded in part:** the build stays vanilla MultiLoader-Template, but Architectury **API** is now a
+> hard dependency. See "Architectury migration" near the end.
+
 Rationale in `scratchpad/architectury-research.md`. Short version: the loader-bound code is only ~950 LOC
 (Forge) / ~1140 LOC (Fabric) in ~15 isolated seams; the mod already ships its own event/tab/packet
 abstractions that Architectury cannot express; Forge currently has **zero** runtime deps and Architectury API
@@ -399,6 +402,9 @@ it a spoofed S2C packet would be handled server-side with a null player. Fixed i
 Done: `ForgeRegistryHelper` now attaches each provider to the active mod's bus when it is created
 (throwing if no mod is loading), and `verifyAll` throws at `FMLCommonSetupEvent` if any entry it
 handed out is still unfilled. `attachAll` is gone.
+**Since replaced:** registries, networking and keybind/reload registration now go through
+Architectury (see "Architectury migration"). `ForgeRegistryHelper`, `verifyAll` and its assertion
+are gone; the failures it guarded are loud elsewhere now.
 
 ## Phase 2 complete - what the first launches showed
 
@@ -538,6 +544,109 @@ so no server-side class references client code.
   installs `FabricClientNetworking` as its client half.
 
 **Not yet verified:** a dedicated server launch on either loader, and a client launch after the move.
+
+## Architectury migration
+
+**Decision (Stav):** Architectury API is a hard dependency on 1.20.1, used instead of GI's own
+infrastructure wherever it has an equivalent. Rationale: less code to maintain, a documented API addon
+developers already know, maintained by a large user base. Addon API breaks are accepted without
+compat shims; Architectury types in GI's public API are fine. The **build is unchanged** - no
+Architectury Loom.
+
+### Wiring (Architectury API 9.2.14, the latest 1.20.1 release)
+
+- Repo `https://maven.architectury.dev/` (exclusive to `dev.architectury`), version in
+  `gradle.properties` as `architectury_version`, added to `expandProps`.
+- **common**: `modCompileOnly "dev.architectury:architectury-forge"`. Architectury publishes its common
+  jar in **intermediary** names only, which ModDevGradle cannot consume; its Forge jar is SRG, which
+  moddev's remapping configurations turn into Mojang names. The `dev.architectury` API classes are the
+  same in both jars. Fabric is still the oracle: a Forge-only Architectury class used from common
+  breaks `:fabric:compileJava`.
+- **forge**: `modImplementation "dev.architectury:architectury-forge"` (remapped for dev runs,
+  reobf'd jar references it in SRG). mods.toml: mandatory, `[9.2.14,)`, ordering `AFTER`.
+- **fabric**: `modApi "dev.architectury:architectury-fabric"`. fabric.mod.json: `>=9.2.14`.
+- Forge **gains a runtime dependency** (it had none). Forge stays mixin-free in our own code;
+  Architectury brings its own mixins.
+
+### Seam by seam
+
+| # | Seam | Now |
+|---|---|---|
+| 1 | Platform basics | **Replaced** - `IPlatformHelper` deleted; its only caller was Fabric networking. Use `Platform`. |
+| 2 | Registries | **Replaced** - `DeferredRegister` / `RegistrySupplier`. Forge entrypoint calls `EventBuses.registerModEventBus` before `init()`. `RegistrationProvider`, `IRegistryHelper`, both `*RegistryHelper`s and `verifyAll` deleted. |
+| 3 | Config | Kept - Architectury has no config API. Forge Config API Port as before. |
+| 4 | Networking | **Replaced** - `NetworkManager.registerReceiver/sendToServer/sendToPlayer`. See below. |
+| 5 | Entity data | Kept - no Architectury equivalent. Capability (Forge) / mixin (Fabric) unchanged. |
+| 6 | Creative tabs | **Replaced underneath** - `CreativeTabRegistry.create` / `modify(defer(key), ...)`. GI's priority API (`GICreativeModeTabs`) stays on top: Architectury has no ordering. |
+| 7 | Game events | **Replaced** - `ServerEvents.register()` / `ClientEvents.register()` subscribe to Architectury's `TickEvent`, `PlayerEvent`, `EntityEvent`, `ClientTickEvent`, `ClientLifecycleEvent`, `ClientPlayerEvent`, `LifecycleEvent` in common. All four bridge classes deleted. |
+| 8 | Keybinds | **Replaced** - `KeyMappingRegistry`. The Forge instrument-screen conflict context is not expressible in Architectury, so `ForgeClientInit` sets it on the two transpose keys after common's client init. |
+| 9 | Reload listener | **Replaced** - `ReloadListenerRegistry`. The listener still names itself `genshinstrument:instrument_theme_loaders`. |
+| 10 | Model predicates | **Replaced** - `ItemPropertiesRegistry.registerGeneric`; the `registerGeneric` AT entry is gone. |
+| 11/15 | Horn model swap | Kept - Forge `forge:separate_transforms`; Fabric `ModifyItemRendersModelEvent` (now an Architectury event) + `ModelLoadingPlugin`. |
+| 12 | Arm pose | Kept - `ForgeArmPoseBridge` / `InstrumentAnimMixin` unchanged, firing the Architectury-shaped `PosePlayerArmEvent`. |
+| 14 | Config screen | Kept - `ConfigScreenFactory` / ModMenu. |
+
+`Services` now holds only `config()` and `entityData()`; the other five interfaces and their
+`META-INF/services` entries are deleted. GI's own event infrastructure (`event/impl`: `Event`,
+`EventFactory`, `ModEvent`, `EventArgs`, `Cancelable`) is deleted.
+
+### Behavior notes
+
+- **Networking direction check kept.** Architectury keeps C2S and S2C receivers in separate maps (Forge)
+  or separate Fabric channels, so a packet from the wrong side finds no receiver and is dropped.
+  S2C receivers are registered on a physical client only.
+- **Forge protocol handshake kept.** Architectury's Forge networking uses its own channel with no version
+  negotiation. `GenshinInstrumentForge` registers an empty `genshinstrument:main` `SimpleChannel` carrying
+  `PROTOCOL_VERSION`, so mismatched versions (and old 5.x clients) are still refused at login.
+- **Event cancellation** is `EventResult.interruptFalse()`, which also stops later listeners (as
+  `cancel()` did). Sound-specific events then skip `InstrumentPlayedEvent`, as before. Fire through
+  `NoteSoundPlayedEvent.fire` / `HeldNoteSoundPlayedEvent.fire`, not `EVENT.invoker()`, to keep that
+  cascade.
+- **Held-note release on leaving a world**: now `SERVER_LEVEL_UNLOAD` + `CLIENT_PLAYER_QUIT` on both
+  loaders. Fabric gains the release on leaving a remote server; Forge loses the release on dimension
+  change (old `LevelEvent.Unload` also covered client levels).
+- **Forge reload listener order changed.** Architectury registers client reload listeners directly on the
+  resource manager at mod construction, i.e. *before* vanilla's listeners, where Forge's event put it
+  after them. The theme loader reads only its own JSON, so this should not matter.
+- **Registry failures stay loud.** A `DeferredRegister` on Forge throws when its mod's bus was never
+  registered with `EventBuses`; registering after `RegisterEvent` throws from Forge. Hence no `verifyAll`.
+- Architectury's `Event` and its Forge registries are not thread-safe, unlike GI's old `Event`. Addons
+  registering listeners during parallel Forge mod construction are the theoretical risk; Architectury
+  mods live with the same.
+- `CreativeTabRegistry.modify`/`defer` are `@ApiStatus.Experimental` in Architectury 9.
+
+### Addon API breaks (changelog)
+
+- `com.cstav.genshinstrument.event.impl` removed (`Event`, `EventFactory`, `ModEvent`, `EventArgs`,
+  `Cancelable`). Events are `dev.architectury.event.Event`s.
+- Listener methods renamed and reshaped: `InstrumentPlayedEvent.onInstrumentPlayed`,
+  `NoteSoundPlayedEvent.onNoteSoundPlayed`, `HeldNoteSoundPlayedEvent.onHeldNoteSoundPlayed`,
+  `PosePlayerArmEvent.onPosePlayerArm` return `EventResult` (`interruptFalse()` = cancel);
+  `MidiEvent.onMidi` and `InstrumentOpenStateChangedEvent.onOpenStateChanged` return void.
+- `InstrumentPlayedEvent` lost its type parameter; listeners get `InstrumentPlayedEventArgs<?>`.
+  `InstrumentPlayedEvent.handleInsEvent` removed; `NoteSoundPlayedEvent.fire` /
+  `HeldNoteSoundPlayedEvent.fire` / `InstrumentPlayedEvent.fireAfter` added.
+- Event args classes no longer extend `EventArgs`: no `cancel()`, `setCanceled`, `isCanceled`,
+  `isCancelable`.
+- `ItemPoseModifier.onPosePlayerArm`, `AbstractInstrumentBlock.onPosePlayerArm` and the
+  `ModArmPose.poseFor*` helpers return `EventResult` instead of calling `args.cancel()`.
+- `Services.platform()`, `registry()`, `network()`, `client()`, `creativeTab()` removed, with
+  `IPlatformHelper`, `IRegistryHelper`, `RegistrationProvider`, `INetworkHelper`, `IClientHelper`
+  (incl. `registerInstrumentKey`), `ICreativeTabHelper`. Use Architectury's equivalents; on Forge,
+  set a key's conflict context yourself.
+- `networking.PacketDirection` removed.
+- **Forge addons registering note sounds** in their own namespace must call
+  `EventBuses.registerModEventBus(modId, bus)` in their constructor first (and the namespace must
+  equal that mod id), or Architectury throws.
+- Architectury API is a new required dependency on both loaders.
+
+**Merged after Phase 1.5.** The migration was written on the pre-Phase-1.5 tree and rebased onto
+it, which superseded two Phase 1.5 pieces: `ClientServices` is gone (its only service,
+`IClientHelper`, was replaced by Architectury), and so is Fabric's `FabricNetworkHelper` /
+`FabricClientNetworking` split (Architectury's `NetworkManager` registers S2C receivers on physical
+clients itself). Phase 1.5's arm-pose registry stays: `ItemPoseModifier` lives in the client source
+set and now returns `EventResult`. The server-side bodies of `NoteSound`/`HeldNoteSound` playback
+stay in `ClientBridgeImpl`, carrying the migration's event and null-safety changes.
 
 ## Open questions
 

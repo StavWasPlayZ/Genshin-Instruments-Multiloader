@@ -5,21 +5,33 @@ import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
 
 public abstract class ServerEvents {
     private static final int MAX_BLOCK_INSTRUMENT_DIST = 6;
 
+    public static void register() {
+        TickEvent.SERVER_LEVEL_PRE.register(ServerEvents::onServerTick);
+        PlayerEvent.PLAYER_QUIT.register(ServerEvents::onPlayerLeave);
+        EntityEvent.ADD.register((entity, level) -> {
+            if (!level.isClientSide)
+                onEntityLoad(entity);
+            return EventResult.pass();
+        });
+    }
+
     /**
-     * Called each server-side level tick. Loaders bridge their own tick event here.
+     * Called at the start of each server-side level tick.
      */
     public static void onServerTick(final Level level) {
         level.players().forEach((player) -> {
@@ -51,8 +63,11 @@ public abstract class ServerEvents {
             return !(handItem.getItem() instanceof InstrumentItem);
         } else {
             // Close an instrument block if the player is too far away
-            return !InstrumentEntityData.getBlockPos(player)
-                .closerToCenterThan(player.position(), MAX_BLOCK_INSTRUMENT_DIST);
+            final BlockPos pos = InstrumentEntityData.getBlockPos(player);
+            if (pos == null)
+                return true;
+
+            return !pos.closerToCenterThan(player.position(), MAX_BLOCK_INSTRUMENT_DIST);
         }
     }
 
@@ -69,6 +84,7 @@ public abstract class ServerEvents {
         notifyOpenStateToPlayers(player);
     }
 
+    @SuppressWarnings("resource")
     private static void notifyOpenStateToPlayers(final ServerPlayer target) {
         final Level level = target.level();
 
@@ -90,10 +106,11 @@ public abstract class ServerEvents {
                 InstrumentEntityData.getHand(player)
             );
         } else {
-            packet = new NotifyInstrumentOpenPacket(
-                player.getUUID(),
-                InstrumentEntityData.getBlockPos(player)
-            );
+            final BlockPos pos = InstrumentEntityData.getBlockPos(player);
+            if (pos == null)
+                return;
+
+            packet = new NotifyInstrumentOpenPacket(player.getUUID(), pos);
         }
 
         GIPacketHandler.sendToClient(packet, target);

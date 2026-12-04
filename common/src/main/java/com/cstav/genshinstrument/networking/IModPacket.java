@@ -50,7 +50,7 @@ public interface IModPacket {
         try {
             return packetType.getDeclaredConstructor(FriendlyByteBuf.class).newInstance(buf);
         } catch (Exception e) {
-            GInstrumentMod.LOGGER.error("Failed to decode packet " + packetType.getSimpleName(), e);
+            GInstrumentMod.LOGGER.error("Failed to decode packet {}", packetType.getSimpleName(), e);
             return null;
         }
     }

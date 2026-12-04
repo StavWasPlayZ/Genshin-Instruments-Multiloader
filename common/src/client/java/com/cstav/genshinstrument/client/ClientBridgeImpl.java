@@ -21,6 +21,7 @@ import com.cstav.genshinstrument.util.ClientBridge;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
@@ -95,7 +96,7 @@ public class ClientBridgeImpl extends ClientBridge {
         final double playDistSqr = meta.pos().getCenter().distanceToSqr(player.position());
         ClientUtil.stopMusicIfClose(playDistSqr);
 
-        NoteSoundPlayedEvent.EVENT.invoker().triggered(
+        NoteSoundPlayedEvent.fire(
             (initiator == null)
                 ? new NoteSoundPlayedEventArgs(level, sound, meta)
                 : new NoteSoundPlayedEventArgs(initiator, sound, meta)
@@ -162,6 +163,9 @@ public class ClientBridgeImpl extends ClientBridge {
     public void playFromServer(HeldNoteSound sound, Optional<Integer> initiatorId, Optional<InitiatorID> oInitiatorId,
                                NoteSoundMetadata meta, HeldSoundPhase phase) {
         final Player localPlayer = Minecraft.getInstance().player;
+        if (localPlayer == null)
+            return;
+
         final Level level = localPlayer.level();
 
         final InitiatorID _initiatorID = InitiatorID.getEither(initiatorId, oInitiatorId);
@@ -169,7 +173,7 @@ public class ClientBridgeImpl extends ClientBridge {
         if (initiatorId.isPresent()) {
             final Entity initiator = level.getEntity(initiatorId.get());
 
-            HeldNoteSoundPlayedEvent.EVENT.invoker().triggered(
+            HeldNoteSoundPlayedEvent.fire(
                 new HeldNoteSoundPlayedEventArgs(initiator, sound, meta, phase, _initiatorID)
             );
 
@@ -178,7 +182,7 @@ public class ClientBridgeImpl extends ClientBridge {
                 return;
         }
 
-        HeldNoteSoundPlayedEvent.EVENT.invoker().triggered(
+        HeldNoteSoundPlayedEvent.fire(
             new HeldNoteSoundPlayedEventArgs(level, sound, meta, phase, _initiatorID)
         );
 
@@ -189,17 +193,20 @@ public class ClientBridgeImpl extends ClientBridge {
     }
 
     private static void attackFromServer(HeldNoteSound sound, InitiatorID initiatorID, NoteSoundMetadata meta) {
-        if (initiatorID.type().equals("entity")) {
+        final ClientLevel level = Minecraft.getInstance().level;
+        final Entity initiator = (level != null && initiatorID.type().equals("entity"))
+            ? level.getEntity(Integer.parseInt(initiatorID.identifier()))
+            : null;
+
+        if (initiator != null) {
             // Play as an entity
             sound.startPlaying(
                 meta.pitch(), meta.volume() / 100f,
-                Minecraft.getInstance().level.getEntity(
-                    Integer.parseInt(initiatorID.identifier())
-                ),
+                initiator,
                 meta.instrumentId()
             );
         } else {
-            // Play as other
+            // Play as other, or as an entity this client has not loaded
             sound.startPlaying(
                 meta.pitch(), meta.volume() / 100f,
                 meta.pos(),

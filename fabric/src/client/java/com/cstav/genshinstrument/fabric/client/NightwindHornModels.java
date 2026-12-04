@@ -5,6 +5,8 @@ import com.cstav.genshinstrument.fabric.event.ModifyItemRendersModelEvent;
 import com.cstav.genshinstrument.fabric.event.ModifyItemRendersModelEvent.ModifyItemRendersModelEventArgs;
 import com.cstav.genshinstrument.item.GIItems;
 
+import dev.architectury.event.EventResult;
+
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.minecraft.resources.ResourceLocation;
 
@@ -24,13 +26,18 @@ public final class NightwindHornModels {
         ModifyItemRendersModelEvent.EVENT.register(NightwindHornModels::onItemRenders);
     }
 
-    private static void onItemRenders(final ModifyItemRendersModelEventArgs args) {
+    private static EventResult onItemRenders(final ModifyItemRendersModelEventArgs args) {
         if (!args.itemStack.is(GIItems.NIGHTWIND_HORN.get()))
-            return;
+            return EventResult.pass();
 
         switch (args.context) {
-            case GUI, GROUND, FIXED ->
+            case GUI, GROUND, FIXED -> {
                 args.setModel(args.itemModelShaper.getModelManager().getModel(FLAT_MODEL));
+                return EventResult.interruptFalse();
+            }
+            default -> {
+                return EventResult.pass();
+            }
         }
     }
 

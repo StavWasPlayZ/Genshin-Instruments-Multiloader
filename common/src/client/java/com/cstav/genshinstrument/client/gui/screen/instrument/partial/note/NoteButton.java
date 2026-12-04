@@ -29,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The abstract implementation of an instrument's note button.
@@ -104,10 +105,8 @@ public abstract class NoteButton extends AbstractButton {
     public BlockPos getSoundSourcePos() {
         final Player player = Minecraft.getInstance().player;
 
-        return InstrumentEntityData.isItem(player)
-            ? player.blockPosition()
-            : InstrumentEntityData.getBlockPos(player)
-        ;
+        final BlockPos blockPos = InstrumentEntityData.isItem(player) ? null : InstrumentEntityData.getBlockPos(player);
+        return (blockPos != null) ? blockPos : player.blockPosition();
     }
 
 
@@ -195,7 +194,7 @@ public abstract class NoteButton extends AbstractButton {
 
 
     @Override
-    public void renderWidget(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.getThemeLoader());
     }
     private boolean locked = false;
@@ -272,7 +271,7 @@ public abstract class NoteButton extends AbstractButton {
         final String noteName = getNoteName();
 
         if (noteName.isEmpty()) {
-            GInstrumentMod.LOGGER.warn("Cannot get ABC offset for an instrument without a note layout! ("+instrumentId+")");
+            GInstrumentMod.LOGGER.warn("Cannot get ABC offset for an instrument without a note layout! ({})", instrumentId);
             return 0;
         }
 
@@ -282,7 +281,7 @@ public abstract class NoteButton extends AbstractButton {
             if (note == LabelUtil.ABC[i])
                 return i;
 
-        GInstrumentMod.LOGGER.warn("Could not get note "+note+" for instrument "+instrumentScreen.getInstrumentId()+"!");
+        GInstrumentMod.LOGGER.warn("Could not get note {} for instrument {}!", note, instrumentScreen.getInstrumentId());
         return 0;
     }
 
@@ -295,7 +294,7 @@ public abstract class NoteButton extends AbstractButton {
 
 
     @Override
-    public void playDownSound(SoundManager pHandler) {}
+    public void playDownSound(@NotNull SoundManager pHandler) {}
     
 
     @Override

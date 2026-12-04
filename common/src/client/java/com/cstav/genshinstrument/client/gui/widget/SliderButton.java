@@ -4,6 +4,7 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A slider implementation that automatically
@@ -37,7 +38,7 @@ public abstract class SliderButton extends AbstractSliderButton {
         setMessage(getMessage());
     }
 
-    public abstract Component getMessage();
+    public abstract @NotNull Component getMessage();
 
 
     public double getValueClamped() {

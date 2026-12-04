@@ -30,12 +30,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.Iterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.function.Consumer;
+import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
 public abstract class InstrumentScreen extends Screen {
@@ -120,7 +122,7 @@ public abstract class InstrumentScreen extends Screen {
 
 
         if (noteIterator.hasNext() || (i < sounds.length))
-            LogUtils.getLogger().warn("Not all sounds were set for instrument "+getInstrumentId()+"!");
+            LogUtils.getLogger().warn("Not all sounds were set for instrument {}!", getInstrumentId());
     }
 
     private NoteLabelSupplier noteLabelSupplier;
@@ -161,7 +163,8 @@ public abstract class InstrumentScreen extends Screen {
      * or, if it is an item, if the item has been ripped out of the player's hands.
      */
     public void handleAbruptClosing() {
-        if (!InstrumentEntityData.isOpen(minecraft.player))
+        final Player player = Minecraft.getInstance().player;
+        if (player != null && !InstrumentEntityData.isOpen(player))
             onClose(false);
     }
     
@@ -334,7 +337,7 @@ public abstract class InstrumentScreen extends Screen {
     @Override
     protected void init() {
         resetPitch();
-        optionsScreen.init(minecraft, width, height);
+        optionsScreen.init(Minecraft.getInstance(), width, height);
 
         boolean wasEnabled = false;
         // Could be not null on screen refresh event
@@ -346,7 +349,7 @@ public abstract class InstrumentScreen extends Screen {
         visibilityButton.setEnabled(wasEnabled);
 
         if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get())
-            minecraft.setScreen(new GenshinConsentScreen(this));
+            Minecraft.getInstance().setScreen(new GenshinConsentScreen(this));
     }
 
     /**
@@ -355,6 +358,7 @@ public abstract class InstrumentScreen extends Screen {
      * @param vertOffset The vertical offset at which this button will be rendered.
      * @return A new Instrument Options button
      */
+    @SuppressWarnings("UnusedReturnValue")
     protected Button initOptionsButton(final int vertOffset) {
         final Button button = Button.builder(
             Component.translatable("button.genshinstrument.instrumentOptions").append("..."), (btn) -> onOptionsOpen()
@@ -427,7 +431,7 @@ public abstract class InstrumentScreen extends Screen {
      * @apiNote Prefer overwriting {@link InstrumentScreen#renderInstrument} instead.
      */
     @Override
-    public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (!instrumentRenders()) {
             visibilityButton.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
             return;
@@ -575,13 +579,13 @@ public abstract class InstrumentScreen extends Screen {
         isOptionsScreenActive = true;
 
         setFocused(null);
-        minecraft.setScreen(optionsScreen);
+        Minecraft.getInstance().setScreen(optionsScreen);
 
         resetPitch();
     }
     public void onOptionsClose() {
         isOptionsScreenActive = false;
-        minecraft.setScreen(this);
+        Minecraft.getInstance().setScreen(this);
     }
 
 
@@ -624,7 +628,11 @@ public abstract class InstrumentScreen extends Screen {
     }
 
     private void notifyClosed() {
-        InstrumentEntityData.setClosed(minecraft.player);
+        final Player player = Minecraft.getInstance().player;
+        if (player == null)
+            return;
+
+        InstrumentEntityData.setClosed(player);
         GIPacketHandler.sendToServer(new CloseInstrumentPacket());
     }
 

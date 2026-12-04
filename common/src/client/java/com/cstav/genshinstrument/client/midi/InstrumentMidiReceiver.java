@@ -56,7 +56,7 @@ public abstract class InstrumentMidiReceiver {
         if (!canPerformMidi(event))
             return;
 
-        final byte[] message = event.message.getMessage();
+        final byte[] message = event.message().getMessage();
 
         final byte midiNote = message[1];
         int note = getLowC(midiNote);
@@ -129,7 +129,7 @@ public abstract class InstrumentMidiReceiver {
 
 
     protected boolean canPerformMidi(final MidiEventArgs event) {
-        final byte[] message = event.message.getMessage();
+        final byte[] message = event.message().getMessage();
 
         if (message.length != 3)
             return false;

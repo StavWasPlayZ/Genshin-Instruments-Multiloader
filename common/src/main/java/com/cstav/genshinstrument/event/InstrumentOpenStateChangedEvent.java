@@ -1,47 +1,32 @@
 package com.cstav.genshinstrument.event;
 
-import com.cstav.genshinstrument.event.impl.Event;
-import com.cstav.genshinstrument.event.impl.EventFactory;
-import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent.InstrumentOpenStateChangedEventArgs;
-import com.cstav.genshinstrument.event.impl.EventArgs;
-import com.cstav.genshinstrument.event.impl.ModEvent;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 
-import javax.sound.midi.MidiMessage;
 import java.util.Optional;
 
 /**
  * An event when the open state of an instrument screen has changed.
  */
-public interface InstrumentOpenStateChangedEvent extends ModEvent<InstrumentOpenStateChangedEventArgs> {
+@FunctionalInterface
+public interface InstrumentOpenStateChangedEvent {
 
-    Event<InstrumentOpenStateChangedEvent> EVENT = EventFactory.createArrayBacked(InstrumentOpenStateChangedEvent.class,
-        (listeners) -> args -> ModEvent.handleEvent(listeners, args)
-    );
+    Event<InstrumentOpenStateChangedEvent> EVENT = EventFactory.createLoop();
 
-    class InstrumentOpenStateChangedEventArgs extends EventArgs {
-        public final boolean isOpen;
-        public final Player player;
+    void onOpenStateChanged(InstrumentOpenStateChangedEventArgs args);
 
-        /**
-         * The position of the block instrument
-         */
-        public final Optional<BlockPos> pos;
-        /**
-         * The hand of the item instrument
-         */
-        public final Optional<InteractionHand> hand;
-
-        public InstrumentOpenStateChangedEventArgs(boolean isOpen, Player player, Optional<BlockPos> pos, Optional<InteractionHand> hand) {
-            this.isOpen = isOpen;
-            this.player = player;
-            this.pos = pos;
-            this.hand = hand;
-        }
-    }
+    /**
+     * @param pos  The position of the block instrument
+     * @param hand The hand of the item instrument
+     */
+    record InstrumentOpenStateChangedEventArgs(
+            boolean isOpen,
+            Player player,
+            Optional<BlockPos> pos,
+            Optional<InteractionHand> hand
+    ) { }
 
 }

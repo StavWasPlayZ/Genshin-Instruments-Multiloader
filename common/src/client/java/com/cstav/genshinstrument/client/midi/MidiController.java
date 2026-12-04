@@ -36,7 +36,7 @@ public abstract class MidiController {
             try {
                 device = MidiSystem.getMidiDevice(info);
             } catch (Exception e) {
-                LOGGER.error("Unexpected error occurred while trying to obtain MIDI device " + info.getName().strip(), e);
+                LOGGER.error("Unexpected error occurred while trying to obtain MIDI device {}", info.getName().strip(), e);
                 continue;
             }
 
@@ -65,7 +65,7 @@ public abstract class MidiController {
 
     public static void loadDevice(final int infoIndex) {
         if (reloadIfEmpty()) {
-            LOGGER.warn("Attempted to load MIDI device #"+infoIndex+", but there are no devices available!");
+            LOGGER.warn("Attempted to load MIDI device #{}, but there are no devices available!", infoIndex);
             return;
         }
 
@@ -135,7 +135,7 @@ public abstract class MidiController {
                     // We only want this to run on the render thread, not the MIDI one
                     Minecraft.getInstance().execute(() -> {
                         try {
-                            MidiEvent.EVENT.invoker().triggered(new MidiEvent.MidiEventArgs(message, timeStamp));
+                            MidiEvent.EVENT.invoker().onMidi(new MidiEvent.MidiEventArgs(message, timeStamp));
                         } catch (Exception ignored) {}
                     });
                 }
@@ -149,7 +149,7 @@ public abstract class MidiController {
 
             isTransmitting = true;
         } catch (Exception e) {
-            LOGGER.error("Error occurred while opening MIDI device for listen!\nDevice: "+infoAsString(info), e);
+            LOGGER.error("Error occurred while opening MIDI device for listen!\nDevice: {}", infoAsString(info), e);
         }
 
     }
@@ -170,7 +170,7 @@ public abstract class MidiController {
             i++;
         }
 
-        LOGGER.error("Failed to retrieve info from devices map!: "+infoAsString(info), new RuntimeException());
+        LOGGER.error("Failed to retrieve info from devices map!: {}", infoAsString(info), new RuntimeException());
         return -1;
     }
 

@@ -31,6 +31,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import org.jetbrains.annotations.NotNull;
+import net.minecraft.client.Minecraft;
 
 /**
  * The base class for all main instrument options screens.
@@ -94,7 +96,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
             .build();
 
         // Add MIDI options button for MIDI instruments
-        if (!isOverlay || instrumentScreen.get().isMidiInstrument()) {
+        if (instrumentScreen.map(InstrumentScreen::isMidiInstrument).orElse(true)) {
             final LinearLayout buttonLayout = new LinearLayout(
                 grid.getX() + getSmallButtonWidth() - buttonsWidth + ClientUtil.GRID_HORZ_PADDING, buttonsY,
                 (buttonsWidth + ClientUtil.GRID_HORZ_PADDING) * 2, getButtonHeight(),
@@ -146,7 +148,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
                 private int pitch;
     
                 @Override
-                public Component getMessage() {
+                public @NotNull Component getMessage() {
                     return Component.translatable("button.genshinstrument.pitch").append(": "
                         + LabelUtil.formatNoteName(
                             LabelUtil.getNoteName(pitch, GridInstrumentScreen.NOTE_LAYOUT, 0),
@@ -168,7 +170,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
         final SliderButton volumeSlider = new SliderButton(getSmallButtonWidth(), getVolume(), 0, 1) {
 
             @Override
-            public Component getMessage() {
+            public @NotNull Component getMessage() {
                 return Component.translatable("button.genshinstrument.volume").append(": "
                     + ((int)(value * 100))+"%"
                 );
@@ -309,13 +311,13 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
 
     protected void openMidiOptions() {
-        minecraft.setScreen(new MidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
+        Minecraft.getInstance().setScreen(new MidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
     }
 
 
     @Override
     public void onClose() {
-        if (!isOverlay) {
+        if (instrumentScreen.isEmpty()) {
             super.onClose();
             return;
         }

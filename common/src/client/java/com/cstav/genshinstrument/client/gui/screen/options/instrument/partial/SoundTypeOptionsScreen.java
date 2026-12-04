@@ -13,8 +13,6 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import java.util.Locale;
-
 /**
  * An options screen that implements a button to cycle through an instrument's sounds
  */
@@ -98,7 +96,7 @@ public abstract class SoundTypeOptionsScreen<T extends SoundType> extends Single
             return;
 
 
-        final byte[] message = args.message.getMessage();
+        final byte[] message = args.message().getMessage();
 
         // Only listen for pedal events
         // Check 80 too bc FreePiano

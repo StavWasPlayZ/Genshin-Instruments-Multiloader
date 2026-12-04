@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.NotNull;
 
 public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
 
@@ -30,12 +31,17 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
      */
     protected abstract void onInstrumentOpen(final ServerPlayer player);
     @Override
-    public abstract InstrumentBlockEntity newBlockEntity(BlockPos pPos, BlockState pState);
+    public abstract InstrumentBlockEntity newBlockEntity(@NotNull BlockPos pPos, @NotNull BlockState pState);
 
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand,
-                                 BlockHitResult pHit) {
+    @SuppressWarnings("deprecation") // No replacement to override on 1.20.1
+    public @NotNull InteractionResult use(@NotNull BlockState pState,
+                                          Level pLevel,
+                                          @NotNull BlockPos pPos,
+                                          @NotNull Player pPlayer,
+                                          @NotNull InteractionHand pHand,
+                                          @NotNull BlockHitResult pHit) {
         if (pLevel.isClientSide)
             return InteractionResult.CONSUME;
 
@@ -54,14 +60,13 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
 
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
+    @SuppressWarnings("deprecation") // No replacement to override on 1.20.1
+    public void onRemove(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pNewState, boolean pMovedByPiston) {
         final BlockEntity be = pLevel.getBlockEntity(pPos);
-        if (!(be instanceof InstrumentBlockEntity)) {
+        if (!(be instanceof InstrumentBlockEntity ibe)) {
             super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
             return;
         }
-
-        final InstrumentBlockEntity ibe = (InstrumentBlockEntity)be;
 
         for (final Player player : pLevel.players()) {
             ibe.users.forEach((user) -> {

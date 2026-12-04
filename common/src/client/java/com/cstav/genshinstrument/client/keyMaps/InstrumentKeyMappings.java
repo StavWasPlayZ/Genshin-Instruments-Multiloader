@@ -3,11 +3,12 @@ package com.cstav.genshinstrument.client.keyMaps;
 import org.lwjgl.glfw.GLFW;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.platform.ClientServices;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
+
+import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,14 +20,18 @@ public class InstrumentKeyMappings {
     
     public static void load() {}
 
+    /**
+     * Only read while an instrument screen is open. The Forge module scopes their
+     * conflict context to that.
+     */
     public static final KeyMapping
-        TRANSPOSE_UP_MODIFIER = ClientServices.client().registerInstrumentKey(
+        TRANSPOSE_UP_MODIFIER = register(
             new KeyMapping(CATEGORY+".transpose_up_modifier",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_ALT
             , CATEGORY)
         ),
-        TRANSPOSE_DOWN_MODIFIER = ClientServices.client().registerInstrumentKey(
+        TRANSPOSE_DOWN_MODIFIER = register(
             new KeyMapping(CATEGORY+".transpose_down_modifier",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_LEFT_ALT
@@ -35,6 +40,12 @@ public class InstrumentKeyMappings {
     ;
 
     
+    private static KeyMapping register(final KeyMapping key) {
+        KeyMappingRegistry.register(key);
+        return key;
+    }
+
+
     /* --------------- Builtin Keys --------------- */
     
     public static final Key[][] GRID_INSTRUMENT_MAPPINGS = createInstrumentMaps(new int[][] {

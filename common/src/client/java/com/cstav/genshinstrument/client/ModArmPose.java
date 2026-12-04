@@ -4,18 +4,19 @@ import com.cstav.genshinstrument.event.PosePlayerArmEvent.HandType;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 
+import dev.architectury.event.EventResult;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public abstract class ModArmPose {
     public static final float HAND_HEIGHT_ROT = .9f;
 
-    public static void poseForItemInstrument(final PosePlayerArmEventArgs args) {
-        final ModelPart arm = args.arm;
-        if (args.hand == HandType.LEFT) {
+    public static EventResult poseForItemInstrument(final PosePlayerArmEventArgs args) {
+        final ModelPart arm = args.arm();
+        if (args.hand() == HandType.LEFT) {
             arm.xRot = -HAND_HEIGHT_ROT;
             arm.zRot = 0.85f;
         } else {
@@ -23,13 +24,13 @@ public abstract class ModArmPose {
             arm.zRot = -0.35f;
         }
 
-        args.cancel();
+        return EventResult.interruptFalse();
     }
 
-    public static void poseForBlockInstrument(final PosePlayerArmEventArgs args) {
-        args.arm.xRot = -HAND_HEIGHT_ROT;
+    public static EventResult poseForBlockInstrument(final PosePlayerArmEventArgs args) {
+        args.arm().xRot = -HAND_HEIGHT_ROT;
 
-        args.cancel();
+        return EventResult.interruptFalse();
     }
 
 
@@ -45,35 +46,35 @@ public abstract class ModArmPose {
         arm.yRot = 0.5f;
     }
 
-    public static void poseForWindInstrument(final PosePlayerArmEventArgs args) {
-        if (!InstrumentEntityData.isOpen(args.player) || !InstrumentEntityData.isItem(args.player))
-			return;
+    public static EventResult poseForWindInstrument(final PosePlayerArmEventArgs args) {
+        if (!InstrumentEntityData.isOpen(args.player()) || !InstrumentEntityData.isItem(args.player()))
+			return EventResult.pass();
 
-        if (args.hand == HandType.RIGHT) {
-            defRightWind(args.arm);
+        if (args.hand() == HandType.RIGHT) {
+            defRightWind(args.arm());
         } else {
-            defLeftWind(args.arm);
+            defLeftWind(args.arm());
         }
 
-        args.cancel();
+        return EventResult.interruptFalse();
     }
 
-    public static void poseForNightwindHornInstrument(final PosePlayerArmEventArgs args) {
-        if (args.hand == HandType.RIGHT) {
-            defRightWind(args.arm);
+    public static EventResult poseForNightwindHornInstrument(final PosePlayerArmEventArgs args) {
+        if (args.hand() == HandType.RIGHT) {
+            defRightWind(args.arm());
 
-            args.model.leftArm.xRot = -1.65f;
-            args.model.leftArm.zRot = -0.1f;
-            args.model.leftArm.yRot = -0.1f;
+            args.model().leftArm.xRot = -1.65f;
+            args.model().leftArm.zRot = -0.1f;
+            args.model().leftArm.yRot = -0.1f;
         } else {
-            defLeftWind(args.arm);
+            defLeftWind(args.arm());
 
-            args.model.rightArm.xRot = -1.65f;
-            args.model.rightArm.zRot = 0.1f;
-            args.model.rightArm.yRot = 0;
+            args.model().rightArm.xRot = -1.65f;
+            args.model().rightArm.zRot = 0.1f;
+            args.model().rightArm.yRot = 0;
         }
 
-        args.cancel();
+        return EventResult.interruptFalse();
     }
 
 }

@@ -20,6 +20,7 @@ dependencies {
 
     // Common code uses ForgeConfigSpec directly; the -common artifact is the loader-neutral half.
     compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common:${forgeconfigapiport_version}"
+    modCompileOnly "dev.architectury:architectury-forge:${architectury_version}"
     // @Environment is class-retention, so it compiles here and is silently ignored on Forge at runtime.
     compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
 }
