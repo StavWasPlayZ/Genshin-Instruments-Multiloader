@@ -52,3 +52,38 @@ tasks.named('sourcesJar', Jar) {
     dependsOn(configurations.commonResources)
     from(configurations.commonResources)
 }
+
+// Server-only jar: the shipped jar minus assets/**, which a dedicated server never reads
+// (the sounds alone are ~7 MB). Classes stay - client ones are simply never loaded there.
+// A Zip, not a Jar, so every entry - the manifest included - is copied byte for byte.
+def serverJar = tasks.register('serverJar', Zip) {
+    group = 'build'
+    description = 'Builds the shipped jar without assets/**, for dedicated servers.'
+    archiveBaseName = base.archivesName
+    archiveClassifier = 'server'
+    archiveExtension = 'jar'
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    exclude 'assets/**'
+}
+
+// The shipped jar is the remapped one: Loom's remapJar on Fabric, ModDevGradle's reobfJar on
+// Forge. Looked up after evaluation, since those plugins are applied after this one.
+afterEvaluate {
+    def shippedJarName = ['remapJar', 'reobfJar'].find { tasks.names.contains(it) } ?: 'jar'
+    def shippedJarFile = tasks.named(shippedJarName, AbstractArchiveTask)
+            .flatMap { it.archiveFile }
+
+    serverJar.configure {
+        // Manifest first, as in any jar - JarInputStream only finds it there
+        from(zipTree(shippedJarFile)) {
+            include 'META-INF/MANIFEST.MF'
+        }
+        from(zipTree(shippedJarFile)) {
+            exclude 'META-INF/MANIFEST.MF'
+        }
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn serverJar
+}
