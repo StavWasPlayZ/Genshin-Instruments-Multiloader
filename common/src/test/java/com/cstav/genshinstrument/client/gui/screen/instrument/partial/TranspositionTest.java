@@ -31,6 +31,22 @@ class TranspositionTest {
     }
 
     @Test
+    void tracksTheTransposeOffset() {
+        final Transposition transposition = new TestTransposition(0);
+        assertEquals(0, transposition.getTransposeOffset());
+
+        transposition.transposeUp();
+        assertEquals(1, transposition.getTransposeOffset());
+
+        transposition.resetTransposition();
+        transposition.transposeDown();
+        assertEquals(-1, transposition.getTransposeOffset());
+
+        transposition.resetTransposition();
+        assertEquals(0, transposition.getTransposeOffset());
+    }
+
+    @Test
     void transposeKeysShiftUntilReleased() {
         final Transposition transposition = new TestTransposition(2);
         transposition.resetPitch();

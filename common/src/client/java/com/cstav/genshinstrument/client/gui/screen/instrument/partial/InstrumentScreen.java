@@ -8,6 +8,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.AbstractInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.widget.IconToggleButton;
+import com.cstav.genshinstrument.client.gui.widget.TransposeButton;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
@@ -29,13 +30,13 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.NotNull;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.function.Predicate;
-import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
 public abstract class InstrumentScreen extends Screen {
@@ -285,6 +286,10 @@ public abstract class InstrumentScreen extends Screen {
         addRenderableWidget(visibilityButton);
         visibilityButton.setEnabled(wasEnabled);
 
+        if (!transposition.isFixed()) {
+            addRenderableWidget(initTransposeButton());
+        }
+
         if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get()) {
             Minecraft.getInstance().setScreen(new GenshinConsentScreen(this));
         }
@@ -323,6 +328,22 @@ public abstract class InstrumentScreen extends Screen {
         );
     }
 
+
+    /**
+     * Initializes a new button that cycles the transposition, and whose tooltip hints the transposition keys.
+     * Not called for an instrument that cannot be transposed.
+     * <p>
+     * Exists because people were not aware that you could transpose the instrument.
+     *
+     * @return A new transpose button
+     */
+    protected Button initTransposeButton() {
+        return new TransposeButton(
+            visibilityButton.getX() + visibilityButton.getWidth() + VISIBILITY_BUTTON_MARGIN / 2,
+            visibilityButton.getY(),
+            transposition
+        );
+    }
 
     /**
      * @return True whether this instrument's GUI
