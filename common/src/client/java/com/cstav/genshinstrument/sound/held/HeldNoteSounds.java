@@ -136,21 +136,21 @@ public abstract class HeldNoteSounds {
 
     /**
      * Releases all note instances produced by the provided initiator.
-     @return The released sounds
+     * @return The released sounds
      */
     public static List<HeldNoteSoundInstance> release(InitiatorID initiatorId) {
-        if (!SOUND_INSTANCES.containsKey(initiatorId))
+        final Map<HeldNoteSound, Map<Integer, List<HeldNoteSoundInstance>>> k2p2i = SOUND_INSTANCES.remove(initiatorId);
+        if (k2p2i == null)
             return List.of();
 
         final List<HeldNoteSoundInstance> released = new ArrayList<>();
 
-        SOUND_INSTANCES.get(initiatorId).values().forEach((p2i) ->
+        k2p2i.values().forEach((p2i) ->
             p2i.values().forEach((instances) ->
                 releaseNAdd(instances, released)
             )
         );
 
-        SOUND_INSTANCES.remove(initiatorId);
         return Collections.unmodifiableList(released);
     }
 
@@ -159,19 +159,19 @@ public abstract class HeldNoteSounds {
      @return The released sounds
      */
     public static List<HeldNoteSoundInstance> release(InitiatorID initiatorId, HeldNoteSound sound) {
-        if (!SOUND_INSTANCES.containsKey(initiatorId))
+        final Map<HeldNoteSound, Map<Integer, List<HeldNoteSoundInstance>>> k2p2i = SOUND_INSTANCES.get(initiatorId);
+        if (k2p2i == null)
             return List.of();
 
-        final Map<HeldNoteSound, Map<Integer, List<HeldNoteSoundInstance>>> k2p2i = SOUND_INSTANCES.get(initiatorId);
-        if (!k2p2i.containsKey(sound))
+        final Map<Integer, List<HeldNoteSoundInstance>> p2i = k2p2i.remove(sound);
+        if (p2i == null)
             return List.of();
 
         final List<HeldNoteSoundInstance> released = new ArrayList<>();
 
-        k2p2i.get(sound).values().forEach((instances) ->
+        p2i.values().forEach((instances) ->
             releaseNAdd(instances, released)
         );
-        k2p2i.remove(sound);
 
         return Collections.unmodifiableList(released);
     }
@@ -181,20 +181,20 @@ public abstract class HeldNoteSounds {
      @return The released sounds
      */
     public static List<HeldNoteSoundInstance> release(InitiatorID initiatorId, HeldNoteSound sound, int notePitch) {
-        if (!SOUND_INSTANCES.containsKey(initiatorId))
-            return List.of();
-
         final Map<HeldNoteSound, Map<Integer, List<HeldNoteSoundInstance>>> k2p2i = SOUND_INSTANCES.get(initiatorId);
-        if (!k2p2i.containsKey(sound))
+        if (k2p2i == null)
             return List.of();
 
         final Map<Integer, List<HeldNoteSoundInstance>> p2i = k2p2i.get(sound);
-        if (!p2i.containsKey(notePitch))
+        if (p2i == null)
+            return List.of();
+
+        final List<HeldNoteSoundInstance> instances = p2i.remove(notePitch);
+        if (instances == null)
             return List.of();
 
         final List<HeldNoteSoundInstance> released = new ArrayList<>();
-        releaseNAdd(p2i.get(notePitch), released);
-        p2i.remove(notePitch);
+        releaseNAdd(instances, released);
 
         // No point in having a map to nothing.
         if (p2i.isEmpty()) {
@@ -210,18 +210,18 @@ public abstract class HeldNoteSounds {
      */
     public static List<HeldNoteSoundInstance> release(InitiatorID initiatorId, HeldNoteSound sound, int notePitch,
                                                       HeldNoteSoundInstance soundInstance) {
-        if (!SOUND_INSTANCES.containsKey(initiatorId))
-            return List.of();
-
         final Map<HeldNoteSound, Map<Integer, List<HeldNoteSoundInstance>>> k2p2i = SOUND_INSTANCES.get(initiatorId);
-        if (!k2p2i.containsKey(sound))
+        if (k2p2i == null)
             return List.of();
 
         final Map<Integer, List<HeldNoteSoundInstance>> p2i = k2p2i.get(sound);
-        if (!p2i.containsKey(notePitch))
+        if (p2i == null)
             return List.of();
 
         final List<HeldNoteSoundInstance> heldSoundInstances = p2i.get(notePitch);
+        if (heldSoundInstances == null)
+            return List.of();
+
         heldSoundInstances.remove(soundInstance);
 
         return List.of(soundInstance);

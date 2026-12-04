@@ -2,17 +2,21 @@ package com.cstav.genshinstrument.sound.held;
 
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.sound.NoteSound;
+import com.cstav.genshinstrument.sound.NoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -256,6 +260,14 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
         x = initiator.get().getX();
         y = initiator.get().getY();
         z = initiator.get().getZ();
+    }
+
+    @SuppressWarnings("NullableProblems")
+    @Override
+    public @Nullable WeighedSoundEvents resolve(final @NotNull SoundManager manager) {
+        final WeighedSoundEvents soundEvents = super.resolve(manager);
+        sound = NoteSoundInstance.withPlayRange(sound);
+        return soundEvents;
     }
 
     // We don't want to randomly distort this stuff unlike the parent

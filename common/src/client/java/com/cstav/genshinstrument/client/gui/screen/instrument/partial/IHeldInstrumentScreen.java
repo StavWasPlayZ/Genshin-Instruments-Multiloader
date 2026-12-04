@@ -7,6 +7,7 @@ import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEve
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
+import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
 import net.fabricmc.api.EnvType;
@@ -32,45 +33,42 @@ public interface IHeldInstrumentScreen {
         if (e.phase == HeldSoundPhase.RELEASE)
             return;
 
-        try {
-
-            final NoteButton note = asScreen().getNoteButton(
-                event.soundMeta().noteIdentifier(),
-                e.sound().getSound(Phase.ATTACK),
-                event.soundMeta().pitch()
-            );
-
-            final IHoldableNoteButton heldNote = (IHoldableNoteButton) note;
-            heldNote.playAttackAnimation(true);
-
-        } catch (Exception ignore) {
-            // Button was prolly just not found
-        }
+        asScreen().findForeignNoteButton(event, e.sound().getSound(Phase.ATTACK))
+            .ifPresent((note) -> ((IHoldableNoteButton) note).playAttackAnimation(true));
     }
 
     default void releaseForeign(final HeldNoteSoundPlayedEventArgs event) {
-        try {
-
-            final NoteButton note = asScreen().getNoteButton(
-                event.soundMeta().noteIdentifier(),
-                event.sound().getSound(Phase.ATTACK),
-                event.soundMeta().pitch()
-            );
-
-            final IHoldableNoteButton heldNote = (IHoldableNoteButton) note;
+        asScreen().findForeignNoteButton(event, event.sound().getSound(Phase.ATTACK))
+            .map((note) -> (IHoldableNoteButton) note)
             // Don't play release if already released
-            if (!heldNote.isHeld())
-                return;
+            .filter(IHoldableNoteButton::isHeld)
+            .ifPresent((note) -> note.playReleaseAnimation(true));
+    }
 
-            heldNote.playReleaseAnimation(true);
-
-        } catch (Exception ignore) {
-            // Button was prolly just not found
+    /**
+     * Plays the release animation of the note that played the provided foreign sound,
+     * for when its player stopped playing without releasing it
+     */
+    default void releaseForeign(final HeldNoteSoundInstance sound) {
+        final IHoldableNoteButton heldNote;
+        try {
+            heldNote = getNoteButton(sound.heldSoundContainer, sound.notePitch);
+        } catch (NoSuchElementException ignore) {
+            // Played on another instrument
+            return;
         }
+
+        if (!heldNote.isHeld())
+            return;
+
+        heldNote.playReleaseAnimation(true);
     }
 
     default void closeHeldScreen() {
         final Player player = Minecraft.getInstance().player;
+        // Already left the world; ClientEvents#onLevelUnload releases all held sounds
+        if (player == null)
+            return;
 
         HeldNoteSounds.getUnique(
             // Release all sounds relating to this player
@@ -80,7 +78,7 @@ public interface IHeldInstrumentScreen {
         ).forEach((sound) -> {
             // Then, notify their release.
             //NOTE: We don't care for the 'notify' parameter.
-            // The server will not know about this behaviour ever
+            // The server will not know about this behavior ever
             // if we don't tell it.
             HeldNoteSounds.notifyRelease(
                 sound,
@@ -90,20 +88,14 @@ public interface IHeldInstrumentScreen {
         });
     }
 
+
     default IHoldableNoteButton getNoteButton(final HeldNoteSound noteSound, final int pitch) {
-        //FIXME duplicate of InstrumentScreen#getNoteButton. Convert to generic of sound type.
+        return (IHoldableNoteButton) asScreen()
+                .findNoteButton((note) -> heldNoteMatches(note, noteSound, pitch));
+    }
 
-        for (final NoteButton note : asScreen().notesIterable()) {
-            final IHoldableNoteButton heldNote = (IHoldableNoteButton) note;
-            final HeldNoteSound sound = heldNote.getHeldNoteSound();
-
-            if (!noteSound.equals(sound))
-                continue;
-
-            if (!asScreen().identifyByPitch() || (note.getPitch() == pitch))
-                return (IHoldableNoteButton) note;
-        }
-
-        throw new NoSuchElementException("Could not find a note in "+asScreen().getInstrumentId()+" based on the given identifier");
+    private boolean heldNoteMatches(final NoteButton note, final HeldNoteSound noteSound, final int pitch) {
+        return noteSound.equals(((IHoldableNoteButton) note).getHeldNoteSound())
+                && asScreen().pitchMatches(note, pitch);
     }
 }
