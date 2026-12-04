@@ -20,7 +20,7 @@ public class NoteAnimationController extends AnimationController {
 
 
     @Override
-    protected void animFrame(final double targetTime, final double deltaValue) {
+    protected void animateFrame(final double targetTime, final double deltaValue) {
         // Assuming the shape will always be a square
         if (getAnimTime() > targetTime / 2) {
             dSize += deltaValue * SCALE_FACTOR;
@@ -39,8 +39,8 @@ public class NoteAnimationController extends AnimationController {
     }
 
     @Override
-    protected void resetAnimVars() {
-        super.resetAnimVars();
+    protected void resetAnimation() {
+        super.resetAnimation();
 
         button.setWidth(button.instrumentScreen.getNoteSize());
         button.setHeight(button.instrumentScreen.getNoteSize());
@@ -61,4 +61,17 @@ public class NoteAnimationController extends AnimationController {
      * A tapped note springs back on its own.
      */
     public void playRelease(final boolean isForeign) {}
+
+    /**
+     * @return Whether the note shows as pressed
+     */
+    public boolean isPressed() {
+        return isPlaying();
+    }
+    /**
+     * @return Whether the note stays pressed until released
+     */
+    public boolean isHeld() {
+        return false;
+    }
 }

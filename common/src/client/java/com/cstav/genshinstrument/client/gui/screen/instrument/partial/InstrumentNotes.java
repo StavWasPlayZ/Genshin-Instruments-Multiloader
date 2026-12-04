@@ -25,13 +25,12 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * The note buttons of an instrument, their keys, and their lookups.
- * <p>
- * Every note has a sound slot: its index in the sound arrays given to {@link #setSounds} (tapped notes)
- * and {@link #setHeldSounds} (held notes). Tapped and held notes count their slots separately.
+ * The note buttons of an instrument, their keys and their lookups.
  */
 @Environment(EnvType.CLIENT)
 public class InstrumentNotes implements Iterable<NoteButton> {
+    // Kept in the order the notes were added, so that lookups returning the first match,
+    // widget and focus order, and tests behave the same every run.
     private final List<Entry> entries = new ArrayList<>();
     private final List<NoteButton> notes = new ArrayList<>();
     private final Map<Key, NoteButton> keyMap = new LinkedHashMap<>();

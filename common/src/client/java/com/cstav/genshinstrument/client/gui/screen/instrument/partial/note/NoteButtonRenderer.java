@@ -52,6 +52,8 @@ public class NoteButtonRenderer {
     public final NoteAnimationController noteAnimation;
     public boolean foreignPlaying = false;
     protected final ArrayList<NoteRing> rings = new ArrayList<>();
+    private static final int RING_ADDITION_INTERVAL = 4;
+    private float ringTicksAlive = 0;
 
     protected NoteAnimationController initNoteAnimation() {
         return noteButton.getPlayBehavior().createAnimation(noteButton);
@@ -88,7 +90,7 @@ public class NoteButtonRenderer {
 
 
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
-        noteButton.getPlayBehavior().onRender(this, partialTick);
+        addHeldRings(partialTick);
 
         RenderSystem.enableBlend();
 
@@ -251,21 +253,43 @@ public class NoteButtonRenderer {
     /**
      * Plays the release animation of a note that stays pressed while held
      */
-    public void playRelease() {
+    public void playRelease(final boolean isForeign) {
+        // Don't play release if already released
+        if (!noteAnimation.isHeld())
+            return;
+
+        // In case pressed on top of a foreign/local player;
+        // and local/foreign player is still holding.
+        foreignPlaying = !isForeign;
         noteAnimation.playRelease(foreignPlaying);
     }
 
+    /**
+     * Keeps adding rings while the note is held
+     */
+    private void addHeldRings(final float partialTick) {
+        if (!noteAnimation.isHeld()) {
+            ringTicksAlive = 0;
+            return;
+        }
+
+        ringTicksAlive += partialTick;
+        if (ringTicksAlive > RING_ADDITION_INTERVAL) {
+            addConsecutiveRing();
+            ringTicksAlive = 0;
+        }
+    }
+
     public void addRing() {
-        addRing(false);
+        addRing(new NoteRing(noteButton, foreignPlaying));
     }
     /**
-     * @param isConsecutive Whether the ring follows another one of a held note, shading it slightly
+     * Adds a ring following another one of a held note, shading it slightly
      */
-    public void addRing(final boolean isConsecutive) {
-        final NoteRing ring = isConsecutive
-            ? new HeldNoteRing(noteButton, foreignPlaying, true)
-            : new NoteRing(noteButton, foreignPlaying);
-
+    public void addConsecutiveRing() {
+        addRing(new HeldNoteRing(noteButton, foreignPlaying, true));
+    }
+    private void addRing(final NoteRing ring) {
         rings.add(ring);
         ring.playAnim();
     }

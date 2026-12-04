@@ -1,7 +1,6 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButtonRenderer;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation.NoteAnimationController;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
 import com.cstav.genshinstrument.sound.NoteSound;
@@ -14,7 +13,7 @@ import net.fabricmc.api.Environment;
  * Every note has its own play behavior, so one instrument may mix both.
  */
 @Environment(EnvType.CLIENT)
-public interface NotePlayBehavior {
+public interface INotePlayBehavior {
     /**
      * @return The sound identifying the note
      */
@@ -34,8 +33,6 @@ public interface NotePlayBehavior {
      */
     void release(NoteButton note);
 
-    boolean isPlaying(NoteButton note);
-
 
     /**
      * Shows the note being played by another player, if the event is of this play behavior's kind.
@@ -49,9 +46,4 @@ public interface NotePlayBehavior {
 
 
     NoteAnimationController createAnimation(NoteButton note);
-
-    /**
-     * Called every frame before the note renders
-     */
-    default void onRender(NoteButtonRenderer renderer, float partialTick) {}
 }

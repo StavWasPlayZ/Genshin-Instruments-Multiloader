@@ -1,10 +1,10 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
+import com.cstav.genshinstrument.event.ClientEvents;
 import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
-import com.cstav.genshinstrument.event.ClientEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -14,19 +14,14 @@ import net.minecraft.world.entity.player.Player;
  * Releases the held notes of an instrument when their players stop playing
  */
 @Environment(EnvType.CLIENT)
-public class HeldNotes {
-    private final InstrumentScreen screen;
-
-    public HeldNotes(final InstrumentScreen screen) {
-        this.screen = screen;
-    }
+public final class HeldNotes {
+    private HeldNotes() {}
 
     /**
      * Releases every held sound of the local player, telling the server about it.
      * Called when the instrument closes.
      */
-    public void releaseAll() {
-        final InstrumentNotes notes = screen.notes();
+    public static void releaseAll(final InstrumentNotes notes) {
         if (!notes.hasHeldNotes())
             return;
 
@@ -54,9 +49,9 @@ public class HeldNotes {
      *
      * @see ClientEvents#onOpenStateChanged
      */
-    public void releaseForeign(final HeldNoteSoundInstance sound) {
+    public static void releaseForeign(final InstrumentNotes notes, final HeldNoteSoundInstance sound) {
         // Not found when played on another instrument
-        screen.notes().byHeldSound(sound.heldSoundContainer, sound.notePitch)
+        notes.byHeldSound(sound.heldSoundContainer, sound.notePitch)
             .ifPresent((note) -> note.getPlayBehavior().releaseForeign(note));
     }
 }

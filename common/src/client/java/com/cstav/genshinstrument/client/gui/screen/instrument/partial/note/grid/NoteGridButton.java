@@ -57,18 +57,6 @@ public class NoteGridButton extends NoteButton {
     }
     
 
-    /**
-     * @deprecated Sounds are set through {@link InstrumentNotes#setSounds}
-     */
-    @Deprecated
-    public void updateSoundArr() {
-        final NoteGrid grid = gridInstrument().noteGrid;
-        final NoteSound[] sounds = grid.getNoteSounds();
-
-        setSound(gridInstrument().isSSTI() ? sounds[0]
-            : sounds[posToIndex()]
-        );
-    }
 
     /**
      * @return The position of this button ({@link NoteGridButton#row}, {@link NoteGridButton#column})
@@ -77,17 +65,6 @@ public class NoteGridButton extends NoteButton {
     public int posToIndex() {
         return row + NoteGrid.getFlippedColumn(column, gridInstrument().columns()) * gridInstrument().rows();
     }
-
-    /**
-     * Evaluates the sound at the current position.
-     * Meant for static initialization of sounds.
-     * @param sounds The sound array of the instrument
-     * @see NoteGridButton#posToIndex
-     */
-    protected static NoteSound getSoundFromArr(GridInstrumentScreen gridInstrument, NoteSound[] sounds, int row, int column) {
-        return sounds[row + NoteGrid.getFlippedColumn(column, gridInstrument.columns()) * gridInstrument.rows()];
-    }
-
 
     public Key getKey() {
         return InstrumentKeyMappings.GRID_INSTRUMENT_MAPPINGS[column][row];
@@ -120,4 +97,22 @@ public class NoteGridButton extends NoteButton {
     public int getNoteOffset() {
         return row + column * gridInstrument().rows();
     }
+
+
+    //#region Deprecated
+
+    /**
+     * @deprecated Sounds are set through {@link InstrumentNotes#setSounds}
+     */
+    @Deprecated
+    public void updateSoundArr() {
+        final NoteGrid grid = gridInstrument().noteGrid;
+        final NoteSound[] sounds = grid.getNoteSounds();
+
+        setSound(gridInstrument().isSSTI() ? sounds[0]
+            : sounds[posToIndex()]
+        );
+    }
+
+    //#endregion
 }
