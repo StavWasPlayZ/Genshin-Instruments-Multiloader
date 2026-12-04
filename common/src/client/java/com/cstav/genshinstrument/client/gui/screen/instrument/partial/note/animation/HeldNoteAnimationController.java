@@ -1,8 +1,12 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteRing;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.held.HeldNoteRing;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+
+import java.util.Optional;
 
 /**
  * Animates a note that stays pressed while held
@@ -15,6 +19,9 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     private int pressedCounter = 0;
     private boolean held = false;
     private boolean releasing = false;
+
+    private static final int RING_ADDITION_INTERVAL = 4;
+    private float ringTicksAlive = 0;
 
     public HeldNoteAnimationController(double duration, double targetValue, NoteButton button) {
         super(duration, targetValue, button);
@@ -78,13 +85,42 @@ public class HeldNoteAnimationController extends NoteAnimationController {
      */
     @Override
     public void playRelease(final boolean isForeign) {
+        // Don't play release if already released
+        if (!held)
+            return;
+
+        // In case pressed on top of a foreign/local player
+        // and local/foreign player is still holding:
+        foreign = !isForeign;
+
         pressedCounter = Math.max(0, pressedCounter - 1);
         if (pressedCounter > 0)
             return;
 
         held = false;
         releasing = true;
-        super.play(isForeign);
+        super.play(foreign);
+    }
+
+    /**
+     * Keeps adding rings while the note is held, each following
+     * the previous one and shaded slightly.
+     *
+     * @return A ring to add to the note at this frame, if any
+     */
+    @Override
+    public Optional<NoteRing> ringForFrame(final float partialTick) {
+        if (!held) {
+            ringTicksAlive = 0;
+            return Optional.empty();
+        }
+
+        ringTicksAlive += partialTick;
+        if (ringTicksAlive <= RING_ADDITION_INTERVAL)
+            return Optional.empty();
+
+        ringTicksAlive = 0;
+        return Optional.of(new HeldNoteRing(button, foreign, true));
     }
 
     @Override
