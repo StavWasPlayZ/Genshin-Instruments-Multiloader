@@ -21,3 +21,7 @@ build
 # other
 eclipse
 run
+
+# extra dev run dirs (test runs)
+run-*
+run[0-9]*
