@@ -7,7 +7,7 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.NotePlayBehavior;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.INotePlayBehavior;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.TapPlayBehavior;
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
@@ -49,7 +49,7 @@ public abstract class NoteButton extends AbstractButton {
     public final InstrumentScreen instrumentScreen;
     protected final Minecraft minecraft = Minecraft.getInstance();
     
-    private NotePlayBehavior playBehavior;
+    private INotePlayBehavior playBehavior;
     private NoteLabelSupplier labelSupplier;
 
     protected NoteButtonRenderer noteRenderer;
@@ -93,13 +93,13 @@ public abstract class NoteButton extends AbstractButton {
     /**
      * @return How this note sounds; tapped by default
      */
-    public NotePlayBehavior getPlayBehavior() {
+    public INotePlayBehavior getPlayBehavior() {
         return playBehavior;
     }
     /**
      * Changes how this note sounds. Must be set before {@link #init()}.
      */
-    public void setPlayBehavior(final NotePlayBehavior playBehavior) {
+    public void setPlayBehavior(final INotePlayBehavior playBehavior) {
         this.playBehavior = playBehavior;
     }
 
@@ -190,7 +190,7 @@ public abstract class NoteButton extends AbstractButton {
         return LabelUtil.getNoteName(instrumentScreen.transposition().getPitch(), instrumentScreen.noteLayout(), getNoteOffset());
     }
     /**
-     * Defines the offset of this note relative to the this screen's {@link InstrumentScreen#noteLayout() note layout}
+     * Defines the offset of this note relative to this screen's {@link InstrumentScreen#noteLayout() note layout}
      */
     public abstract int getNoteOffset();
 
@@ -202,7 +202,7 @@ public abstract class NoteButton extends AbstractButton {
     }
 
     public boolean isPlaying() {
-        return playBehavior.isPlaying(this);
+        return (noteRenderer != null) && noteRenderer.noteAnimation.isPressed();
     }
 
 
@@ -273,6 +273,11 @@ public abstract class NoteButton extends AbstractButton {
     public void playNoteAnimation(final boolean isForeign) {
         if (instrumentScreen.instrumentRenders()) {
             noteRenderer.playNoteAnimation(isForeign);
+        }
+    }
+    public void playReleaseAnimation(final boolean isForeign) {
+        if (instrumentScreen.instrumentRenders()) {
+            noteRenderer.playRelease(isForeign);
         }
     }
 

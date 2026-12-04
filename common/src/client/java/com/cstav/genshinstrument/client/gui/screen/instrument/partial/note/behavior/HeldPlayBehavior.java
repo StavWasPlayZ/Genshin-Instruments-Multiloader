@@ -18,21 +18,15 @@ import com.cstav.genshinstrument.sound.held.InitiatorID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A note whose sound is held until the note is released
  */
 @Environment(EnvType.CLIENT)
-public class HeldPlayBehavior implements NotePlayBehavior {
-    private static final int RING_ADDITION_INTERVAL = 4;
-
+public class HeldPlayBehavior implements INotePlayBehavior {
     private HeldNoteSound heldSound;
-    private boolean held = false;
-    /**
-     * The number of attack animations not yet released
-     */
-    private int pressedCounter = 0;
-    private float ringTimeAlive = 0;
 
     public HeldPlayBehavior(final HeldNoteSound heldSound) {
         this.heldSound = heldSound;
@@ -58,13 +52,6 @@ public class HeldPlayBehavior implements NotePlayBehavior {
         GInstrumentMod.LOGGER.warn("Attempted to set the sound of a held note button; ignoring");
     }
 
-    public boolean isHeld() {
-        return held;
-    }
-    public void setHeld(final boolean held) {
-        this.held = held;
-    }
-
     /**
      * @return The held sound of the given attack sound. It may be another note's,
      * as MIDI overflow plays the lowest/highest note's sound.
@@ -79,14 +66,12 @@ public class HeldPlayBehavior implements NotePlayBehavior {
 
     @Override
     public void playLocally(final NoteButton note, final NoteSound sound, final int pitch) {
-        playAttackAnimation(note, false);
-
         final InstrumentScreen screen = note.instrumentScreen;
         toHeldSound(note, sound).startPlaying(pitch, screen.volume(), screen.getInstrumentId());
     }
     @Override
     public void sendPlayPacket(final NoteButton note, final NoteSound sound, final int pitch) {
-        sendPacket(note, toHeldSound(note, sound), pitch, HeldSoundPhase.ATTACK);
+        sendHeldNotePacket(note, toHeldSound(note, sound), pitch, HeldSoundPhase.ATTACK);
     }
 
     @Override
@@ -103,59 +88,51 @@ public class HeldPlayBehavior implements NotePlayBehavior {
     public void release(final NoteButton note, final int notePitch, final boolean targetPitch, final HeldNoteSound heldSound) {
         note.unlockInput();
 
-        final InitiatorID initiatorId = InitiatorID.fromEntity(Minecraft.getInstance().player);
-
         if (targetPitch) {
-            HeldNoteSounds.release(initiatorId, heldSound, notePitch);
-            sendPacket(note, heldSound, notePitch, HeldSoundPhase.RELEASE);
+            releaseSounds(note, notePitch, heldSound);
         } else {
-            HeldNoteSounds.release(initiatorId, heldSound).stream()
-                .map((soundInstance) -> soundInstance.notePitch)
-                .distinct()
-                .forEach((instPitch) -> sendPacket(note, heldSound, instPitch, HeldSoundPhase.RELEASE));
+            releaseSounds(note, heldSound);
         }
 
-        playReleaseAnimation(note, false);
+        note.playReleaseAnimation(false);
     }
 
-    protected void sendPacket(final NoteButton note, final HeldNoteSound sound, final int pitch, final HeldSoundPhase phase) {
+    private void releaseSounds(final NoteButton note, final int notePitch, final HeldNoteSound heldSound) {
+        final InitiatorID initiatorId = localInitiatorId();
+        if (initiatorId == null)
+            return;
+
+        HeldNoteSounds.release(initiatorId, heldSound, notePitch);
+        sendHeldNotePacket(note, heldSound, notePitch, HeldSoundPhase.RELEASE);
+    }
+    private void releaseSounds(final NoteButton note, final HeldNoteSound heldSound) {
+        final InitiatorID initiatorId = localInitiatorId();
+        if (initiatorId == null)
+            return;
+
+        HeldNoteSounds.release(initiatorId, heldSound).stream()
+            .map((soundInstance) -> soundInstance.notePitch)
+            .distinct()
+            .forEach((instPitch) -> sendHeldNotePacket(note, heldSound, instPitch, HeldSoundPhase.RELEASE));
+    }
+
+    /**
+     * @return The local player's initiator ID, or null if they already left the world;
+     * in that case, ClientEvents#onLevelUnload releases all held sounds
+     */
+    private static @Nullable InitiatorID localInitiatorId() {
+        final Player player = Minecraft.getInstance().player;
+        return (player == null) ? null : InitiatorID.fromEntity(player);
+    }
+
+    protected void sendHeldNotePacket(final NoteButton note,
+                                      final HeldNoteSound sound,
+                                      final int pitch,
+                                      final HeldSoundPhase phase) {
         GIPacketHandler.sendToServer(new C2SHeldNoteSoundPacket(
             sound, note.getSoundMetadata(pitch),
             phase
         ));
-    }
-
-
-    @Override
-    public boolean isPlaying(final NoteButton note) {
-        return held;
-    }
-
-    public void playAttackAnimation(final NoteButton note, final boolean isForeign) {
-        pressedCounter++;
-        held = true;
-        note.getRenderer().playNoteAnimation(isForeign);
-    }
-    public void playReleaseAnimation(final NoteButton note, final boolean isForeign) {
-        pressedCounter = Math.max(0, pressedCounter - 1);
-
-        final NoteButtonRenderer renderer = note.getRenderer();
-        // In case pressed on top of a foreign/local player;
-        // and local/foreign player is still holding.
-        renderer.foreignPlaying = !isForeign;
-
-        if (!releaseAnimationPlayable())
-            return;
-
-        held = false;
-        renderer.playRelease();
-    }
-
-    /**
-     * @return Whether no other press is still holding the note
-     */
-    public boolean releaseAnimationPlayable() {
-        return pressedCounter == 0;
     }
 
 
@@ -167,15 +144,11 @@ public class HeldPlayBehavior implements NotePlayBehavior {
         if (e.phase == HeldSoundPhase.RELEASE)
             return;
 
-        playAttackAnimation(note, true);
+        note.playNoteAnimation(true);
     }
     @Override
     public void releaseForeign(final NoteButton note) {
-        // Don't play release if already released
-        if (!held)
-            return;
-
-        playReleaseAnimation(note, true);
+        note.playReleaseAnimation(true);
     }
 
 
@@ -187,22 +160,5 @@ public class HeldPlayBehavior implements NotePlayBehavior {
             NoteButtonRenderer.NOTE_DUR / 2, NoteButtonRenderer.NOTE_TARGET_VAL / 2,
             note
         );
-    }
-
-    /**
-     * Keeps adding rings while the note is held
-     */
-    @Override
-    public void onRender(final NoteButtonRenderer renderer, final float partialTick) {
-        if (!held) {
-            ringTimeAlive = 0;
-            return;
-        }
-
-        ringTimeAlive += partialTick;
-        if (ringTimeAlive > RING_ADDITION_INTERVAL) {
-            renderer.addRing(true);
-            ringTimeAlive = 0;
-        }
     }
 }

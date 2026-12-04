@@ -15,7 +15,7 @@ import net.fabricmc.api.Environment;
  * A note that plays its sound once per press
  */
 @Environment(EnvType.CLIENT)
-public class TapPlayBehavior implements NotePlayBehavior {
+public class TapPlayBehavior implements INotePlayBehavior {
     private NoteSound sound;
 
     public TapPlayBehavior(final NoteSound sound) {
@@ -44,11 +44,6 @@ public class TapPlayBehavior implements NotePlayBehavior {
     @Override
     public void release(final NoteButton note) {
         note.unlockInput();
-    }
-
-    @Override
-    public boolean isPlaying(final NoteButton note) {
-        return note.getRenderer().noteAnimation.isPlaying();
     }
 
 

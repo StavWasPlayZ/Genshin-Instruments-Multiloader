@@ -8,11 +8,11 @@ import net.fabricmc.api.Environment;
  * The values an instrument screen starts with
  */
 @Environment(EnvType.CLIENT)
-public interface InstrumentDefaults {
+public interface IInstrumentDefaults {
     /**
      * Read from the client configs
      */
-    InstrumentDefaults CONFIGS = new InstrumentDefaults() {
+    IInstrumentDefaults CONFIGS = new IInstrumentDefaults() {
         @Override
         public int pitch() {
             return ModClientConfigs.PITCH.get();

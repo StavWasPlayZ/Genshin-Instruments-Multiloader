@@ -156,7 +156,7 @@ class InstrumentNotesTest {
 
 
     private static class TestScreen extends InstrumentScreen {
-        private static final InstrumentDefaults DEFAULTS = new InstrumentDefaults() {
+        private static final IInstrumentDefaults DEFAULTS = new IInstrumentDefaults() {
             @Override
             public int pitch() {
                 return 0;
@@ -180,12 +180,17 @@ class InstrumentNotesTest {
         }
 
         @Override
+        protected IInstrumentLayout createLayout() {
+            return (screen) -> 0;
+        }
+
+        @Override
         public int getNoteSize() {
             return 10;
         }
 
         @Override
-        protected InstrumentOptionsScreen initInstrumentOptionsScreen() {
+        protected InstrumentOptionsScreen createOptionsScreen() {
             return null;
         }
     }

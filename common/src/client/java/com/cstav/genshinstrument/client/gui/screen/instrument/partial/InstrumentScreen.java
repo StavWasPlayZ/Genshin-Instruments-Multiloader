@@ -9,6 +9,7 @@ import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.Ab
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.widget.IconToggleButton;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
+import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
 import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
@@ -16,6 +17,7 @@ import com.cstav.genshinstrument.networking.packet.instrument.c2s.CloseInstrumen
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.mojang.blaze3d.platform.InputConstants.Key;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -28,6 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
+import java.awt.Color;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -54,15 +57,14 @@ public abstract class InstrumentScreen extends Screen {
     
 
     private final ResourceLocation instrumentId;
-    private final InstrumentDefaults defaults;
+    private final IInstrumentDefaults defaults;
 
     private InstrumentResources resources;
     private final Transposition transposition;
 
     private final InstrumentNotes notes = new InstrumentNotes();
     private boolean notesAdded = false;
-    private final HeldNotes heldNotes;
-    private final SharedScreen sharedScreen;
+    private IInstrumentLayout layout;
 
     /**
      * @return The textures and theme of this instrument
@@ -89,33 +91,11 @@ public abstract class InstrumentScreen extends Screen {
         return transposition;
     }
     /**
-     * Creates the pitch of this instrument, defaulting to the {@link InstrumentDefaults#pitch() default pitch}.
+     * Creates the pitch of this instrument, defaulting to the {@link IInstrumentDefaults#pitch() default pitch}.
      * Called during construction.
      */
     protected Transposition createTransposition() {
         return new Transposition(defaults::pitch);
-    }
-
-    /**
-     * @deprecated Use {@link Transposition#getPitch()} of {@link #transposition()}
-     */
-    @Deprecated
-    public int getPitch() {
-        return transposition.getPitch();
-    }
-    /**
-     * @deprecated Use {@link Transposition#setPitch(int)} of {@link #transposition()}
-     */
-    @Deprecated
-    public void setPitch(final int pitch) {
-        transposition.setPitch(pitch);
-    }
-    /**
-     * @deprecated Use {@link Transposition#resetPitch()} of {@link #transposition()}
-     */
-    @Deprecated
-    public void resetPitch() {
-        transposition.resetPitch();
     }
 
 
@@ -157,25 +137,21 @@ public abstract class InstrumentScreen extends Screen {
     protected abstract void addNotes(NoteFactory notes);
 
     /**
-     * @return Releases the held notes of this instrument
+     * @return The layout placing the notes of this instrument
      */
-    public HeldNotes heldNotes() {
-        return heldNotes;
-    }
-    /**
-     * @return Shows the notes other players play on this instrument
-     */
-    public SharedScreen sharedScreen() {
-        return sharedScreen;
-    }
+    public IInstrumentLayout layout() {
+        if (layout == null) {
+            layout = createLayout();
+        }
 
-    /**
-     * @deprecated Use {@link InstrumentNotes#setSounds(NoteSound[])} of {@link #notes()}
-     */
-    @Deprecated
-    public void setNoteSounds(final NoteSound[] sounds) {
-        notes().setSounds(sounds);
+        return layout;
     }
+    /**
+     * Creates the layout placing the notes of this instrument.
+     * Called once, upon first use.
+     */
+    protected abstract IInstrumentLayout createLayout();
+
 
     private NoteLabelSupplier noteLabelSupplier;
     /**
@@ -196,18 +172,12 @@ public abstract class InstrumentScreen extends Screen {
         return instrumentId;
     }
 
-    /**
-     * @deprecated Use {@link InstrumentResources#themeLoader()} of {@link #resources()}.
-     * To change it, override {@link #createResources()}.
-     */
-    @Deprecated
-    public InstrumentThemeLoader getThemeLoader() {
-        return (resources != null)
-            ? resources.themeLoader()
-            : InstrumentThemeLoader.of(getInstrumentId());
-    }
 
-    protected abstract InstrumentOptionsScreen initInstrumentOptionsScreen();
+    /**
+     * Creates the options screen of this instrument.
+     * Called during construction.
+     */
+    protected abstract InstrumentOptionsScreen createOptionsScreen();
 
 
     /**
@@ -246,10 +216,10 @@ public abstract class InstrumentScreen extends Screen {
 
     public final InstrumentMidiReceiver midiReceiver;
     /**
-     * Initiates the MIDI handler of this instrument.
-     * Override to implement MIDI support.
+     * Creates the MIDI handler of this instrument, or null for no MIDI support.
+     * Called during construction.
      */
-    public InstrumentMidiReceiver initMidiReceiver() {
+    protected InstrumentMidiReceiver createMidiReceiver() {
         return null;
     }
 
@@ -261,128 +231,23 @@ public abstract class InstrumentScreen extends Screen {
     }
 
 
-    /**
-     * @deprecated Use {@link InstrumentNotes#find(Optional, NoteSound, int)} of {@link #notes()}
-     */
-    @Deprecated
-    public NoteButton getNoteButton(Optional<NoteButtonIdentifier> noteIdentifier,
-            NoteSound noteSound, int pitch) throws NoSuchElementException {
-        return orThrow(notes().find(noteIdentifier, noteSound, pitch));
-    }
-    /**
-     * @deprecated Use {@link InstrumentNotes#byIdentifier(NoteButtonIdentifier)} of {@link #notes()}
-     */
-    @Deprecated
-    public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
-        return orThrow(notes().byIdentifier(noteIdentifier));
-    }
-    /**
-     * @deprecated Use {@link InstrumentNotes#bySound(NoteSound, int)} of {@link #notes()}
-     */
-    @Deprecated
-    public NoteButton getNoteButton(final NoteSound noteSound, final int pitch) {
-        return orThrow(notes().bySound(noteSound, pitch));
-    }
-    /**
-     * @deprecated Use {@link InstrumentNotes#find(Predicate)} of {@link #notes()}
-     */
-    @Deprecated
-    protected NoteButton findNoteButton(final Predicate<NoteButton> matcher) {
-        return orThrow(notes().find(matcher));
-    }
-    private NoteButton orThrow(final Optional<NoteButton> note) {
-        return note.orElseThrow(() ->
-            new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier")
-        );
-    }
-
-    /**
-     * @deprecated Use {@link InstrumentNotes#keyMap()} of {@link #notes()}
-     */
-    @Deprecated
-    public Map<Key, NoteButton> noteMap() {
-        return notes().keyMap();
-    }
-    /**
-     * @deprecated Use {@link #notes()}
-     */
-    @Deprecated
-    public Iterable<NoteButton> notesIterable() {
-        return notes();
-    }
-
-    /**
-     * @deprecated Use {@link InstrumentResources#getGlobalRootPath()}
-     */
-    @Deprecated
-    public static String getGlobalRootPath() {
-        return InstrumentResources.getGlobalRootPath();
-    }
-    /**
-     * @deprecated Use {@link InstrumentResources#getResourceFromGlob(String)} of {@link #resources()}
-     */
-    @Deprecated
-    public ResourceLocation getResourceFromGlob(final String path) {
-        return resources().getResourceFromGlob(path);
-    }
-    /**
-     * @deprecated Use {@link InstrumentResources#getInternalResourceFromGlob(String)}
-     */
-    @Deprecated
-    public static ResourceLocation getInternalResourceFromGlob(final String path) {
-        return InstrumentResources.getInternalResourceFromGlob(path);
-    }
-    /**
-     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(ResourceLocation)}
-     */
-    @Deprecated
-    public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {
-        return InstrumentResources.getInstrumentRootPath(instrumentId);
-    }
-
-    /**
-     * @deprecated Use {@link InstrumentResources#sourceId()} of {@link #resources()}.
-     * To change it, override {@link #createResources()}.
-     */
-    @Deprecated
-    public ResourceLocation getSourcePath() {
-        return (resources != null)
-            ? resources.sourceId()
-            : getThemeLoader().subjectInstrumentId;
-    }
-
     public String getModId() {
         return getInstrumentId().getNamespace();
     }
 
-    /**
-     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String, boolean)} of {@link #resources()}
-     */
-    @Deprecated
-    public ResourceLocation getResourceFromRoot(final String path, final boolean considerGlobal) {
-        return resources().getResourceFromRoot(path, considerGlobal);
-    }
-    /**
-     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String)} of {@link #resources()}
-     */
-    @Deprecated
-    public ResourceLocation getResourceFromRoot(final String path) {
-        return resources().getResourceFromRoot(path);
-    }
 
-
-    public final InstrumentOptionsScreen optionsScreen = initInstrumentOptionsScreen();
+    public final InstrumentOptionsScreen optionsScreen = createOptionsScreen();
 
     /**
      * @param instrumentId The ID of this instrument
      */
     protected InstrumentScreen(final ResourceLocation instrumentId) {
-        this(instrumentId, InstrumentDefaults.CONFIGS);
+        this(instrumentId, IInstrumentDefaults.CONFIGS);
     }
     /**
      * @param defaults The values this instrument starts with
      */
-    protected InstrumentScreen(final ResourceLocation instrumentId, final InstrumentDefaults defaults) {
+    protected InstrumentScreen(final ResourceLocation instrumentId, final IInstrumentDefaults defaults) {
         super(CommonComponents.EMPTY);
         this.instrumentId = instrumentId;
         this.defaults = defaults;
@@ -392,18 +257,7 @@ public abstract class InstrumentScreen extends Screen {
         transposition = createTransposition();
         transposition.addListener((t) -> notes().setPitch(t.getPitch()));
 
-        heldNotes = new HeldNotes(this);
-        sharedScreen = new SharedScreen(this);
-
-        midiReceiver = initMidiReceiver();
-    }
-    /**
-     * @deprecated Pass the instrument ID to {@link #InstrumentScreen(ResourceLocation)}
-     * instead of overriding {@link #getInstrumentId()}
-     */
-    @Deprecated
-    public InstrumentScreen() {
-        this(null);
+        midiReceiver = createMidiReceiver();
     }
 
 
@@ -411,6 +265,13 @@ public abstract class InstrumentScreen extends Screen {
 
     @Override
     protected void init() {
+        final int optionsButtonY = layout().arrange(this);
+        notes().forEach((note) -> {
+            addRenderableWidget(note);
+            note.init();
+        });
+        initOptionsButton(optionsButtonY);
+
         transposition.resetPitch();
         optionsScreen.init(Minecraft.getInstance(), width, height);
 
@@ -464,22 +325,6 @@ public abstract class InstrumentScreen extends Screen {
 
 
     /**
-     * @deprecated Use {@link SharedScreen#play(InstrumentPlayedEventArgs)} of {@link #sharedScreen()}
-     */
-    @Deprecated
-    public void foreignPlay(final InstrumentPlayedEventArgs<?> event) {
-        sharedScreen.play(event);
-    }
-    /**
-     * @deprecated Use {@link SharedScreen#findNote(InstrumentPlayedEventArgs, NoteSound)} of {@link #sharedScreen()}
-     */
-    @Deprecated
-    protected Optional<NoteButton> findForeignNoteButton(final InstrumentPlayedEventArgs<?> event, final NoteSound sound) {
-        return sharedScreen.findNote(event, sound);
-    }
-
-
-    /**
      * @return True whether this instrument's GUI
      * is to be rendered
      */
@@ -512,6 +357,16 @@ public abstract class InstrumentScreen extends Screen {
         renderInstrument(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
     public void renderInstrument(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        if (ModClientConfigs.RENDER_BACKGROUND.get()) {
+            RenderSystem.enableBlend();
+
+            ClientUtil.setShaderColor(Color.WHITE, .6f);
+            layout().renderBackground(this, pGuiGraphics);
+            ClientUtil.resetShaderColor();
+
+            RenderSystem.disableBlend();
+        }
+
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
@@ -549,35 +404,6 @@ public abstract class InstrumentScreen extends Screen {
         return super.keyReleased(pKeyCode, pScanCode, pModifiers);
     }
 
-    /**
-     * @deprecated Use {@link Transposition#transposeUp()} of {@link #transposition()}
-     */
-    @Deprecated
-    public void transposeUp() {
-        transposition.transposeUp();
-    }
-    /**
-     * @deprecated Use {@link Transposition#transposeDown()} of {@link #transposition()}
-     */
-    @Deprecated
-    public void transposeDown() {
-        transposition.transposeDown();
-    }
-    /**
-     * @deprecated Use {@link Transposition#resetTransposition()} of {@link #transposition()}
-     */
-    @Deprecated
-    public void resetTransposition() {
-        transposition.resetTransposition();
-    }
-    /**
-     * @deprecated Use {@link Transposition#isTransposed()} of {@link #transposition()}
-     */
-    @Deprecated
-    public boolean isTransposed() {
-        return transposition.isTransposed();
-    }
-
 
     /**
      * @return {@code true} if the given key is being used by this instrument.
@@ -594,13 +420,6 @@ public abstract class InstrumentScreen extends Screen {
         return super.mouseReleased(pMouseX, pMouseY, pButton);
     }
 
-    /**
-     * @deprecated Use {@link InstrumentNotes#byKey(int)} of {@link #notes()}
-     */
-    @Deprecated
-    public NoteButton getNoteByKey(final int keyCode) {
-        return notes().byKey(keyCode).orElse(null);
-    }
     /**
      * Unlocks any focused {@link NoteButton}s
      */
@@ -641,7 +460,7 @@ public abstract class InstrumentScreen extends Screen {
         onClose(true);
     }
     public void onClose(final boolean notify) {
-        heldNotes.releaseAll();
+        HeldNotes.releaseAll(notes());
 
         if (!closed) {
             if (notify) {
@@ -708,4 +527,232 @@ public abstract class InstrumentScreen extends Screen {
         return false;
     }
 
+
+    //#region Deprecated
+
+    /**
+     * @deprecated Use {@link Transposition#getPitch()} of {@link #transposition()}
+     */
+    @Deprecated
+    public int getPitch() {
+        return transposition.getPitch();
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#setPitch(int)} of {@link #transposition()}
+     */
+    @Deprecated
+    public void setPitch(final int pitch) {
+        transposition.setPitch(pitch);
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#resetPitch()} of {@link #transposition()}
+     */
+    @Deprecated
+    public void resetPitch() {
+        transposition.resetPitch();
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#setSounds(NoteSound[])} of {@link #notes()}
+     */
+    @Deprecated
+    public void setNoteSounds(final NoteSound[] sounds) {
+        notes().setSounds(sounds);
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#themeLoader()} of {@link #resources()}.
+     * To change it, override {@link #createResources()}.
+     */
+    @Deprecated
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    public InstrumentThemeLoader getThemeLoader() {
+        return (resources != null)
+            ? resources.themeLoader()
+            : InstrumentThemeLoader.of(getInstrumentId());
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#find(Optional, NoteSound, int)} of {@link #notes()}
+     */
+    @Deprecated
+    public NoteButton getNoteButton(Optional<NoteButtonIdentifier> noteIdentifier,
+            NoteSound noteSound, int pitch) throws NoSuchElementException {
+        return orThrow(notes().find(noteIdentifier, noteSound, pitch));
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#byIdentifier(NoteButtonIdentifier)} of {@link #notes()}
+     */
+    @Deprecated
+    public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
+        return orThrow(notes().byIdentifier(noteIdentifier));
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#bySound(NoteSound, int)} of {@link #notes()}
+     */
+    @Deprecated
+    public NoteButton getNoteButton(final NoteSound noteSound, final int pitch) {
+        return orThrow(notes().bySound(noteSound, pitch));
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#find(Predicate)} of {@link #notes()}
+     */
+    @Deprecated
+    protected NoteButton findNoteButton(final Predicate<NoteButton> matcher) {
+        return orThrow(notes().find(matcher));
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#keyMap()} of {@link #notes()}
+     */
+    @Deprecated
+    public Map<Key, NoteButton> noteMap() {
+        return notes().keyMap();
+    }
+
+    /**
+     * @deprecated Use {@link #notes()}
+     */
+    @Deprecated
+    public Iterable<NoteButton> notesIterable() {
+        return notes();
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#getGlobalRootPath()}
+     */
+    @Deprecated
+    public static String getGlobalRootPath() {
+        return InstrumentResources.getGlobalRootPath();
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#getResourceFromGlob(String)} of {@link #resources()}
+     */
+    @Deprecated
+    public ResourceLocation getResourceFromGlob(final String path) {
+        return resources().getResourceFromGlob(path);
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#getInternalResourceFromGlob(String)}
+     */
+    @Deprecated
+    public static ResourceLocation getInternalResourceFromGlob(final String path) {
+        return InstrumentResources.getInternalResourceFromGlob(path);
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(ResourceLocation)}
+     */
+    @Deprecated
+    public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {
+        return InstrumentResources.getInstrumentRootPath(instrumentId);
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#sourceId()} of {@link #resources()}.
+     * To change it, override {@link #createResources()}.
+     */
+    @Deprecated
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    public ResourceLocation getSourcePath() {
+        return (resources != null)
+            ? resources.sourceId()
+            : getThemeLoader().subjectInstrumentId;
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String, boolean)} of {@link #resources()}
+     */
+    @Deprecated
+    public ResourceLocation getResourceFromRoot(final String path, final boolean considerGlobal) {
+        return resources().getResourceFromRoot(path, considerGlobal);
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String)} of {@link #resources()}
+     */
+    @Deprecated
+    public ResourceLocation getResourceFromRoot(final String path) {
+        return resources().getResourceFromRoot(path);
+    }
+
+    /**
+     * @deprecated Pass the instrument ID to {@link #InstrumentScreen(ResourceLocation)}
+     * instead of overriding {@link #getInstrumentId()}
+     */
+    @Deprecated
+    public InstrumentScreen() {
+        this(null);
+    }
+
+    /**
+     * @deprecated Use {@link SharedScreen#play(InstrumentNotes, InstrumentPlayedEventArgs)}
+     */
+    @Deprecated
+    public void foreignPlay(final InstrumentPlayedEventArgs<?> event) {
+        SharedScreen.play(notes(), event);
+    }
+
+    /**
+     * @deprecated Use {@link SharedScreen#findNote(InstrumentNotes, InstrumentPlayedEventArgs, NoteSound)}
+     */
+    @Deprecated
+    protected Optional<NoteButton> findForeignNoteButton(final InstrumentPlayedEventArgs<?> event, final NoteSound sound) {
+        return SharedScreen.findNote(notes(), event, sound);
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#transposeUp()} of {@link #transposition()}
+     */
+    @Deprecated
+    public void transposeUp() {
+        transposition.transposeUp();
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#transposeDown()} of {@link #transposition()}
+     */
+    @Deprecated
+    public void transposeDown() {
+        transposition.transposeDown();
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#resetTransposition()} of {@link #transposition()}
+     */
+    @Deprecated
+    public void resetTransposition() {
+        transposition.resetTransposition();
+    }
+
+    /**
+     * @deprecated Use {@link Transposition#isTransposed()} of {@link #transposition()}
+     */
+    @Deprecated
+    public boolean isTransposed() {
+        return transposition.isTransposed();
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#byKey(int)} of {@link #notes()}
+     */
+    @Deprecated
+    public NoteButton getNoteByKey(final int keyCode) {
+        return notes().byKey(keyCode).orElse(null);
+    }
+
+    private NoteButton orThrow(final Optional<NoteButton> note) {
+        return note.orElseThrow(() ->
+            new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier")
+        );
+    }
+
+    //#endregion
 }
