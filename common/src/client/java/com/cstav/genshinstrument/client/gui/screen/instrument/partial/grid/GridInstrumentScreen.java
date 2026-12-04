@@ -2,29 +2,21 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid;
 
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Transposition;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid.NoteGridButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
-import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
-import com.cstav.genshinstrument.client.util.ClientUtil;
-import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
-import com.mojang.blaze3d.platform.InputConstants.Key;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.layouts.AbstractLayout;
+import net.minecraft.resources.ResourceLocation;
 
-import java.awt.*;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.function.Consumer;
 
 @Environment(EnvType.CLIENT)
 public abstract class GridInstrumentScreen extends InstrumentScreen {
@@ -33,7 +25,13 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     public static final int DEF_ROWS = NoteSoundRegistrar.DEF_ROWS, DEF_COLUMNS = NoteSoundRegistrar.DEF_COLUMNS,
         CLEF_WIDTH = 26, CLEF_HEIGHT = 52;
 
-    protected AbstractLayout grid;
+
+    /**
+     * @param instrumentId The ID of this instrument
+     */
+    protected GridInstrumentScreen(final ResourceLocation instrumentId) {
+        super(instrumentId);
+    }
 
 
     public int columns() {
@@ -44,88 +42,35 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     }
 
     /**
-     * <p>Gets the sound array used by this instrument.
-     * Its length must be equal to this Note Grid's {@code row*column}.</p>
-     * Each sound is used on press by the their index on the grid.
-     * @return The array of sounds used by this instruments.
+     * Fills the note grid with the {@link #getInitSounds() initial sounds}.
+     * Override to use {@link NoteFactory#grid} or {@link NoteFactory#heldGrid} directly.
      */
-    public abstract NoteSound[] getInitSounds();
-
     @Override
-    public void setNoteSounds(NoteSound[] sounds) {
-        noteGrid.setNoteSounds(sounds);
+    protected void addNotes(final NoteFactory notes) {
+        notes.grid(getInitSounds());
     }
 
 
     /**
      * <p>
      * An SSTI instrument is a Singular Sound-Type Instrument, such that
-     * only the <b>first</b> note in {@link GridInstrumentScreen#getInitSounds} will get used.
+     * only the <b>first</b> sound given to {@link NoteFactory#grid} will get used.
      * </p><p>
      * Notes will start with the {@link NoteSound#MIN_PITCH set minimum pitch},
      * and increment their pitch up by 1 for every new instance.
      * </p>
-     * This behaviour can be changed by overriding {@link GridInstrumentScreen#initNoteGrid}.
+     * This behaviour can be changed by overriding {@link GridInstrumentScreen#createLayout}.
      */
     public boolean isSSTI() {
         return false;
     }
 
-    @Override
-    public void setPitch(int pitch) {
-        if (!isSSTI()) {
-            super.setPitch(pitch);
-        }
-    }
-
-    @Override
-    protected void initPitch(Consumer<Integer> pitchConsumer) {
-        if (!isSSTI()) {
-            super.initPitch(pitchConsumer);
-        }
-    }
-
-
-    @Override
-    protected boolean identifyByPitch() {
-        return isSSTI();
-    }
-
     /**
-     * <p>
-     * If the given identifier is of type {@link NoteGridButtonIdentifier},
-     * uses the optimal method to obtain the described {@link NoteButton}.
-     * </p>
-     * Otherwise, uses {@link InstrumentScreen#getNoteButton the regular linear method}.
-     * @return The {@link NoteButton} as described by the given identifier
+     * SSTI notes carry their own pitch, so their pitch is fixed
      */
     @Override
-    public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException, NoSuchElementException {
-        if (!(noteIdentifier instanceof NoteGridButtonIdentifier))
-            return super.getNoteButton(noteIdentifier);
-
-        return getNoteButton((NoteGridButtonIdentifier)noteIdentifier);
-    }
-    /**
-     * Gets a {@link NoteButton} based on the location of the note as described by the given identifier.
-     */
-    public NoteButton getNoteButton(final NoteGridButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException {
-        return getNoteButton(noteIdentifier.row, noteGrid.getFlippedColumn(noteIdentifier.column));
-    }
-
-    public NoteButton getNoteButton(final int row, final int column) throws IndexOutOfBoundsException {
-        return noteGrid.getNoteButton(row, column);
-    }
-
-    /**
-     * Retrieves the MIDI note that corresponds with
-     * note button at position {@code note}.
-     * Starts from bottom-left corner (0, 0).
-     * @param note The MIDI note to fetch
-     * @return The corresponding note button
-     */
-    public NoteButton getNoteButtonByMIDINote(final int note) {
-        return getNoteButton(note % rows(), note / rows());
+    protected Transposition createTransposition() {
+        return isSSTI() ? Transposition.fixed() : super.createTransposition();
     }
 
 
@@ -148,27 +93,25 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
 
     
 
-    // Abstract implementations
     /**
-     * Initializes a new Note Grid to be paired with this instrument
-     * @return The new Note Grid
+     * Creates the note grid of this instrument.
+     * An SSTI instrument's notes start from the {@link NoteSound#MIN_PITCH minimum pitch}.
      */
-    public NoteGrid initNoteGrid() {
+    @Override
+    protected NoteGrid createLayout() {
         return isSSTI()
             ? new NoteGrid(this, NoteSound.MIN_PITCH)
             : new NoteGrid(this);
     }
-
-    public final NoteGrid noteGrid = initNoteGrid();
-    
-    private final Map<Key, NoteButton> noteMap = noteGrid.genKeyboardMap(InstrumentKeyMappings.GRID_INSTRUMENT_MAPPINGS);
     @Override
-    public Map<Key, NoteButton> noteMap() {
-        return noteMap;
+    public NoteGrid layout() {
+        return (NoteGrid) super.layout();
     }
 
+    public final NoteGrid noteGrid = layout();
+
     @Override
-    protected InstrumentOptionsScreen initInstrumentOptionsScreen() {
+    protected InstrumentOptionsScreen createOptionsScreen() {
         return new GridInstrumentOptionsScreen(this);
     }
 
@@ -176,91 +119,67 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     public String[] noteLayout() {
         return NOTE_LAYOUT;
     }
-    
-
-    @Override
-    protected void init() {
-        grid = noteGrid.initNoteGridLayout(.9f, width, height);
-        grid.visitWidgets(this::addRenderableWidget);
-        
-        initOptionsButton(grid.getY() - 15);
-        super.init();
-    }
 
 
     @Override
-    public void renderInstrument(GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
-        if (ModClientConfigs.RENDER_BACKGROUND.get()) {
-            RenderSystem.enableBlend();
-
-            ClientUtil.setShaderColor(Color.WHITE, .6f);
-            renderInstrumentBackground(gui);
-            ClientUtil.resetShaderColor();
-
-            RenderSystem.disableBlend();
-        }
-            
-        super.renderInstrument(gui, pMouseX, pMouseY, pPartialTick);
-    }
-
-
-    /**
-     * Renders the background of this grid instrument.
-     * This render method will only work for a 3-column instrument. Overwrite it
-     * to customize the background.
-     */
-    protected void renderInstrumentBackground(final GuiGraphics gui) {
-        final int clefX = grid.getX() - getNoteSize() + 8;
-
-        // Implement your own otherwise, idk
-        if (columns() == 3) {
-            renderClef(gui, 0, clefX, "treble");
-            renderClef(gui, 1, clefX, "alto");
-            renderClef(gui, 2, clefX, "bass");
-        }
-
-        for (int i = 0; i < columns(); i++) {
-            renderStaff(gui, i);
-        }
-    }
-
-    protected void renderClef(GuiGraphics gui, int index, int x, String clefName) {
-        RenderSystem.enableBlend();
-
-        gui.blit(getInternalResourceFromGlob("background/clef/"+clefName+".png"),
-            x, grid.getY() + NoteGrid.getPaddingVert() + getLayerAddition(index) - 5,
-            0, 0,
-
-            CLEF_WIDTH, CLEF_HEIGHT,
-            CLEF_WIDTH, CLEF_HEIGHT
-        );
-
-        RenderSystem.disableBlend();
-    }
-    protected void renderStaff(final GuiGraphics gui, final int index) {
-        RenderSystem.enableBlend();
-
-        gui.blit(getInternalResourceFromGlob("background/staff.png"),
-            grid.getX() + 2, grid.getY() + NoteGrid.getPaddingVert() + getLayerAddition(index),
-            0, 0,
-            
-            grid.getWidth() - 5, getNoteSize(),
-            grid.getWidth() - 5, getNoteSize()
-        );
-
-        RenderSystem.disableBlend();
-    }
-
-    /**
-     * Used for background rendering while determining how deep to go down
-     */
-    protected int getLayerAddition(final int index) {
-        return index * (getNoteSize() + NoteGrid.getPaddingVert()*2);
-    }
-
-
-    public InstrumentMidiReceiver initMidiReceiver() {
+    protected InstrumentMidiReceiver createMidiReceiver() {
         return ((rows() != 7) || isSSTI()) ? null : new GridInstrumentMidiReceiver(this);
     }
     
+
+
+    //#region Deprecated
+
+    /**
+     * @deprecated Pass the instrument ID to {@link #GridInstrumentScreen(ResourceLocation)}
+     * instead of overriding {@link #getInstrumentId()}
+     */
+    @Deprecated
+    public GridInstrumentScreen() {}
+
+    /**
+     * @deprecated Override {@link #addNotes(NoteFactory)} and pass the sounds to {@link NoteFactory#grid}
+     */
+    @Deprecated
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    public NoteSound[] getInitSounds() {
+        throw new IllegalStateException(getClass().getName() + " must override addNotes");
+    }
+
+    /**
+     * @deprecated Use {@link NoteGrid#setNoteSounds(NoteSound[])} of {@link #noteGrid}
+     */
+    @Deprecated
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setNoteSounds(NoteSound[] sounds) {
+        noteGrid.setNoteSounds(sounds);
+    }
+
+    /**
+     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
+     * with the {@link NoteGrid#getFlippedColumn(int) flipped} column
+     */
+    @Deprecated
+    public NoteButton getNoteButton(final NoteGridButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException {
+        return noteGrid.getNoteButton(noteIdentifier.row, noteGrid.getFlippedColumn(noteIdentifier.column));
+    }
+
+    /**
+     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
+     */
+    @Deprecated
+    public NoteButton getNoteButton(final int row, final int column) throws IndexOutOfBoundsException {
+        return noteGrid.getNoteButton(row, column);
+    }
+
+    /**
+     * @deprecated Use {@link NoteGrid#getNoteButtonByMIDINote(int)} of {@link #noteGrid}
+     */
+    @Deprecated
+    public NoteButton getNoteButtonByMIDINote(final int note) {
+        return noteGrid.getNoteButtonByMIDINote(note);
+    }
+
+    //#endregion
 }

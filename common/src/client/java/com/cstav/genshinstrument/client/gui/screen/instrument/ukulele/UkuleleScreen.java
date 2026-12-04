@@ -2,17 +2,16 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.ukulele;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.NoteGrid;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid.NoteGridButton;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.sound.GISounds;
-import com.cstav.genshinstrument.sound.NoteSound;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -25,9 +24,15 @@ public class UkuleleScreen extends GridInstrumentScreen {
         "C", "D", "E", "F", "G", "A", "B"
     };
 
+    public static final UkuleleThemeLoader THEME_LOADER = new UkuleleThemeLoader(INSTRUMENT_ID);
+
+    public UkuleleScreen() {
+        super(INSTRUMENT_ID);
+    }
+
     @Override
-    public ResourceLocation getInstrumentId() {
-        return INSTRUMENT_ID;
+    protected InstrumentResources createResources() {
+        return new InstrumentResources(INSTRUMENT_ID, THEME_LOADER);
     }
 
 
@@ -37,8 +42,8 @@ public class UkuleleScreen extends GridInstrumentScreen {
     }
 
     @Override
-    public NoteSound[] getInitSounds() {
-        return GISounds.UKULELE;
+    protected void addNotes(final NoteFactory notes) {
+        notes.grid(GISounds.UKULELE);
     }
 
 
@@ -59,48 +64,31 @@ public class UkuleleScreen extends GridInstrumentScreen {
     }
 
     @Override
-    protected InstrumentOptionsScreen initInstrumentOptionsScreen() {
+    protected InstrumentOptionsScreen createOptionsScreen() {
         return new UkuleleOptionsScreen(this);
     }
 
-    public static final UkuleleThemeLoader THEME_LOADER = new UkuleleThemeLoader(INSTRUMENT_ID);
     @Override
-    public UkuleleThemeLoader getThemeLoader() {
-        return THEME_LOADER;
-    }
-
-
-    @Override
-    public InstrumentMidiReceiver initMidiReceiver() {
+    protected InstrumentMidiReceiver createMidiReceiver() {
         return new UkuleleMidiReceiver(this);
     }
 
     // Render the chord "clef" atop and the rest to go down an octave.
     @Override
-    protected void renderClef(GuiGraphics gui, int index, int x, String clefName) {
-        if (isTopRegular()) {
-            super.renderClef(gui, index, x, clefName);
-            return;
-        }
+    protected NoteGrid createLayout() {
+        return new NoteGrid(this) {
+            @Override
+            protected ResourceLocation getClef(final int index) {
+                if (isTopRegular())
+                    return super.getClef(index);
 
-        switch (index) {
-            case 0: renderClefChord(gui, index, x); break;
-            case 1: super.renderClef(gui, index, x, "treble"); break;
-            case 2: super.renderClef(gui, index, x, "alto"); break;
-        }
-    }
-
-    private void renderClefChord(GuiGraphics gui, int index, int x) {
-        RenderSystem.enableBlend();
-
-        gui.blit(getResourceFromRoot("background/clef/chord.png"),
-            x, grid.getY() + NoteGrid.getPaddingVert() + getLayerAddition(index) - 5,
-            0, 0,
-
-            CLEF_WIDTH, CLEF_HEIGHT,
-            CLEF_WIDTH, CLEF_HEIGHT
-        );
-
-        RenderSystem.disableBlend();
+                return switch (index) {
+                    case 0 -> resources().getResourceFromRoot("background/clef/chord.png");
+                    case 1 -> NoteGrid.getClefLocation("treble");
+                    case 2 -> NoteGrid.getClefLocation("alto");
+                    default -> null;
+                };
+            }
+        };
     }
 }

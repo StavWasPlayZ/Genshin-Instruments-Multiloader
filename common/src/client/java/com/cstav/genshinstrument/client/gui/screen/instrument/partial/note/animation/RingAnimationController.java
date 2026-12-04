@@ -27,7 +27,7 @@ public class RingAnimationController extends AnimationController {
     private double dSize;
 
     @Override
-    protected void animFrame(final double targetTime, final double deltaValue) {
+    protected void animateFrame(final double targetTime, final double deltaValue) {
         ring.size = (int)(dSize += deltaValue * ringSizeMultiplier);
 
         if (getAnimTime() < targetTime / 1.75f) {
@@ -39,8 +39,8 @@ public class RingAnimationController extends AnimationController {
 
 
     @Override
-    protected void resetAnimVars() {
-        super.resetAnimVars();
+    protected void resetAnimation() {
+        super.resetAnimation();
 
         ring.size = (int)(dSize = initSize);
         ring.alpha = INIT_ALPHA;

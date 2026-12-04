@@ -7,11 +7,11 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.INotePlayBehavior;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.TapPlayBehavior;
 import com.cstav.genshinstrument.client.util.ClientUtil;
-import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
-import com.cstav.genshinstrument.networking.packet.instrument.c2s.C2SNoteSoundPacket;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.cstav.genshinstrument.util.LabelUtil;
@@ -49,7 +49,7 @@ public abstract class NoteButton extends AbstractButton {
     public final InstrumentScreen instrumentScreen;
     protected final Minecraft minecraft = Minecraft.getInstance();
     
-    private NoteSound sound;
+    private INotePlayBehavior playBehavior;
     private NoteLabelSupplier labelSupplier;
 
     protected NoteButtonRenderer noteRenderer;
@@ -63,13 +63,13 @@ public abstract class NoteButton extends AbstractButton {
 
         width = height = instrumentScreen.getNoteSize();
 
-        this.sound = sound;
+        this.playBehavior = new TapPlayBehavior(sound);
         this.labelSupplier = labelSupplier;
         this.instrumentScreen = instrumentScreen;
         this.pitch = pitch;
     }
     public NoteButton(NoteSound sound, NoteLabelSupplier labelSupplier, InstrumentScreen instrumentScreen) {
-        this(sound, labelSupplier, instrumentScreen, instrumentScreen.getPitch());
+        this(sound, labelSupplier, instrumentScreen, instrumentScreen.transposition().getPitch());
     }
 
 
@@ -90,11 +90,24 @@ public abstract class NoteButton extends AbstractButton {
     
 
 
+    /**
+     * @return How this note sounds; tapped by default
+     */
+    public INotePlayBehavior getPlayBehavior() {
+        return playBehavior;
+    }
+    /**
+     * Changes how this note sounds. Must be set before {@link #init()}.
+     */
+    public void setPlayBehavior(final INotePlayBehavior playBehavior) {
+        this.playBehavior = playBehavior;
+    }
+
     public NoteSound getSound() {
-        return sound;
+        return playBehavior.getSound();
     }
     public void setSound(NoteSound sound) {
-        this.sound = sound;
+        playBehavior.setSound(sound);
     }
 
 
@@ -174,10 +187,10 @@ public abstract class NoteButton extends AbstractButton {
         if (instrumentScreen.noteLayout() == null)
             return "";
 
-        return LabelUtil.getNoteName(instrumentScreen.getPitch(), instrumentScreen.noteLayout(), getNoteOffset());
+        return LabelUtil.getNoteName(instrumentScreen.transposition().getPitch(), instrumentScreen.noteLayout(), getNoteOffset());
     }
     /**
-     * Defines the offset of this note relative to the this screen's {@link InstrumentScreen#noteLayout() note layout}
+     * Defines the offset of this note relative to this screen's {@link InstrumentScreen#noteLayout() note layout}
      */
     public abstract int getNoteOffset();
 
@@ -189,17 +202,17 @@ public abstract class NoteButton extends AbstractButton {
     }
 
     public boolean isPlaying() {
-        return noteRenderer.noteAnimation.isPlaying();
+        return (noteRenderer != null) && noteRenderer.noteAnimation.isPressed();
     }
 
 
     @Override
     public void renderWidget(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
-        noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.getThemeLoader());
+        noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.resources().themeLoader());
     }
     private boolean locked = false;
     public void release() {
-        unlockInput();
+        playBehavior.release(this);
     }
 
 
@@ -238,10 +251,10 @@ public abstract class NoteButton extends AbstractButton {
     }
 
     protected void playLocalSound(final NoteSound sound, final int pitch) {
-        sound.playLocally(pitch, instrumentScreen.volume(), getSoundSourcePos());
+        playBehavior.playLocally(this, sound, pitch);
     }
     protected void sendNotePlayPacket(final NoteSound sound, final int pitch) {
-        GIPacketHandler.sendToServer(new C2SNoteSoundPacket(sound, getSoundMetadata(pitch)));
+        playBehavior.sendPlayPacket(this, sound, pitch);
     }
 
     /**
@@ -260,6 +273,11 @@ public abstract class NoteButton extends AbstractButton {
     public void playNoteAnimation(final boolean isForeign) {
         if (instrumentScreen.instrumentRenders()) {
             noteRenderer.playNoteAnimation(isForeign);
+        }
+    }
+    public void playReleaseAnimation(final boolean isForeign) {
+        if (instrumentScreen.instrumentRenders()) {
+            noteRenderer.playRelease(isForeign);
         }
     }
 
@@ -309,14 +327,19 @@ public abstract class NoteButton extends AbstractButton {
      * <p>Check whether an object is equal to this {@link NoteButton}.</p>
      * 
      * An object will only be equal to this note if it is of type {@link NoteButton}
-     * and both their identifiers {@link NoteButtonIdentifier#matches match}
+     * and both their identifiers {@link NoteButtonIdentifier#matches match}.
+     * A note without an identifier only equals itself.
      */
     @Override
     public boolean equals(Object obj) {
-        return (this == obj) || (
-            (obj instanceof NoteButton btn)
-            && getIdentifier().matches(btn.getIdentifier())
-        );
+        if (this == obj)
+            return true;
+        if (!(obj instanceof NoteButton btn))
+            return false;
+
+        final NoteButtonIdentifier identifier = getIdentifier(), otherIdentifier = btn.getIdentifier();
+        return (identifier != null) && (otherIdentifier != null)
+            && identifier.matches(otherIdentifier);
     }
 
 

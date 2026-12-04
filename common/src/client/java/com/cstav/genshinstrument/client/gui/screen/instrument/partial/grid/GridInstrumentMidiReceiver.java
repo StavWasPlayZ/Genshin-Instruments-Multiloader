@@ -25,17 +25,19 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
 
     @Override
     protected NoteButton getHighestNote() {
-        return gridInstrument().getNoteButton(gridInstrument().rows() - 1, gridInstrument().columns() - 1);
+        return gridInstrument().noteGrid
+                .getNoteButton(gridInstrument().rows() - 1, gridInstrument().columns() - 1);
     }
     @Override
     protected NoteButton getLowestNote() {
-        return gridInstrument().getNoteButton(0, 0);
+        return gridInstrument().noteGrid
+                .getNoteButton(0, 0);
     }
 
 
     @Override
     protected @Nullable NoteButton handleMidiPress(int note, int key) {
-        final GridInstrumentScreen instrumentScreen = (GridInstrumentScreen) instrument;
+        final GridInstrumentScreen gridInstrumentScreen = (GridInstrumentScreen) instrument;
 
         final int layoutNote = note % 12;
         final boolean higherThan3 = layoutNote > key + 4;
@@ -55,7 +57,7 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
             // 12th note should go to the next column
             + playedNote / (12 + key);
 
-        return instrumentScreen.getNoteButtonByMIDINote(playedNote);
+        return gridInstrumentScreen.noteGrid.getNoteButtonByMIDINote(playedNote);
     }
 
 }

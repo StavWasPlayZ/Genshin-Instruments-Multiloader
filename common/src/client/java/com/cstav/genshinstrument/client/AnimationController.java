@@ -43,19 +43,19 @@ public abstract class AnimationController {
             return;
         }
         
-        animFrame(targetTime, targetValue / targetTime);
+        animateFrame(targetTime, targetValue / targetTime);
     }
     
-    protected abstract void animFrame(final double targetTime, final double deltaValue);
+    protected abstract void animateFrame(final double targetTime, final double deltaValue);
 
 
     public void stop() {
-        resetAnimVars();
+        resetAnimation();
         isPlaying = false;
     }
 
     public void play() {
-        resetAnimVars();
+        resetAnimation();
         isPlaying = true;
     }
     public void play(final double duration, final double targetValue) {
@@ -65,7 +65,7 @@ public abstract class AnimationController {
 
 
 
-    protected void resetAnimVars() {
+    protected void resetAnimation() {
         duration = initDuration;
         targetValue = initTargetValue;
 

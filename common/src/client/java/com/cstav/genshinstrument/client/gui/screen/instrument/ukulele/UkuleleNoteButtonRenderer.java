@@ -82,7 +82,7 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
             (int)((noteX + noteWidth/2f) / scaleMultiplier),
             (int)((noteY + noteHeight/4f + 2) / scaleMultiplier),
 
-            ((noteButton.isPlaying() && !foreignPlaying)
+            ((noteButton.isPlaying() && !noteAnimation.isForeign())
                 ? themeLoader.labelPressed(noteButton)
                 : themeLoader.labelReleased(noteButton)
             ).getRGB()

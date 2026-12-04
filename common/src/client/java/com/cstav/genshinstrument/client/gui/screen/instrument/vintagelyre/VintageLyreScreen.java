@@ -2,7 +2,7 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.vintagelyre;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentMidiReceiver;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
@@ -28,15 +28,14 @@ public class VintageLyreScreen extends GridInstrumentScreen {
         "C", "D", "Eb", "F", "G", "A", "Bb"
     };
 
-    @Override
-    public ResourceLocation getInstrumentId() {
-        return INSTRUMENT_ID;
+    public VintageLyreScreen() {
+        super(INSTRUMENT_ID);
     }
 
 
     @Override
-    public NoteSound[] getInitSounds() {
-        return GISounds.VINTAGE_LYRE_NOTE_SOUNDS;
+    protected void addNotes(final NoteFactory notes) {
+        notes.grid(GISounds.VINTAGE_LYRE_NOTE_SOUNDS);
     }
 
     @Override
@@ -47,7 +46,7 @@ public class VintageLyreScreen extends GridInstrumentScreen {
     }
 
     @Override
-    protected InstrumentOptionsScreen initInstrumentOptionsScreen() {
+    protected InstrumentOptionsScreen createOptionsScreen() {
         return new VintageLyreOptionsScreen(this);
     }
 
@@ -55,7 +54,7 @@ public class VintageLyreScreen extends GridInstrumentScreen {
         return ModClientConfigs.NORMALIZE_VINTAGE_LYRE.get()
             // To normalize a flattened note, one must go up a note.
             // ...But we're maxed.
-            && (getPitch() != NoteSound.MAX_PITCH);
+            && (transposition().getPitch() != NoteSound.MAX_PITCH);
     }
     
     @Override
@@ -68,7 +67,7 @@ public class VintageLyreScreen extends GridInstrumentScreen {
     // IMPORTANT: The last note of the lyre is KNOWN to be
     // flattened. The below fix is based off that assumption.
     @Override
-    public InstrumentMidiReceiver initMidiReceiver() {
+    protected InstrumentMidiReceiver createMidiReceiver() {
         return new GridInstrumentMidiReceiver(this) {
             @Override
             protected PressedMIDINote playNote(NoteButton noteBtn, @Nullable MidiOverflowResult midiOverflow, int basePitch) {
@@ -87,12 +86,5 @@ public class VintageLyreScreen extends GridInstrumentScreen {
                 return super.playNote(noteBtn, midiOverflow, newPitch);
             }
         };
-    }
-    
-    
-    public static final InstrumentThemeLoader THEME_LOADER = new InstrumentThemeLoader(INSTRUMENT_ID);
-    @Override
-    public InstrumentThemeLoader getThemeLoader() {
-        return THEME_LOADER;
     }
 }

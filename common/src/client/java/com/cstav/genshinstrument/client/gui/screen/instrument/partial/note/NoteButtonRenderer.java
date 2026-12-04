@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.function.Supplier;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation.NoteAnimationController;
 import com.cstav.genshinstrument.client.util.ClientUtil;
@@ -27,9 +28,9 @@ public class NoteButtonRenderer {
      * Tinted by the theme when the instrument has no {@code accidentals.png}.
      */
     private static final ResourceLocation
-        ACCIDENTALS_FILL_LOCATION = InstrumentScreen.getInternalResourceFromGlob("note/accidentals/fill.png"),
-        ACCIDENTALS_OUTLINE_LOCATION = InstrumentScreen.getInternalResourceFromGlob("note/accidentals/outline.png");
-    protected static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
+        ACCIDENTALS_FILL_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/fill.png"),
+        ACCIDENTALS_OUTLINE_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/outline.png");
+    public static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
     
     public final NoteButton noteButton;
     protected final InstrumentScreen instrumentScreen;
@@ -48,11 +49,10 @@ public class NoteButtonRenderer {
 
     // Animations
     public final NoteAnimationController noteAnimation;
-    public boolean foreignPlaying = false;
     protected final ArrayList<NoteRing> rings = new ArrayList<>();
 
     protected NoteAnimationController initNoteAnimation() {
-        return new NoteAnimationController(NOTE_DUR, NOTE_TARGET_VAL, noteButton);
+        return noteButton.getPlayBehavior().createAnimation(noteButton);
     }
 
 
@@ -64,7 +64,7 @@ public class NoteButtonRenderer {
         noteAnimation = initNoteAnimation();
 
         
-        rootLocation = instrumentScreen.getResourceFromRoot("note");
+        rootLocation = instrumentScreen.resources().getResourceFromRoot("note");
         accidentalsLocation = getResourceFromRoot("accidentals.png");
         hasAccidentalsTexture = MINECRAFT.getResourceManager().getResource(accidentalsLocation).isPresent();
 
@@ -86,6 +86,8 @@ public class NoteButtonRenderer {
 
 
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
+        noteAnimation.ringForFrame(partialTick).ifPresent(this::addRing);
+
         RenderSystem.enableBlend();
 
         rings.removeIf((ring) -> !ring.isPlaying());
@@ -109,7 +111,7 @@ public class NoteButtonRenderer {
 
         if (noteButton.isPlaying()) {
 
-            if (foreignPlaying) {
+            if (noteAnimation.isForeign()) {
                 noteLocation = getNoteHoverLocation();
             } else {
                 noteLocation = getNotePressedLocation();
@@ -134,7 +136,7 @@ public class NoteButtonRenderer {
     protected void renderNote(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
         final int noteWidth = noteButton.getWidth()/2, noteHeight = noteButton.getHeight()/2;
         
-        ClientUtil.setShaderColor((noteButton.isPlaying() && !foreignPlaying)
+        ClientUtil.setShaderColor((noteButton.isPlaying() && !noteAnimation.isForeign())
             ? themeLoader.notePressed(noteButton)
             : themeLoader.noteReleased(noteButton)
         );
@@ -156,7 +158,7 @@ public class NoteButtonRenderer {
             noteButton.getInitX() + noteButton.getInitWidth()/2,
             noteButton.getInitY() + noteButton.getInitHeight()/2 + 7,
 
-            ((noteButton.isPlaying() && !foreignPlaying)
+            ((noteButton.isPlaying() && !noteAnimation.isForeign())
                 ? themeLoader.labelPressed(noteButton)
                 : themeLoader.labelReleased(noteButton)
             ).getRGB()
@@ -176,7 +178,7 @@ public class NoteButtonRenderer {
         } else {
             final Color pressed = themeLoader.notePressed(noteButton),
                 released = themeLoader.noteReleased(noteButton);
-            final boolean isPressed = noteButton.isPlaying() && !foreignPlaying;
+            final boolean isPressed = noteButton.isPlaying() && !noteAnimation.isForeign();
 
             ClientUtil.setShaderColor(isPressed ? released : pressed);
             renderAccidentals(gui, ACCIDENTALS_OUTLINE_LOCATION);
@@ -239,13 +241,20 @@ public class NoteButtonRenderer {
 
 
     public void playNoteAnimation(final boolean isForeign) {
-        foreignPlaying = isForeign;
-
         noteAnimation.play(isForeign);
         addRing();
     }
+    /**
+     * Plays the release animation of a note that stays pressed while held
+     */
+    public void playRelease(final boolean isForeign) {
+        noteAnimation.playRelease(isForeign);
+    }
+
     public void addRing() {
-        final NoteRing ring = new NoteRing(noteButton, foreignPlaying);
+        addRing(new NoteRing(noteButton, noteAnimation.isForeign()));
+    }
+    private void addRing(final NoteRing ring) {
         rings.add(ring);
         ring.playAnim();
     }

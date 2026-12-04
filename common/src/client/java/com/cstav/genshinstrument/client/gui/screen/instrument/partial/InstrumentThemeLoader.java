@@ -24,6 +24,7 @@ import dev.architectury.registry.ReloadListenerRegistry;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -42,8 +43,8 @@ public class InstrumentThemeLoader {
     public static final String JSON_STYLER_NAME = "instrument_style.json";
 
     public static final ResourceLocation
-        INSTRUMENTS_META_LOC = InstrumentScreen.getInternalResourceFromGlob("instruments.meta.json"),
-        GLOBAL_LOC = InstrumentScreen.getInternalResourceFromGlob("instrument/global")
+        INSTRUMENTS_META_LOC = InstrumentResources.getInternalResourceFromGlob("instruments.meta.json"),
+        GLOBAL_LOC = InstrumentResources.getInternalResourceFromGlob("instrument/global")
     ;
 
     /**
@@ -68,6 +69,8 @@ public class InstrumentThemeLoader {
 
 
     private static final ArrayList<InstrumentThemeLoader> LOADERS = new ArrayList<>();
+    private static final HashMap<ResourceLocation, InstrumentThemeLoader> BY_INSTRUMENT = new HashMap<>();
+    private static boolean resourcesLoaded = false;
     private static final Color DEF_PRESSED_THEME = new Color(255, 249, 239);
 
     public final ResourceLocation resourcesRootDir;
@@ -135,7 +138,22 @@ public class InstrumentThemeLoader {
      * as well as the location of the root resources directory to derive styles from
      */
     public InstrumentThemeLoader(ResourceLocation instrumentId) {
-        this(InstrumentScreen.getInstrumentRootPath(instrumentId), instrumentId);
+        this(InstrumentResources.getInstrumentRootPath(instrumentId), instrumentId);
+    }
+
+    /**
+     * @return The shared theme loader of the given instrument, styled from its own directory.
+     * A loader first requested after resources loaded is loaded on the spot.
+     */
+    public static InstrumentThemeLoader of(final ResourceLocation instrumentId) {
+        return BY_INSTRUMENT.computeIfAbsent(instrumentId, (id) -> {
+            final InstrumentThemeLoader loader = new InstrumentThemeLoader(id);
+            if (resourcesLoaded) {
+                loader.performReload(Minecraft.getInstance().getResourceManager());
+            }
+
+            return loader;
+        });
     }
 
     public static InstrumentThemeLoader fromOther(InstrumentThemeLoader other, ResourceLocation instrumentId) {
@@ -244,6 +262,9 @@ public class InstrumentThemeLoader {
     //#region File Reading
 
     private static void reload(final ResourceManager resourceManager) {
+        resourcesLoaded = true;
+        // A loader created in between may have cached the previous resources
+        CACHES.clear();
         updateIsGlobalThemed(resourceManager);
 
         for (final InstrumentThemeLoader instrumentLoader : LOADERS) {

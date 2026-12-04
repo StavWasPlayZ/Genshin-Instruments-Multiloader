@@ -1,11 +1,9 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.windsonglyre;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.sound.GISounds;
-import com.cstav.genshinstrument.sound.NoteSound;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -14,22 +12,13 @@ import net.minecraft.resources.ResourceLocation;
 public class WindsongLyreScreen extends GridInstrumentScreen {
     public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(GInstrumentMod.MODID, "windsong_lyre");
 
-    @Override
-    public ResourceLocation getInstrumentId() {
-        return INSTRUMENT_ID;
-    }
-    
-
-    @Override
-    public NoteSound[] getInitSounds() {
-        return GISounds.WINDSONG_LYRE_NOTE_SOUNDS;
+    public WindsongLyreScreen() {
+        super(INSTRUMENT_ID);
     }
 
 
-    public static final InstrumentThemeLoader THEME_LOADER = new InstrumentThemeLoader(INSTRUMENT_ID);
     @Override
-    public InstrumentThemeLoader getThemeLoader() {
-        return THEME_LOADER;
+    protected void addNotes(final NoteFactory notes) {
+        notes.grid(GISounds.WINDSONG_LYRE_NOTE_SOUNDS);
     }
-    
 }
