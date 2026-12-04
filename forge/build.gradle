@@ -51,6 +51,12 @@ legacyForge {
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
+// 1.20.1 Forge has no client source set, so common's client code joins main.
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonClientJava)
+    source(configurations.commonClientJava)
+}
+
 dependencies {
     compileOnly project(":common")
 

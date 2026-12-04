@@ -6,12 +6,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.client.config.ModClientConfigs;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.INoteLabel;
 
 import net.minecraft.network.chat.Component;
 
 public abstract class LabelUtil {
+
+    public static final String TRANSLATABLE_PATH = "genshinstrument.label.";
 
     public static final String[]
         DO_RE_MI = {
@@ -85,7 +85,7 @@ public abstract class LabelUtil {
     }
 
     /**
-     * @param omitIfAccurate If the {@link ModClientConfigs#ACCURATE_NOTES} setting is enabled,
+     * @param omitIfAccurate If the {@code ModClientConfigs.ACCURATE_NOTES} setting is enabled,
      * get the natural version of the note only
      * @return The given note, replaced with accurate accidentals unicodes
      */
@@ -94,7 +94,7 @@ public abstract class LabelUtil {
             return "";
             
         String result = String.valueOf(noteName.charAt(0));
-        if (!(omitIfAccurate && ModClientConfigs.ACCURATE_NOTES.get()))
+        if (!(omitIfAccurate && ClientBridge.get().accurateNotes()))
             result += noteName.substring(1)
                 .replaceAll("##", "\u00D7")
                 .replaceAll("#", "♯")
@@ -109,7 +109,7 @@ public abstract class LabelUtil {
             return Component.empty();
         }
 
-        return Component.translatable(INoteLabel.TRANSLATABLE_PATH + ABC_TO_DO_RE_MI.get(noteName.charAt(0)))
+        return Component.translatable(TRANSLATABLE_PATH + ABC_TO_DO_RE_MI.get(noteName.charAt(0)))
             .append(noteName.substring(1));
     }
 

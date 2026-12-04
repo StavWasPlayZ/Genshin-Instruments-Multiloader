@@ -3,8 +3,8 @@ package com.cstav.genshinstrument.networking.packet.instrument.s2c;
 import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent;
 import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent.InstrumentOpenStateChangedEventArgs;
 import com.cstav.genshinstrument.networking.IModPacket;
+import com.cstav.genshinstrument.util.ClientBridge;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
@@ -75,7 +75,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
 
     @Override
     public void handle(Player player) {
-        final Player _player = Minecraft.getInstance().level.getPlayerByUUID(playerUUID);
+        final Player _player = ClientBridge.get().level().getPlayerByUUID(playerUUID);
 
         if (isOpen) {
 

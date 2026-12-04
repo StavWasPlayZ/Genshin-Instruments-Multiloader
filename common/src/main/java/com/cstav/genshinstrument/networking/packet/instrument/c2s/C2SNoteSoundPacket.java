@@ -1,12 +1,9 @@
 package com.cstav.genshinstrument.networking.packet.instrument.c2s;
 
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CNoteSoundPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.NoteSoundPacketUtil;
 import com.cstav.genshinstrument.sound.NoteSound;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -18,10 +15,6 @@ public class C2SNoteSoundPacket extends C2SNotePacket<NoteSound> {
 
     public C2SNoteSoundPacket(NoteSound sound, NoteSoundMetadata meta) {
         super(sound, meta);
-    }
-    @Environment(EnvType.CLIENT)
-    public C2SNoteSoundPacket(NoteButton noteButton, NoteSound sound, int pitch) {
-        super(noteButton, sound, pitch);
     }
 
     public C2SNoteSoundPacket(FriendlyByteBuf buf) {

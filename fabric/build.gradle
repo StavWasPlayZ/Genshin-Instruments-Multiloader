@@ -19,6 +19,15 @@ dependencies {
 }
 
 loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+
     if (project(":common").file("src/main/resources/${mod_id}.accesswidener").exists()) {
         accessWidenerPath.set(project(":common").file("src/main/resources/${mod_id}.accesswidener"))
     }
@@ -39,4 +48,19 @@ loom {
             runDir("run")
         }
     }
+}
+
+// Loom's split gives main a server-only Minecraft, so a client reference from
+// server-side code - here or in common - fails to compile. This is what enforces
+// common's client/server split.
+tasks.named('compileClientJava', JavaCompile) {
+    dependsOn(configurations.commonClientJava)
+    source(configurations.commonClientJava)
+}
+
+// The loader plugin already adds common's client sources; javadoc needs the client
+// classpath to resolve them, and this module's own client sources alongside.
+tasks.named('javadoc', Javadoc).configure {
+    source(sourceSets.client.allJava)
+    classpath += sourceSets.client.compileClasspath
 }

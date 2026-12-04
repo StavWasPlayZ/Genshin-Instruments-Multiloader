@@ -1,16 +1,13 @@
 package com.cstav.genshinstrument.networking.buttonidentifier;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.function.Function;
 
 /**
  * <p>
- * A class used for identifying {@link NoteButton note button}s' UI placement over network.
+ * A class used for identifying {@code NoteButton}s' UI placement over network.
  * </p>
  * All implementors must include a constructor that gets a type {@link FriendlyByteBuf}.
  */
@@ -23,10 +20,6 @@ public abstract class NoteButtonIdentifier {
 
     public abstract boolean matches(final NoteButtonIdentifier other);
 
-    @Environment(EnvType.CLIENT)
-    public boolean matches(final NoteButton note) {
-        return matches(note.getIdentifier());
-    }
     public boolean matches(final Object obj) {
         return equals(obj);
     }

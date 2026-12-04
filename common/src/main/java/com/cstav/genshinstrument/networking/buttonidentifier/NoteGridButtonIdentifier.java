@@ -1,19 +1,14 @@
 package com.cstav.genshinstrument.networking.buttonidentifier;
 
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid.NoteGridButton;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class NoteGridButtonIdentifier extends NoteButtonIdentifier {
 
     public final int row, column;
     
-    @Environment(EnvType.CLIENT)
-    public NoteGridButtonIdentifier(final NoteGridButton button) {
-        this.row = button.row;
-        this.column = button.column;
+    public NoteGridButtonIdentifier(final int row, final int column) {
+        this.row = row;
+        this.column = column;
     }
 
     public NoteGridButtonIdentifier(FriendlyByteBuf buf) {

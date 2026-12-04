@@ -499,6 +499,46 @@ Current sites:
   `data/genshinstrument/advancements/genshin_instruments/` name the trigger by that id, and so
   may addon or datapack advancements. Move it together with those files, on a major version.
 
+## Phase 1.5 complete - client source sets
+
+`common/src/client` and Fabric's `src/client` exist; `:fabric:build` and `:forge:build` are green,
+so no server-side class references client code.
+
+- **Wiring.** common exposes `commonClientJava`; `multiloader-loader.gradle` resolves it and adds it
+  to javadoc and the sources jar only. Each loader compiles it where it fits: Forge in `compileJava`,
+  Fabric in `compileClientJava` (`splitEnvironmentSourceSets`). Loom gives the client mixins their
+  own refmap and writes it into their config - no manual change.
+- **The plan undercounted the work.** It said to move ~90 files. The donors leaned on
+  `@Environment` *methods* inside server-side classes, which a source split cannot express - a
+  class lives on one side. That forced the decisions below.
+- **`ClientBridge`** (main) / `ClientBridgeImpl` (client, installed by `ClientInitiator`). Methods
+  whose *signature* is server-safe but whose *body* needs the client keep their place in the API and
+  forward to it: `NoteSound` playback and `getByPreference`, `HeldNoteSound.startPlaying`/
+  `playFromServer`, the `OpenInstrumentPacket`/`NotifyInstrumentOpenPacket` handlers,
+  `InitiatorID.getEither`, and `LabelUtil.formatNoteName`'s config read. `ClientDistExec` is
+  deleted - the bridge replaces it.
+- **API breaks** - signatures that named a client type:
+  - `ItemPoseModifier` and `PosePlayerArmEvent` are client-only, so items and blocks can no longer
+    implement them. `InstrumentItem`/`WindInstrumentItem`/`NightwindHornItem`/
+    `AbstractInstrumentBlock.onPosePlayerArm` are gone; poses are registered per class through
+    `InstrumentArmPoses.register`, and subclasses inherit by class hierarchy.
+  - `C2SNotePacket`/`C2SNoteSoundPacket`/`C2SHeldNoteSoundPacket` lost their `NoteButton`
+    constructors - use `NoteButton.getSoundMetadata(pitch)`.
+  - The button identifiers take values instead of buttons, and
+    `NoteButtonIdentifier.matches(NoteButton)` is gone. **That one fails silently**: a call with a
+    `NoteButton` now resolves to `matches(Object)` and returns `false`. Both internal call sites
+    were fixed; addons must call `matches(button.getIdentifier())`.
+  - `GloriousDrumButtonType.getKeys()` is gone (now inline in `GloriousDrumNoteButton`).
+- **`GloriousDrumButtonType` stays in main under its `client.` package** - the server decodes it
+  in `GloriousDrumNoteIdentifier`. Kept the FQN rather than move addon imports.
+- **Constants moved to main**, client names kept as aliases: `LabelUtil.TRANSLATABLE_PATH`
+  (`INoteLabel`'s), `NoteSoundRegistrar.DEF_ROWS/DEF_COLUMNS` (`GridInstrumentScreen`'s).
+- **`Services.client()` became `ClientServices.client()`** in the client source set.
+- **Fabric networking:** `FabricNetworkHelper` queues S2C packets, and the client entrypoint
+  installs `FabricClientNetworking` as its client half.
+
+**Not yet verified:** a dedicated server launch on either loader, and a client launch after the move.
+
 ## Open questions
 
 - **Save-compat: the hand NBT key differs between donors** — Forge wrote `"InOffhand"`, Fabric (now
