@@ -14,12 +14,15 @@ import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhas
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.client.ClientLifecycleEvent;
+import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.event.events.client.ClientTickEvent;
+import dev.architectury.event.events.common.LifecycleEvent;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -37,39 +40,53 @@ public abstract class ClientEvents {
         HeldNoteSoundPlayedEvent.EVENT.register(ClientEvents::onHeldNoteSound);
         PosePlayerArmEvent.EVENT.register(ClientEvents::posePlayerArmEvent);
         MidiEvent.EVENT.register(ClientEvents::onMidiEvent);
+
+        ClientTickEvent.CLIENT_PRE.register(ClientEvents::onClientTick);
+        // Server level unload covers singleplayer, player quit covers leaving a remote server
+        LifecycleEvent.SERVER_LEVEL_UNLOAD.register((level) -> onLevelUnload());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register((player) -> onLevelUnload());
+        ClientLifecycleEvent.CLIENT_STOPPING.register((minecraft) -> onGameShutdown());
     }
 
 
     //#region Handle instrument arm pose
 
-    private static void poseForBlockInstrument(PosePlayerArmEventArgs args, Player player) {
-        final Block block = player.level().getBlockState(InstrumentEntityData.getBlockPos(player)).getBlock();
+    @SuppressWarnings("resource")
+    private static EventResult poseForBlockInstrument(PosePlayerArmEventArgs args, Player player) {
+        final BlockPos pos = InstrumentEntityData.getBlockPos(player);
+        if (pos == null)
+            return EventResult.pass();
 
-        if (!InstrumentEntityData.isOpen(args.player) || InstrumentEntityData.isItem(args.player))
-            return;
+        final Block block = player.level().getBlockState(pos).getBlock();
 
-        InstrumentArmPoses.get(block.getClass()).ifPresent((pose) -> pose.onPosePlayerArm(args));
+        if (!InstrumentEntityData.isOpen(args.player()) || InstrumentEntityData.isItem(args.player()))
+            return EventResult.pass();
+
+        return InstrumentArmPoses.get(block.getClass())
+            .map((pose) -> pose.onPosePlayerArm(args))
+            .orElse(EventResult.pass());
     }
-    private static void poseForItemInstrument(PosePlayerArmEventArgs args, Player player) {
+    private static EventResult poseForItemInstrument(PosePlayerArmEventArgs args, Player player) {
         final ItemStack instrumentItem = player.getItemInHand(InstrumentEntityData.getHand(player));
         if (instrumentItem == ItemStack.EMPTY)
-            return;
+            return EventResult.pass();
 
-        if (!InstrumentEntityData.isOpen(args.player) || !InstrumentEntityData.isItem(args.player))
-            return;
+        if (!InstrumentEntityData.isOpen(args.player()) || !InstrumentEntityData.isItem(args.player()))
+            return EventResult.pass();
 
-        InstrumentArmPoses.get(instrumentItem.getItem().getClass()).ifPresent((pose) -> pose.onPosePlayerArm(args));
+        return InstrumentArmPoses.get(instrumentItem.getItem().getClass())
+            .map((pose) -> pose.onPosePlayerArm(args))
+            .orElse(EventResult.pass());
     }
 
-    public static void posePlayerArmEvent(final PosePlayerArmEventArgs args) {
-        final Player player = args.player;
+    public static EventResult posePlayerArmEvent(final PosePlayerArmEventArgs args) {
+        final Player player = args.player();
         if (!InstrumentEntityData.isOpen(player))
-            return;
+            return EventResult.pass();
 
-        if (InstrumentEntityData.isItem(player))
-            poseForItemInstrument(args, player);
-        else
-            poseForBlockInstrument(args, player);
+        return InstrumentEntityData.isItem(player)
+            ? poseForItemInstrument(args, player)
+            : poseForBlockInstrument(args, player);
     }
 
     //#endregion
@@ -84,34 +101,38 @@ public abstract class ClientEvents {
 
     
     // Responsible for showing the notes other players play
-    public static void onInstrumentPlayed(final InstrumentPlayedEventArgs<?> args) {
+    public static EventResult onInstrumentPlayed(final InstrumentPlayedEventArgs<?> args) {
         if (!validateSharedScreen(args))
-            return;
+            return EventResult.pass();
         if (!ModClientConfigs.SHARED_INSTRUMENT.get())
-            return;
+            return EventResult.pass();
 
         // Only show play notes in the local range
+        if (MINECRAFT.player == null)
+            return EventResult.pass();
         if (!args.soundMeta().pos().closerThan(MINECRAFT.player.blockPosition(), NoteSound.LOCAL_RANGE))
-            return;
+            return EventResult.pass();
 
         foreignPlayableInstrumentScreen(args)
             .ifPresent((screen) -> screen.foreignPlay(args));
+        return EventResult.pass();
     }
 
     // Also shared screen impl
     // Handle separately because unlike in the above *initiate*
     // method, we want to release it - which for all we know, could be
     // blocks away for some reason.
-    public static void onHeldNoteSound(final HeldNoteSoundPlayedEventArgs args) {
+    public static EventResult onHeldNoteSound(final HeldNoteSoundPlayedEventArgs args) {
         if (args.phase != HeldSoundPhase.RELEASE)
-            return;
+            return EventResult.pass();
         if (!validateSharedScreen(args))
-            return;
+            return EventResult.pass();
 
         foreignPlayableInstrumentScreen(args)
             .filter((screen) -> screen instanceof IHeldInstrumentScreen)
             .map((screen) -> (IHeldInstrumentScreen) screen)
             .ifPresent((screen) -> screen.releaseForeign(args));
+        return EventResult.pass();
     }
 
 
@@ -119,20 +140,17 @@ public abstract class ClientEvents {
      * @return Whether the provided instrument event is eligible
      * for a shared screen play event
      */
+    @SuppressWarnings("resource")
     private static boolean validateSharedScreen(final InstrumentPlayedEventArgs<?> event) {
         if (!event.level().isClientSide)
             return false;
         if (!ModClientConfigs.SHARED_INSTRUMENT.get())
             return false;
 
-        if (event.isByPlayer()) {
-            final Entity initiator = event.entityInfo().get().entity;
-
-            if (initiator.equals(MINECRAFT.player))
-                return false;
-        }
-
-        return true;
+        // Our own notes are already shown
+        return event.entityInfo()
+            .map((info) -> !info.entity.equals(MINECRAFT.player))
+            .orElse(true);
     }
     /**
      * @return The current instrument screen (if present)

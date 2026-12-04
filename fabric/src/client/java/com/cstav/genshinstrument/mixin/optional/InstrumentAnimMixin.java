@@ -40,9 +40,7 @@ public abstract class InstrumentAnimMixin {
             return;
 
 		final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(player, self(), HandType.LEFT, leftArm);
-		PosePlayerArmEvent.EVENT.invoker().triggered(args);
-
-		if (args.isCanceled())
+		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse())
 			info.cancel();
 	}
 
@@ -52,9 +50,7 @@ public abstract class InstrumentAnimMixin {
             return;
 
 		final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(player, self(), HandType.RIGHT, rightArm);
-		PosePlayerArmEvent.EVENT.invoker().triggered(args);
-
-		if (args.isCanceled())
+		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse())
 			info.cancel();
 	}
 

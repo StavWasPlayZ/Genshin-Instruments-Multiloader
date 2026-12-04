@@ -1,35 +1,40 @@
 package com.cstav.genshinstrument.event;
 
-import com.cstav.genshinstrument.event.impl.Event;
-import com.cstav.genshinstrument.event.impl.EventFactory;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
-import com.cstav.genshinstrument.event.NoteSoundPlayedEvent.NoteSoundPlayedEventArgs;
-import com.cstav.genshinstrument.event.impl.Cancelable;
-import com.cstav.genshinstrument.event.impl.ModEvent;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.sound.NoteSound;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
+import dev.architectury.event.EventResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import static com.cstav.genshinstrument.event.InstrumentPlayedEvent.handleInsEvent;
 
 /**
  * An event fired when a {@link NoteSound} has been produced.
- * This event is fired on the Forge event bus
+ * Unless canceled, {@link InstrumentPlayedEvent} fires after it.
  */
 @FunctionalInterface
-public interface NoteSoundPlayedEvent extends ModEvent<NoteSoundPlayedEventArgs> {
+public interface NoteSoundPlayedEvent {
 
-    static Event<NoteSoundPlayedEvent> EVENT = EventFactory.createArrayBacked(NoteSoundPlayedEvent.class,
-        (listeners) -> args -> handleInsEvent(listeners, args)
-    );
+    Event<NoteSoundPlayedEvent> EVENT = EventFactory.createEventResult();
 
-    @Cancelable
-    public class NoteSoundPlayedEventArgs extends InstrumentPlayedEventArgs<NoteSound> {
+    /**
+     * @return {@link EventResult#interruptFalse()} to cancel, otherwise {@link EventResult#pass()}
+     */
+    EventResult onNoteSoundPlayed(NoteSoundPlayedEventArgs args);
+
+    /**
+     * Fires this event, then {@link InstrumentPlayedEvent} unless canceled.
+     */
+    static void fire(final NoteSoundPlayedEventArgs args) {
+        InstrumentPlayedEvent.fireAfter(EVENT.invoker().onNoteSoundPlayed(args), args);
+    }
+
+    class NoteSoundPlayedEventArgs extends InstrumentPlayedEventArgs<NoteSound> {
         public NoteSoundPlayedEventArgs(Level level, NoteSound sound, NoteSoundMetadata soundMeta) {
             super(level, sound, soundMeta);
         }
+
         public NoteSoundPlayedEventArgs(Entity initiator, NoteSound sound, NoteSoundMetadata soundMeta) {
             super(initiator, sound, soundMeta);
         }

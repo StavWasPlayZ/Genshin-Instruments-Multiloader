@@ -74,6 +74,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
 
 
     @Override
+    @SuppressWarnings("resource")
     public void handle(Player player) {
         final Player _player = ClientBridge.get().level().getPlayerByUUID(playerUUID);
 
@@ -88,7 +89,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
             InstrumentEntityData.setClosed(_player);
         }
 
-        InstrumentOpenStateChangedEvent.EVENT.invoker().triggered(
+        InstrumentOpenStateChangedEvent.EVENT.invoker().onOpenStateChanged(
             new InstrumentOpenStateChangedEventArgs(isOpen, player, pos, hand)
         );
     }

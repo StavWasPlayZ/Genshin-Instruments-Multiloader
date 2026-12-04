@@ -44,6 +44,7 @@ public class InstrumentPacketUtil {
      *
      * @return The sent packet
      */
+    @SuppressWarnings("resource")
     public static <T, P extends S2CNotePacket<T>> P sendPlayerPlayNotePackets(Entity initiator,
                                                                               T sound, NoteSoundMetadata soundMeta,
                                                                               S2CNotePacketDelegate<T, P> notePacketDelegate) {
@@ -170,6 +171,7 @@ public class InstrumentPacketUtil {
     /*-----------------*/
 
 
+    @SuppressWarnings("resource")
     public static void setInstrumentClosed(final ServerPlayer player) {
         // No need to go through the hassle if it's already closed
         if (!InstrumentEntityData.isOpen(player))
@@ -189,14 +191,14 @@ public class InstrumentPacketUtil {
         final boolean isItem = InstrumentEntityData.isItem(player);
 
         // Fire server event
-        InstrumentOpenStateChangedEvent.EVENT.invoker().triggered(new InstrumentOpenStateChangedEventArgs(
+        InstrumentOpenStateChangedEvent.EVENT.invoker().onOpenStateChanged(new InstrumentOpenStateChangedEventArgs(
             false,
             player,
             isItem
                 ? Optional.empty()
-                : Optional.of(InstrumentEntityData.getBlockPos(player)),
+                : Optional.ofNullable(InstrumentEntityData.getBlockPos(player)),
             isItem
-                ? Optional.of(InstrumentEntityData.getHand(player))
+                ? Optional.ofNullable(InstrumentEntityData.getHand(player))
                 : Optional.empty()
         ));
     }
@@ -215,6 +217,7 @@ public class InstrumentPacketUtil {
     public static boolean sendOpenPacket(ServerPlayer player, OpenInstrumentPacketSender onOpenRequest, BlockPos pos) {
         return sendOpenPacket(player, null, onOpenRequest, pos);
     }
+    @SuppressWarnings("resource")
     private static boolean sendOpenPacket(ServerPlayer player, InteractionHand usedHand, OpenInstrumentPacketSender onOpenRequest,
             BlockPos pos) {
 
@@ -236,7 +239,7 @@ public class InstrumentPacketUtil {
         );
 
         // Fire server-side event
-        InstrumentOpenStateChangedEvent.EVENT.invoker().triggered(new InstrumentOpenStateChangedEventArgs(
+        InstrumentOpenStateChangedEvent.EVENT.invoker().onOpenStateChanged(new InstrumentOpenStateChangedEventArgs(
             true,
             player,
             (pos == null) ? Optional.empty() : Optional.of(pos),

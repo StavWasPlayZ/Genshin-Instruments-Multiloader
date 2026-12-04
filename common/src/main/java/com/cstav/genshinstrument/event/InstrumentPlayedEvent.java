@@ -1,15 +1,12 @@
 package com.cstav.genshinstrument.event;
 
-import com.cstav.genshinstrument.event.impl.Event;
-import com.cstav.genshinstrument.event.impl.EventFactory;
 import com.cstav.genshinstrument.block.partial.InstrumentBlockEntity;
-import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
-import com.cstav.genshinstrument.event.impl.Cancelable;
-import com.cstav.genshinstrument.event.impl.EventArgs;
-import com.cstav.genshinstrument.event.impl.ModEvent;
 
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
+import dev.architectury.event.EventResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -18,53 +15,34 @@ import net.minecraft.world.level.Level;
 import java.util.Optional;
 
 /**
- * An abstract implementation of a sound played event.
- * @param <T> The sound object type
+ * Fired for every instrument sound, after its sound-specific event
+ * ({@link NoteSoundPlayedEvent}, {@link HeldNoteSoundPlayedEvent}) unless that was canceled.
  */
 @FunctionalInterface
-public interface InstrumentPlayedEvent<T> extends ModEvent<InstrumentPlayedEventArgs<T>> {
+public interface InstrumentPlayedEvent {
 
-    Event<InstrumentPlayedEvent<Object>> EVENT = EventFactory.createArrayBacked(InstrumentPlayedEvent.class,
-        (listeners) -> args -> ModEvent.handleEvent(listeners, args)
-    );
+    Event<InstrumentPlayedEvent> EVENT = EventFactory.createEventResult();
 
     /**
-     * Handles the instrument event.
-     * Only invokes for subscribers whose sound type is
-     * an instance of the called event.
-     * @param <E> The event type
-     * @param <A> The args type
+     * @return {@link EventResult#interruptFalse()} to cancel, otherwise {@link EventResult#pass()}
      */
-    static <E extends ModEvent<A>, A extends InstrumentPlayedEventArgs<?>>
-    void handleInsEvent(
-        E[] listeners, A args
-    ) {
-        handleInsEvent(listeners, args, true);
-    }
-    /**
-     * Invokes the provided event subscribers,
-     * then passes to the {@link InstrumentPlayedEvent#EVENT general instrument event}.
-     * @param <E> The event type
-     * @param <A> The args type
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    static <E extends ModEvent<A>, A extends InstrumentPlayedEventArgs<?>>
-    void handleInsEvent(
-        E[] listeners, A args, boolean callMain
-    ) {
-        ModEvent.handleEvent(listeners, args);
+    EventResult onInstrumentPlayed(InstrumentPlayedEventArgs<?> args);
 
-        if (callMain) {
-            EVENT.invoker().triggered((InstrumentPlayedEventArgs) args);
-        }
+    /**
+     * Fires this event after a sound-specific one, unless that one interrupted.
+     *
+     * @param specificResult the result of the sound-specific event
+     */
+    static void fireAfter(final EventResult specificResult, final InstrumentPlayedEventArgs<?> args) {
+        if (!specificResult.interruptsFurtherEvaluation())
+            EVENT.invoker().onInstrumentPlayed(args);
     }
 
 
     /**
      * @param <T> The sound object type
      */
-    @Cancelable
-    class InstrumentPlayedEventArgs<T> extends EventArgs {
+    class InstrumentPlayedEventArgs<T> {
 
         private final T sound;
         private final NoteSoundMetadata soundMeta;
@@ -79,7 +57,7 @@ public interface InstrumentPlayedEvent<T> extends ModEvent<InstrumentPlayedEvent
             return entityInfo.isPresent();
         }
         public boolean isByPlayer() {
-            return isByEntity() && (entityInfo.get().entity instanceof Player);
+            return entityInfo.map((info) -> info.entity instanceof Player).orElse(false);
         }
 
         /**

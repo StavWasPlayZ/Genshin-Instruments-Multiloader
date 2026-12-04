@@ -27,7 +27,7 @@ public class InstrumentScreenRegistry {
         try {
             Minecraft.getInstance().setScreen(instantiateById(instrumentID));
         } catch (Exception e) {
-            GInstrumentMod.LOGGER.error("Exception thrown trying to open an instrument screen " + instrumentID, e);
+            GInstrumentMod.LOGGER.error("Exception thrown trying to open an instrument screen {}", instrumentID, e);
         }
     }
     public static InstrumentScreen instantiateById(final ResourceLocation instrumentID) {

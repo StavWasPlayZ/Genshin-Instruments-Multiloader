@@ -92,7 +92,7 @@ public abstract class CommonUtil {
 			try {
 				Class.forName(loadMe.getName());
 			} catch (ClassNotFoundException e) {
-				GInstrumentMod.LOGGER.error("Failed to load class "+ loadMe.getSimpleName() +": class not found", e);
+				GInstrumentMod.LOGGER.error("Failed to load class {}: class not found", loadMe.getSimpleName(), e);
 			}
 
 		}

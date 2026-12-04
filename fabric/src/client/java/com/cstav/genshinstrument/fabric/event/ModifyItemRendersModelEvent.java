@@ -1,11 +1,8 @@
 package com.cstav.genshinstrument.fabric.event;
 
-import com.cstav.genshinstrument.event.impl.Cancelable;
-import com.cstav.genshinstrument.event.impl.Event;
-import com.cstav.genshinstrument.event.impl.EventArgs;
-import com.cstav.genshinstrument.event.impl.EventFactory;
-import com.cstav.genshinstrument.event.impl.ModEvent;
-import com.cstav.genshinstrument.fabric.event.ModifyItemRendersModelEvent.ModifyItemRendersModelEventArgs;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
+import dev.architectury.event.EventResult;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,13 +15,18 @@ import net.minecraft.world.item.ItemStack;
  * Fired when an item is about to be rendered, allowing listeners to swap the model it renders with.
  */
 @Environment(EnvType.CLIENT)
-public interface ModifyItemRendersModelEvent extends ModEvent<ModifyItemRendersModelEventArgs> {
-    Event<ModifyItemRendersModelEvent> EVENT = EventFactory.createArrayBacked(ModifyItemRendersModelEvent.class,
-        (listeners) -> args -> ModEvent.handleEvent(listeners, args)
-    );
+@FunctionalInterface
+public interface ModifyItemRendersModelEvent {
+    Event<ModifyItemRendersModelEvent> EVENT = EventFactory.createEventResult();
 
-    @Cancelable
-    class ModifyItemRendersModelEventArgs extends EventArgs {
+    /**
+     * @return {@link EventResult#interruptFalse()} after {@link ModifyItemRendersModelEventArgs#setModel
+     * replacing the model}, to stop later replacements; otherwise {@link EventResult#pass()}
+     */
+    @SuppressWarnings("UnusedReturnValue") // Read by Architectury to stop later listeners
+    EventResult onModifyItemRendersModel(ModifyItemRendersModelEventArgs args);
+
+    class ModifyItemRendersModelEventArgs {
         private BakedModel model;
         public final ItemStack itemStack;
         public final ItemDisplayContext context;
@@ -45,13 +47,11 @@ public interface ModifyItemRendersModelEvent extends ModEvent<ModifyItemRendersM
         }
 
         /**
-         * Replaces the model with the given model
-         * and cancels this event (and any future replacements).
+         * Replaces the model with the given model.
          * @param model The model to replace
          */
         public void setModel(BakedModel model) {
             this.model = model;
-            cancel();
         }
     }
 }
