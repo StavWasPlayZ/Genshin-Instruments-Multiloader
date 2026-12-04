@@ -52,6 +52,8 @@ public class HeldNoteAnimationController extends NoteAnimationController {
 
     @Override
     public void stop() {
+        // The release ends at full size
+        releasing = false;
         super.stop();
 
         // Stay pressed until released
