@@ -1,7 +1,5 @@
 package com.cstav.genshinstrument.block.partial;
 
-import com.cstav.genshinstrument.networking.GIPacketHandler;
-import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import net.minecraft.core.BlockPos;
@@ -62,20 +60,26 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("deprecation") // No replacement to override on 1.20.1
     public void onRemove(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pNewState, boolean pMovedByPiston) {
-        final BlockEntity be = pLevel.getBlockEntity(pPos);
-        if (!(be instanceof InstrumentBlockEntity ibe)) {
-            super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
-            return;
-        }
-
-        for (final Player player : pLevel.players()) {
-            ibe.users.forEach((user) -> {
-                InstrumentEntityData.setClosed(pLevel.getPlayerByUUID(user));
-                GIPacketHandler.sendToClient(new NotifyInstrumentOpenPacket(user), (ServerPlayer)player);
-            });
+        if (!pLevel.isClientSide && !pState.is(pNewState.getBlock())) {
+            closeForPlayersUsing(pLevel, pPos);
         }
 
         super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
+    }
+
+    /**
+     * Closes this instrument for every player in {@code level} who currently has the
+     * block at {@code pos} open
+     */
+    private static void closeForPlayersUsing(final Level level, final BlockPos pos) {
+        for (final Player player : level.players()) {
+            if (InstrumentEntityData.isOpen(player)
+                && !InstrumentEntityData.isItem(player)
+                && pos.equals(InstrumentEntityData.getBlockPos(player))
+            ) {
+                InstrumentPacketUtil.setInstrumentClosed((ServerPlayer) player);
+            }
+        }
     }
 
 }
