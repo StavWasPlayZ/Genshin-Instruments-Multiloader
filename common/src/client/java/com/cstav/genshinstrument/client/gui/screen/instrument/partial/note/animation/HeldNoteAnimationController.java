@@ -38,12 +38,32 @@ public class HeldNoteAnimationController extends NoteAnimationController {
         }
     }
 
-    public void playReleased(final boolean isForeign) {
-        holding = false;
-        play(isForeign);
-    }
-    public void playHold(boolean isForeign) {
+    /**
+     * Plays the press, staying pressed until {@link #playRelease released}
+     */
+    @Override
+    public void play(final boolean isForeign) {
         holding = true;
+        super.play(isForeign);
+    }
+    @Override
+    public void playRelease(final boolean isForeign) {
+        holding = false;
+        super.play(isForeign);
+    }
+
+    /**
+     * @deprecated Use {@link #playRelease(boolean)}
+     */
+    @Deprecated
+    public void playReleased(final boolean isForeign) {
+        playRelease(isForeign);
+    }
+    /**
+     * @deprecated Use {@link #play(boolean)}
+     */
+    @Deprecated
+    public void playHold(final boolean isForeign) {
         play(isForeign);
     }
 

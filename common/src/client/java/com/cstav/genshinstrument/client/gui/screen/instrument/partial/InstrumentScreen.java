@@ -10,15 +10,12 @@ import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.In
 import com.cstav.genshinstrument.client.gui.widget.IconToggleButton;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.event.InstrumentPlayedEvent.InstrumentPlayedEventArgs;
-import com.cstav.genshinstrument.event.NoteSoundPlayedEvent.NoteSoundPlayedEventArgs;
 import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
 import com.cstav.genshinstrument.networking.packet.instrument.c2s.CloseInstrumentPacket;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import com.mojang.blaze3d.platform.InputConstants.Type;
-import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -31,7 +28,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.Iterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -61,6 +57,11 @@ public abstract class InstrumentScreen extends Screen {
 
     private InstrumentResources resources;
     private final Transposition transposition;
+
+    private final InstrumentNotes notes = new InstrumentNotes();
+    private boolean notesAdded = false;
+    private final HeldNotes heldNotes;
+    private final SharedScreen sharedScreen;
 
     /**
      * @return The textures and theme of this instrument
@@ -138,21 +139,41 @@ public abstract class InstrumentScreen extends Screen {
 
 
     /**
-     * Sets the sounds of this instrument.
-     * @apiNote This method should generally be overwritten by subclasses to keep their respected order of notes
+     * @return The note buttons of this instrument
      */
+    public InstrumentNotes notes() {
+        if (!notesAdded) {
+            notesAdded = true;
+            addNotes(new NoteFactory(this, notes));
+        }
+
+        return notes;
+    }
+    /**
+     * Adds the notes of this instrument, choosing how each one sounds.
+     * Called once, upon first use; after construction.
+     */
+    protected abstract void addNotes(NoteFactory notes);
+
+    /**
+     * @return Releases the held notes of this instrument
+     */
+    public HeldNotes heldNotes() {
+        return heldNotes;
+    }
+    /**
+     * @return Shows the notes other players play on this instrument
+     */
+    public SharedScreen sharedScreen() {
+        return sharedScreen;
+    }
+
+    /**
+     * @deprecated Use {@link InstrumentNotes#setSounds(NoteSound[])} of {@link #notes()}
+     */
+    @Deprecated
     public void setNoteSounds(final NoteSound[] sounds) {
-        final Iterator<NoteButton> noteIterator = notesIterable().iterator();
-
-        int i = 0;
-        while (noteIterator.hasNext() && (i < sounds.length)) {
-            noteIterator.next().setSound(sounds[i++]);
-        }
-
-
-        if (noteIterator.hasNext() || (i < sounds.length)) {
-            LogUtils.getLogger().warn("Not all sounds were set for instrument {}!", getInstrumentId());
-        }
+        notes().setSounds(sounds);
     }
 
     private NoteLabelSupplier noteLabelSupplier;
@@ -163,7 +184,7 @@ public abstract class InstrumentScreen extends Screen {
      */
     public void setLabelSupplier(final NoteLabelSupplier supplier) {
         noteLabelSupplier = supplier;
-        notesIterable().forEach((note) -> note.setLabelSupplier(supplier));
+        notes().setLabelSupplier(supplier);
     }
     public NoteLabelSupplier getNoteLabelSupplier() {
         return noteLabelSupplier;
@@ -240,77 +261,53 @@ public abstract class InstrumentScreen extends Screen {
 
 
     /**
-     * Uses either {@link InstrumentScreen#getNoteButton(NoteButtonIdentifier)}
-     * or {@link InstrumentScreen#getNoteButton(NoteSound, int)}
-     * based on whether the provided {@code noteIdentifier} is empty
-     *
-     * @see InstrumentScreen#identifyByPitch()
+     * @deprecated Use {@link InstrumentNotes#find(Optional, NoteSound, int)} of {@link #notes()}
      */
+    @Deprecated
     public NoteButton getNoteButton(Optional<NoteButtonIdentifier> noteIdentifier,
             NoteSound noteSound, int pitch) throws NoSuchElementException {
-
-        if (noteIdentifier.isEmpty()) {
-            return getNoteButton(noteSound, pitch);
-        } else {
-            return getNoteButton(noteIdentifier.get());
-        }
-
+        return orThrow(notes().find(noteIdentifier, noteSound, pitch));
     }
-
     /**
-     * @return The first {@link NoteButton} that matches the description of the given {@code noteIdentifier}.
+     * @deprecated Use {@link InstrumentNotes#byIdentifier(NoteButtonIdentifier)} of {@link #notes()}
      */
+    @Deprecated
     public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
-        return findNoteButton((note) -> noteIdentifier.matches(note.getIdentifier()));
+        return orThrow(notes().byIdentifier(noteIdentifier));
     }
     /**
-     * @param noteSound The sound of the note button to find.
-     * @param pitch The sound of the pitch to find.
-     *
-     * @return The first note button in this instrument
-     * that matches the sound of the given {@code sound}.
+     * @deprecated Use {@link InstrumentNotes#bySound(NoteSound, int)} of {@link #notes()}
      */
+    @Deprecated
     public NoteButton getNoteButton(final NoteSound noteSound, final int pitch) {
-        return findNoteButton((note) -> noteSound.equals(note.getSound()) && pitchMatches(note, pitch));
+        return orThrow(notes().bySound(noteSound, pitch));
     }
-
     /**
-     * @return The first note button in this instrument that matches the provided {@code matcher}
-     * @throws NoSuchElementException If no note button matches
+     * @deprecated Use {@link InstrumentNotes#find(Predicate)} of {@link #notes()}
      */
+    @Deprecated
     protected NoteButton findNoteButton(final Predicate<NoteButton> matcher) {
-        for (final NoteButton note : notesIterable()) {
-            if (matcher.test(note))
-                return note;
-        }
-
-        throw new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier");
+        return orThrow(notes().find(matcher));
     }
-    /**
-     * @return Whether the provided note is of the provided {@code pitch},
-     * or always true if this instrument does not {@link InstrumentScreen#identifyByPitch() identify by pitch}.
-     */
-    protected boolean pitchMatches(final NoteButton note, final int pitch) {
-        return !identifyByPitch() || (note.getPitch() == pitch);
+    private NoteButton orThrow(final Optional<NoteButton> note) {
+        return note.orElseThrow(() ->
+            new NoSuchElementException("Could not find a note in "+getInstrumentId()+" based on the given identifier")
+        );
     }
 
     /**
-     * Upon {@link InstrumentScreen#getNoteButton(NoteSound, int) retrieving a note button},
-     * defines whether the notes' pitch will be taken account by the comparator.
-     *
-     * @see InstrumentScreen#getNoteButton(NoteSound, int)
+     * @deprecated Use {@link InstrumentNotes#keyMap()} of {@link #notes()}
      */
-    protected boolean identifyByPitch() {
-        return false;
+    @Deprecated
+    public Map<Key, NoteButton> noteMap() {
+        return notes().keyMap();
     }
-
-
     /**
-     * @return A map holding an integer key as its keycode and a {@link NoteButton} as its value.
+     * @deprecated Use {@link #notes()}
      */
-    public abstract Map<Key, NoteButton> noteMap();
+    @Deprecated
     public Iterable<NoteButton> notesIterable() {
-        return noteMap().values();
+        return notes();
     }
 
     /**
@@ -383,7 +380,10 @@ public abstract class InstrumentScreen extends Screen {
         this.instrumentId = instrumentId;
 
         transposition = createTransposition();
-        transposition.addListener((t) -> notesIterable().forEach((note) -> note.setPitch(t.getPitch())));
+        transposition.addListener((t) -> notes().setPitch(t.getPitch()));
+
+        heldNotes = new HeldNotes(this);
+        sharedScreen = new SharedScreen(this);
 
         midiReceiver = initMidiReceiver();
     }
@@ -454,32 +454,18 @@ public abstract class InstrumentScreen extends Screen {
 
 
     /**
-     * Play a note button as a foreign
-     * player. "Shared instrument screen".
-     * @param event The event referring to this function
+     * @deprecated Use {@link SharedScreen#play(InstrumentPlayedEventArgs)} of {@link #sharedScreen()}
      */
+    @Deprecated
     public void foreignPlay(final InstrumentPlayedEventArgs<?> event) {
-        if (!(event instanceof NoteSoundPlayedEventArgs e))
-            return;
-
-        findForeignNoteButton(event, e.sound())
-            .ifPresent((note) -> note.playNoteAnimation(true));
+        sharedScreen.play(event);
     }
-
     /**
-     * @param sound The sound to look the note up by, if the event has no note identifier
-     * @return The note button a foreign player played, if this instrument has it
+     * @deprecated Use {@link SharedScreen#findNote(InstrumentPlayedEventArgs, NoteSound)} of {@link #sharedScreen()}
      */
+    @Deprecated
     protected Optional<NoteButton> findForeignNoteButton(final InstrumentPlayedEventArgs<?> event, final NoteSound sound) {
-        try {
-            return Optional.of(getNoteButton(
-                event.soundMeta().noteIdentifier(),
-                sound, event.soundMeta().pitch()
-            ));
-        } catch (Exception ignore) {
-            // Button was prolly just not found
-            return Optional.empty();
-        }
+        return sharedScreen.findNote(event, sound);
     }
 
 
@@ -492,7 +478,7 @@ public abstract class InstrumentScreen extends Screen {
     }
     protected void onInstrumentRenderStateChanged(final boolean isVisible) {
         if (!isVisible) {
-            notesIterable().forEach((note) -> note.getRenderer().resetAnimations());
+            notes().forEach((note) -> note.getRenderer().resetAnimations());
         }
 
         children().forEach((renderable) -> {
@@ -525,10 +511,9 @@ public abstract class InstrumentScreen extends Screen {
         if (transposition.keyPressed(pKeyCode, pScanCode))
             return true;
 
-        final NoteButton note = getNoteByKey(pKeyCode);
-        
-        if (note != null) {
-            note.play();
+        final Optional<NoteButton> note = notes().byKey(pKeyCode);
+        if (note.isPresent()) {
+            note.get().play();
             return true;
         }
 
@@ -549,11 +534,7 @@ public abstract class InstrumentScreen extends Screen {
             return false;
 
         unlockFocused();
-
-        final NoteButton note = getNoteByKey(pKeyCode);
-        if (note != null) {
-            note.release();
-        }
+        notes().byKey(pKeyCode).ifPresent(NoteButton::release);
 
         return super.keyReleased(pKeyCode, pScanCode, pModifiers);
     }
@@ -593,7 +574,7 @@ public abstract class InstrumentScreen extends Screen {
      * Otherwise, {@code false}.
      */
     public boolean isKeyConsumed(final int keyCode, final int scanCode) {
-        return (getNoteByKey(keyCode) != null) || transposition.isTransposeKey(keyCode, scanCode);
+        return notes().byKey(keyCode).isPresent() || transposition.isTransposeKey(keyCode, scanCode);
     }
 
 
@@ -603,10 +584,12 @@ public abstract class InstrumentScreen extends Screen {
         return super.mouseReleased(pMouseX, pMouseY, pButton);
     }
 
+    /**
+     * @deprecated Use {@link InstrumentNotes#byKey(int)} of {@link #notes()}
+     */
+    @Deprecated
     public NoteButton getNoteByKey(final int keyCode) {
-        final Key key = Type.KEYSYM.getOrCreate(keyCode);
-
-        return noteMap().getOrDefault(key, null);
+        return notes().byKey(keyCode).orElse(null);
     }
     /**
      * Unlocks any focused {@link NoteButton}s
@@ -648,6 +631,8 @@ public abstract class InstrumentScreen extends Screen {
         onClose(true);
     }
     public void onClose(final boolean notify) {
+        heldNotes.releaseAll();
+
         if (!closed) {
             if (notify) {
                 notifyClosed();

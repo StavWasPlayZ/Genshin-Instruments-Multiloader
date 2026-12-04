@@ -1,16 +1,13 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.gloriousdrum;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,13 +27,16 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
     }
 
     
-    /**
-     * Maps keycodes to their respected note button
-     */
-    private final HashMap<Key, NoteButton> notes = new HashMap<>();
     @Override
-    public Map<Key, NoteButton> noteMap() {
-        return notes;
+    protected void addNotes(final NoteFactory notes) {
+        for (final GloriousDrumButtonType type : GloriousDrumButtonType.values()) {
+            addButton(notes, type, false);
+            addButton(notes, type, true);
+        }
+    }
+    private void addButton(final NoteFactory notes, final GloriousDrumButtonType type, final boolean isRight) {
+        final GloriousDrumNoteButton note = new GloriousDrumNoteButton(type, isRight, this);
+        notes.tap(note, note.getKey());
     }
 
     @Override
@@ -67,7 +67,7 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
         layout2.visitWidgets(this::addRenderableWidget);
 
         // Initialize all the notes
-        notesIterable().forEach(NoteButton::init);
+        notes().forEach(NoteButton::init);
 
         super.init();
     }
@@ -79,18 +79,13 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
             Orientation.HORIZONTAL
         );
 
-        createButton(type, layout, false);
-        createButton(type, layout, true);
+        // Left, then right
+        notes().stream()
+            .map((note) -> (GloriousDrumNoteButton) note)
+            .filter((note) -> note.btnType == type)
+            .forEach(layout::addChild);
 
         return layout;
-    }
-    private GloriousDrumNoteButton createButton(GloriousDrumButtonType btnType, LinearLayout container, boolean isRight) {
-        final GloriousDrumNoteButton btn = new GloriousDrumNoteButton(btnType, isRight, this);
-
-        container.addChild(btn);
-        notes.put(btn.getKey(), btn);
-
-        return btn;
     }
     
 
@@ -118,7 +113,7 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
 
                 transposition().setPitch(note - (isKa ? 19 : 2));
 
-                for (final NoteButton noteButton : notesIterable()) {
+                for (final NoteButton noteButton : notes()) {
                     final GloriousDrumNoteButton dnb = (GloriousDrumNoteButton) noteButton;
                     if (dnb.btnType != (isKa ? GloriousDrumButtonType.KA : GloriousDrumButtonType.DON))
                         continue;
@@ -144,7 +139,7 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
             @Override
             protected NoteButton getLowestNote() {
                 // Get the first don
-                return notes.values().stream()
+                return notes().stream()
                     .map((btn) -> ((GloriousDrumNoteButton)btn))
                     .filter((btn) -> btn.btnType == getDrumTypeOf(GloriousDrumButtonType.DON))
                     .findFirst().get();
@@ -152,7 +147,7 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
             @Override
             protected NoteButton getHighestNote() {
                 // Get the first ka
-                return notes.values().stream()
+                return notes().stream()
                     .map((btn) -> ((GloriousDrumNoteButton)btn))
                     .filter((btn) -> btn.btnType == getDrumTypeOf(GloriousDrumButtonType.KA))
                     .findFirst().get();

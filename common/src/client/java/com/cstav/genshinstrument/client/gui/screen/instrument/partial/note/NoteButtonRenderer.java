@@ -8,6 +8,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation.NoteAnimationController;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.held.HeldNoteRing;
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.util.CommonUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -30,7 +31,7 @@ public class NoteButtonRenderer {
     private static final ResourceLocation
         ACCIDENTALS_FILL_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/fill.png"),
         ACCIDENTALS_OUTLINE_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/outline.png");
-    protected static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
+    public static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
     
     public final NoteButton noteButton;
     protected final InstrumentScreen instrumentScreen;
@@ -53,7 +54,7 @@ public class NoteButtonRenderer {
     protected final ArrayList<NoteRing> rings = new ArrayList<>();
 
     protected NoteAnimationController initNoteAnimation() {
-        return new NoteAnimationController(NOTE_DUR, NOTE_TARGET_VAL, noteButton);
+        return noteButton.getPlayBehavior().createAnimation(noteButton);
     }
 
 
@@ -87,6 +88,8 @@ public class NoteButtonRenderer {
 
 
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
+        noteButton.getPlayBehavior().onRender(this, partialTick);
+
         RenderSystem.enableBlend();
 
         rings.removeIf((ring) -> !ring.isPlaying());
@@ -245,8 +248,24 @@ public class NoteButtonRenderer {
         noteAnimation.play(isForeign);
         addRing();
     }
+    /**
+     * Plays the release animation of a note that stays pressed while held
+     */
+    public void playRelease() {
+        noteAnimation.playRelease(foreignPlaying);
+    }
+
     public void addRing() {
-        final NoteRing ring = new NoteRing(noteButton, foreignPlaying);
+        addRing(false);
+    }
+    /**
+     * @param isConsecutive Whether the ring follows another one of a held note, shading it slightly
+     */
+    public void addRing(final boolean isConsecutive) {
+        final NoteRing ring = isConsecutive
+            ? new HeldNoteRing(noteButton, foreignPlaying, true)
+            : new NoteRing(noteButton, foreignPlaying);
+
         rings.add(ring);
         ring.playAnim();
     }

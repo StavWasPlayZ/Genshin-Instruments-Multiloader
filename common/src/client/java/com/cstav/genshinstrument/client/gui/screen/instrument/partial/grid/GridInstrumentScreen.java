@@ -3,29 +3,26 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Transposition;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid.NoteGridButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
-import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.client.util.ClientUtil;
-import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.layouts.AbstractLayout;
+import net.minecraft.resources.ResourceLocation;
 
 import java.awt.*;
-import java.util.Map;
-import java.util.NoSuchElementException;
 
 @Environment(EnvType.CLIENT)
 public abstract class GridInstrumentScreen extends InstrumentScreen {
@@ -37,6 +34,20 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     protected AbstractLayout grid;
 
 
+    /**
+     * @param instrumentId The ID of this instrument
+     */
+    protected GridInstrumentScreen(final ResourceLocation instrumentId) {
+        super(instrumentId);
+    }
+    /**
+     * @deprecated Pass the instrument ID to {@link #GridInstrumentScreen(ResourceLocation)}
+     * instead of overriding {@link #getInstrumentId()}
+     */
+    @Deprecated
+    public GridInstrumentScreen() {}
+
+
     public int columns() {
         return DEF_COLUMNS;
     }
@@ -45,13 +56,26 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     }
 
     /**
-     * <p>Gets the sound array used by this instrument.
-     * Its length must be equal to this Note Grid's {@code row*column}.</p>
-     * Each sound is used on press by the their index on the grid.
-     * @return The array of sounds used by this instruments.
+     * Fills the note grid with the {@link #getInitSounds() initial sounds}.
+     * Override to use {@link NoteFactory#grid} or {@link NoteFactory#heldGrid} directly.
      */
-    public abstract NoteSound[] getInitSounds();
+    @Override
+    protected void addNotes(final NoteFactory notes) {
+        notes.grid(getInitSounds());
+    }
 
+    /**
+     * @deprecated Override {@link #addNotes(NoteFactory)} and pass the sounds to {@link NoteFactory#grid}
+     */
+    @Deprecated
+    public NoteSound[] getInitSounds() {
+        throw new IllegalStateException(getClass().getName() + " must override addNotes");
+    }
+
+    /**
+     * @deprecated Use {@link NoteGrid#setNoteSounds(NoteSound[])} of {@link #noteGrid}
+     */
+    @Deprecated
     @Override
     public void setNoteSounds(NoteSound[] sounds) {
         noteGrid.setNoteSounds(sounds);
@@ -61,7 +85,7 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     /**
      * <p>
      * An SSTI instrument is a Singular Sound-Type Instrument, such that
-     * only the <b>first</b> note in {@link GridInstrumentScreen#getInitSounds} will get used.
+     * only the <b>first</b> sound given to {@link NoteFactory#grid} will get used.
      * </p><p>
      * Notes will start with the {@link NoteSound#MIN_PITCH set minimum pitch},
      * and increment their pitch up by 1 for every new instance.
@@ -81,46 +105,27 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     }
 
 
-    @Override
-    protected boolean identifyByPitch() {
-        return isSSTI();
-    }
-
     /**
-     * <p>
-     * If the given identifier is of type {@link NoteGridButtonIdentifier},
-     * uses the optimal method to obtain the described {@link NoteButton}.
-     * </p>
-     * Otherwise, uses {@link InstrumentScreen#getNoteButton the regular linear method}.
-     * @return The {@link NoteButton} as described by the given identifier
+     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
+     * with the {@link NoteGrid#getFlippedColumn(int) flipped} column
      */
-    @Override
-    public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException, NoSuchElementException {
-        if (!(noteIdentifier instanceof NoteGridButtonIdentifier))
-            return super.getNoteButton(noteIdentifier);
-
-        return getNoteButton((NoteGridButtonIdentifier)noteIdentifier);
-    }
-    /**
-     * Gets a {@link NoteButton} based on the location of the note as described by the given identifier.
-     */
+    @Deprecated
     public NoteButton getNoteButton(final NoteGridButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException {
-        return getNoteButton(noteIdentifier.row, noteGrid.getFlippedColumn(noteIdentifier.column));
+        return noteGrid.getNoteButton(noteIdentifier.row, noteGrid.getFlippedColumn(noteIdentifier.column));
     }
-
+    /**
+     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
+     */
+    @Deprecated
     public NoteButton getNoteButton(final int row, final int column) throws IndexOutOfBoundsException {
         return noteGrid.getNoteButton(row, column);
     }
-
     /**
-     * Retrieves the MIDI note that corresponds with
-     * note button at position {@code note}.
-     * Starts from bottom-left corner (0, 0).
-     * @param note The MIDI note to fetch
-     * @return The corresponding note button
+     * @deprecated Use {@link NoteGrid#getNoteButtonByMIDINote(int)} of {@link #noteGrid}
      */
+    @Deprecated
     public NoteButton getNoteButtonByMIDINote(final int note) {
-        return getNoteButton(note % rows(), note / rows());
+        return noteGrid.getNoteButtonByMIDINote(note);
     }
 
 
@@ -143,7 +148,6 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
 
     
 
-    // Abstract implementations
     /**
      * Initializes a new Note Grid to be paired with this instrument
      * @return The new Note Grid
@@ -155,12 +159,6 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     }
 
     public final NoteGrid noteGrid = initNoteGrid();
-    
-    private final Map<Key, NoteButton> noteMap = noteGrid.genKeyboardMap(InstrumentKeyMappings.GRID_INSTRUMENT_MAPPINGS);
-    @Override
-    public Map<Key, NoteButton> noteMap() {
-        return noteMap;
-    }
 
     @Override
     protected InstrumentOptionsScreen initInstrumentOptionsScreen() {

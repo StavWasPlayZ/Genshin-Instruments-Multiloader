@@ -3,17 +3,15 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.djemdjemdrum;
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.LinearLayout.Orientation;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.HashMap;
-import java.util.Map;
 
 @Environment(EnvType.CLIENT)
 public class DjemDjemDrumScreen extends InstrumentScreen {
@@ -30,13 +28,14 @@ public class DjemDjemDrumScreen extends InstrumentScreen {
     }
 
 
-    /**
-     * Maps keycodes to their respected note button
-     */
-    private final HashMap<Key, NoteButton> notes = new HashMap<>();
     @Override
-    public Map<Key, NoteButton> noteMap() {
-        return notes;
+    protected void addNotes(final NoteFactory notes) {
+        for (int row = 0; row < 2; row++) {
+            for (int column = 0; column < 4; column++) {
+                final DjemDjemDrumNoteButton note = new DjemDjemDrumNoteButton(this, row, column);
+                notes.tap(note, note.getKey());
+            }
+        }
     }
 
     @Override
@@ -66,7 +65,7 @@ public class DjemDjemDrumScreen extends InstrumentScreen {
         layout2.visitWidgets(this::addRenderableWidget);
 
         // Initialize all the notes
-        notesIterable().forEach(NoteButton::init);
+        notes().forEach(NoteButton::init);
 
         super.init();
     }
@@ -90,23 +89,21 @@ public class DjemDjemDrumScreen extends InstrumentScreen {
             Orientation.HORIZONTAL
         );
 
-        createButton(leftLayout, row, 1);
-        createButton(leftLayout, row, 0);
-        createButton(rightLayout, row, 3);
-        createButton(rightLayout, row, 2);
+        leftLayout.addChild(getNote(row, 1));
+        leftLayout.addChild(getNote(row, 0));
+        rightLayout.addChild(getNote(row, 3));
+        rightLayout.addChild(getNote(row, 2));
 
         generalLayout.addChild(leftLayout);
         generalLayout.addChild(rightLayout);
 
         return generalLayout;
     }
-    private DjemDjemDrumNoteButton createButton(LinearLayout container, int row, int column) {
-        final DjemDjemDrumNoteButton btn = new DjemDjemDrumNoteButton(this, row, column);
-
-        container.addChild(btn);
-        notes.put(btn.getKey(), btn);
-
-        return btn;
+    private DjemDjemDrumNoteButton getNote(int row, int column) {
+        return notes().stream()
+            .map((note) -> (DjemDjemDrumNoteButton) note)
+            .filter((note) -> (note.row == row) && (note.column == column))
+            .findFirst().orElseThrow();
     }
 
 

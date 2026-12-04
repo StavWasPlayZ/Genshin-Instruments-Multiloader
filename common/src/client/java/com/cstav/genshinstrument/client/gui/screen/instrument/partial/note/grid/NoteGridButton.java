@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid;
 
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentNotes;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.NoteGrid;
@@ -30,21 +31,22 @@ public class NoteGridButton extends NoteButton {
 
     public final int row, column;
 
+    /**
+     * Its sound is set by the {@link NoteGrid} filling it
+     */
     public NoteGridButton(int row, int column, GridInstrumentScreen instrumentScreen) {
-        super(
-            getSoundFromArr(instrumentScreen, instrumentScreen.getInitSounds(), row, column),
-            GridInstrumentScreen.getInitLabelSupplier(), instrumentScreen
-        );
-        
+        super(null, GridInstrumentScreen.getInitLabelSupplier(), instrumentScreen);
+
         this.row = row;
         this.column = column;
     }
     /**
-     * Creates a button for an SSTI-type instrument
+     * Creates a button for an SSTI-type instrument.
+     * Its sound is set by the {@link NoteGrid} filling it.
      */
     public NoteGridButton(int row, int column, GridInstrumentScreen instrumentScreen,
             int pitch) {
-        super(instrumentScreen.getInitSounds()[0], instrumentScreen.getInitLabelSupplier(), instrumentScreen, pitch);
+        super(null, GridInstrumentScreen.getInitLabelSupplier(), instrumentScreen, pitch);
 
         this.row = row;
         this.column = column;
@@ -55,6 +57,10 @@ public class NoteGridButton extends NoteButton {
     }
     
 
+    /**
+     * @deprecated Sounds are set through {@link InstrumentNotes#setSounds}
+     */
+    @Deprecated
     public void updateSoundArr() {
         final NoteGrid grid = gridInstrument().noteGrid;
         final NoteSound[] sounds = grid.getNoteSounds();

@@ -7,11 +7,11 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.NotePlayBehavior;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behavior.TapPlayBehavior;
 import com.cstav.genshinstrument.client.util.ClientUtil;
-import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifier;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
-import com.cstav.genshinstrument.networking.packet.instrument.c2s.C2SNoteSoundPacket;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.cstav.genshinstrument.util.LabelUtil;
@@ -49,7 +49,7 @@ public abstract class NoteButton extends AbstractButton {
     public final InstrumentScreen instrumentScreen;
     protected final Minecraft minecraft = Minecraft.getInstance();
     
-    private NoteSound sound;
+    private NotePlayBehavior playBehavior;
     private NoteLabelSupplier labelSupplier;
 
     protected NoteButtonRenderer noteRenderer;
@@ -63,7 +63,7 @@ public abstract class NoteButton extends AbstractButton {
 
         width = height = instrumentScreen.getNoteSize();
 
-        this.sound = sound;
+        this.playBehavior = new TapPlayBehavior(sound);
         this.labelSupplier = labelSupplier;
         this.instrumentScreen = instrumentScreen;
         this.pitch = pitch;
@@ -90,11 +90,24 @@ public abstract class NoteButton extends AbstractButton {
     
 
 
+    /**
+     * @return How this note sounds; tapped by default
+     */
+    public NotePlayBehavior getPlayBehavior() {
+        return playBehavior;
+    }
+    /**
+     * Changes how this note sounds. Must be set before {@link #init()}.
+     */
+    public void setPlayBehavior(final NotePlayBehavior playBehavior) {
+        this.playBehavior = playBehavior;
+    }
+
     public NoteSound getSound() {
-        return sound;
+        return playBehavior.getSound();
     }
     public void setSound(NoteSound sound) {
-        this.sound = sound;
+        playBehavior.setSound(sound);
     }
 
 
@@ -189,7 +202,7 @@ public abstract class NoteButton extends AbstractButton {
     }
 
     public boolean isPlaying() {
-        return noteRenderer.noteAnimation.isPlaying();
+        return playBehavior.isPlaying(this);
     }
 
 
@@ -199,7 +212,7 @@ public abstract class NoteButton extends AbstractButton {
     }
     private boolean locked = false;
     public void release() {
-        unlockInput();
+        playBehavior.release(this);
     }
 
 
@@ -238,10 +251,10 @@ public abstract class NoteButton extends AbstractButton {
     }
 
     protected void playLocalSound(final NoteSound sound, final int pitch) {
-        sound.playLocally(pitch, instrumentScreen.volume(), getSoundSourcePos());
+        playBehavior.playLocally(this, sound, pitch);
     }
     protected void sendNotePlayPacket(final NoteSound sound, final int pitch) {
-        GIPacketHandler.sendToServer(new C2SNoteSoundPacket(sound, getSoundMetadata(pitch)));
+        playBehavior.sendPlayPacket(this, sound, pitch);
     }
 
     /**

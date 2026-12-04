@@ -305,7 +305,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
         ModClientConfigs.ACCURATE_NOTES.set(value);
 
         instrumentScreen.ifPresent((screen) ->
-            screen.notesIterable().forEach(NoteButton::updateNoteLabel)
+            screen.notes().forEach(NoteButton::updateNoteLabel)
         );
     }
 
