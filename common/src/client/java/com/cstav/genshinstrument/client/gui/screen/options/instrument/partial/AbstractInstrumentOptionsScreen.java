@@ -122,7 +122,7 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
         saveOptions();
 
         if (lastScreen != null) {
-            minecraft.setScreen(lastScreen);
+            Minecraft.getInstance().setScreen(lastScreen);
         } else {
             super.onClose();
         }

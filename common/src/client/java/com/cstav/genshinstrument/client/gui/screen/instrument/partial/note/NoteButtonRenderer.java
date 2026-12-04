@@ -84,6 +84,8 @@ public class NoteButtonRenderer {
         
         renderAccidentals(gui, themeLoader);
 
+        RenderSystem.disableBlend();
+
 
         noteAnimation.update();
     }
@@ -169,6 +171,8 @@ public class NoteButtonRenderer {
                 break;
 
         }
+
+        RenderSystem.disableBlend();
     }
     
     protected void renderAccidental(final GuiGraphics gui, int index) {

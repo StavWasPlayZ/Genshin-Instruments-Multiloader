@@ -59,9 +59,12 @@ public record InitiatorID(Type type, String identifier) {
     }
 
     private static String[] decompose(final String id) {
-        final String[] result = id.split(":");
+        // The identifier may contain colons of its own (e.g. a resource location)
+        final String[] result = id.split(":", 2);
 
-        assert result.length == 2 : ("ID must be in the format of type:identifier - received " + id);
+        if (result.length != 2)
+            throw new IllegalArgumentException("ID must be in the format of type:identifier - received " + id);
+
         return result;
     }
 

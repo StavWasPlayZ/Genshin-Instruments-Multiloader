@@ -282,6 +282,29 @@ Open bug reports as of 2026-11-28:
 
 Also skim `Genshin-Instruments#21` (public TODO list) for bug items.
 
+### Triage (2026-11-29)
+
+Fixed here:
+
+- **`Genshin-Instruments#30`** - `MidiController.getInfoFromIndex` returns null for an index with no device,
+  and `MidiOptionsScreen` shows "None" when the saved device is gone instead of crashing.
+- **`Genshin-Instruments#26`** - the consent screen saved the config value without writing the file
+  (diagnosed by the Forge Config API Port author in the thread). It now calls `CONFIGS.save()`.
+- **`Genshin-Instruments-Fabric#6`** - crash log expired, so fixed by reading the code: an abrupt close with
+  the options screen open called `optionsScreen.onClose()`, which reopens and re-initializes the
+  instrument screen for an instrument that is gone, before closing it. `InstrumentScreen.onClose` now
+  saves the options and closes directly. **Verify in-game.**
+- From `#21`: unbalanced `RenderSystem.enableBlend()` in `GridInstrumentScreen.renderInstrument` and
+  `NoteButtonRenderer` now paired with `disableBlend()` (the staff/clef item was already done here);
+  item tag translations (`tag.item.genshinstrument.*`) added for the Fabric tag-conventions warning.
+
+Already fixed by the port: `#21`'s open-state sync items (see "Open-state sync on start tracking"),
+and making `notifyOpenStateToPlayer` public (superseded by the start-tracking push).
+
+Out of scope for the port (features, assets or in-game checks): MIDI pedal-then-key release bug,
+Nightwind Horn model Z-fighting, consent screen under Linux scaling (`annoyingY`), transposition hint,
+separate instrument volume slider, pedal-sustained held instruments, the label "fixed" toggle.
+
 ## Phase 4 — Verify *(1 day)*
 
 1. Both `runClient` + both `runServer` launch.

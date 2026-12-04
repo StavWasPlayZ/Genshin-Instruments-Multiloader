@@ -124,7 +124,7 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
      * @param holdDuration The duration of the held sound in seconds
      */
     public HeldNoteSound[] register(final float holdDuration) {
-        assert !validateLengths() : "Invalid lengths of sounds provided to HeldNoteSoundRegistrar!"
+        assert validateLengths() : "Invalid lengths of sounds provided to HeldNoteSoundRegistrar!"
             + "\nAll sounds must be of equal lengths.";
 
         final HeldNoteSound[] noteSounds = new HeldNoteSound[sounds()];

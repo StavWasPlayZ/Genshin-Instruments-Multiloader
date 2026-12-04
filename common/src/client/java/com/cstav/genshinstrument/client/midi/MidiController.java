@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import javax.sound.midi.*;
@@ -177,9 +178,13 @@ public abstract class MidiController {
         return -1;
     }
 
-    public static Info getInfoFromIndex(final int index) {
-        //TODO: Validate with hasNext; return null if not.
-        // Reset the MIDI devices upon null (not here).
+    /**
+     * @return The device info at the provided index, or null if there is none -
+     * e.g. the device was disconnected since the index was saved
+     */
+    public static @Nullable Info getInfoFromIndex(final int index) {
+        if ((index < 0) || (index >= DEVICES.size()))
+            return null;
 
         final Iterator<Info> infoIterator = DEVICES.keySet().iterator();
 
