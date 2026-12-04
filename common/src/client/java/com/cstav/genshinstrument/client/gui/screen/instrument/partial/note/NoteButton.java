@@ -327,14 +327,19 @@ public abstract class NoteButton extends AbstractButton {
      * <p>Check whether an object is equal to this {@link NoteButton}.</p>
      * 
      * An object will only be equal to this note if it is of type {@link NoteButton}
-     * and both their identifiers {@link NoteButtonIdentifier#matches match}
+     * and both their identifiers {@link NoteButtonIdentifier#matches match}.
+     * A note without an identifier only equals itself.
      */
     @Override
     public boolean equals(Object obj) {
-        return (this == obj) || (
-            (obj instanceof NoteButton btn)
-            && getIdentifier().matches(btn.getIdentifier())
-        );
+        if (this == obj)
+            return true;
+        if (!(obj instanceof NoteButton btn))
+            return false;
+
+        final NoteButtonIdentifier identifier = getIdentifier(), otherIdentifier = btn.getIdentifier();
+        return (identifier != null) && (otherIdentifier != null)
+            && identifier.matches(otherIdentifier);
     }
 
 
