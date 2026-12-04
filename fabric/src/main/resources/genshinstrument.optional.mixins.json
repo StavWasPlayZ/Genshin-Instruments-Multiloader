@@ -4,8 +4,7 @@
     "compatibilityLevel": "JAVA_17",
     "client": [
         "InstrumentAnimMixin",
-        "ItemRendererMixin",
-        "ModelBakeryMixin"
+        "ItemRendererMixin"
     ],
     "injectors": {
         "defaultRequire": 1

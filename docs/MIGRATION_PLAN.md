@@ -237,7 +237,7 @@ These are genuine behavioural differences, not API differences. Each needs a dec
 1. **`InstrumentPlayedEvent` (227 diff-lines).** Adopt Fabric's `ModEvent`/`EventArgs` model into common.
    Same for `HeldNoteSoundPlayedEvent`, `NoteSoundPlayedEvent`, `MidiEvent`,
    `InstrumentOpenStateChangedEvent`. **This is a breaking change for Forge-side addons** — coordinate with
-   the `evenmoreinstruments` author and bump the major version.
+   the `evenmoreinstruments` author. (No major version bump - see Decisions.)
 2. **`GICreativeModeTabs`.** Port Fabric's priority API to common unchanged. Its javadoc encodes a cross-mod
    contract ("0 is designated to the GI mod, 1 to EMI"). Forge gains a feature it never had. Do not simplify.
 3. **`NoteRing.java` — resolved: Fabric bug, Forge is correct.** `isForeign` is read by
@@ -263,6 +263,22 @@ These are genuine behavioural differences, not API differences. Each needs a dec
 6. Fold Fabric-only hook events (`ModifyItemRendersModelEvent`, `PosePlayerArmEvent`,
    `RegisterAdditionalModelsEvent`, `ModModels`) into common with a Forge backend.
 
+## Phase 3.5 — Triage the old repos' GitHub issues
+
+The donor repos are archived, but their issue trackers still hold known bugs. Before Phase 4, go
+through the open (and recently closed) issues of `Genshin-Instruments`, `Genshin-Instruments-Fabric`
+and `Genshin-Instruments-NeoForge`, and for each one decide: already fixed by the port, fix here, or
+out of scope. Check later-version branches for fixes that were never backported to 1.20.1 (the
+remote-player open-state sync was one).
+
+Open bug reports as of 2026-11-28:
+
+- `Genshin-Instruments#30` — crash when opening MIDI settings after disconnecting the selected device (1.20.1).
+- `Genshin-Instruments#26` — repeated acknowledgement at game restart.
+- `Genshin-Instruments-Fabric#6` — client crash when the instrument is removed while its settings screen is open.
+
+Also skim `Genshin-Instruments#21` (public TODO list) for bug items.
+
 ## Phase 4 — Verify *(1 day)*
 
 1. Both `runClient` + both `runServer` launch.
@@ -280,7 +296,7 @@ These are genuine behavioural differences, not API differences. Each needs a dec
 1. Add the `serverJar` task to `../buildSrc/src/main/groovy/multiloader-loader.gradle` (see "Side separation").
    Verify a `-server` jar boots a dedicated server on both loaders and that a client can join it.
 2. Archive the two source repos (README pointer to the multiloader repo). Don't delete.
-3. Publish under a **major version bump** — the event API break is real.
+3. Publish **without** a major version bump (maintainer decision - see Decisions).
 4. Changelog must call out: Forge event API change, `ukelele`→`ukulele`, Forge gaining the tab priority API,
    the two Fabric visual fixes (`NoteRing.isForeign`, Nightwind Horn GUI model), and the new server jars.
 5. On CurseForge, attach the `-server` jars via the server-pack designation; on Modrinth, flag their
@@ -368,7 +384,7 @@ and four of the five fail **silently**:
 
 | Seam | Forge mechanism | Failure mode if ordering is wrong |
 |---|---|---|
-| #2 registries | `DeferredRegister` + `attachAll` | silent — empty registry |
+| #2 registries | `DeferredRegister` (attached at creation) | silent — empty registry |
 | #4 networking | `registerMessage` index | silent — misdecoded packet |
 | #5 entity data | `AttachCapabilitiesEvent` | silent — empty tag |
 | #8 keybinds | `RegisterKeyMappingsEvent` | logged as error |
@@ -380,8 +396,9 @@ to `registerMessage`, which is what makes Forge reject a packet arriving from th
 it a spoofed S2C packet would be handled server-side with a null player. Fixed in `589a13a`. Seams #2,
 #5, #8 and #9 have donor counterparts that have **not** been compared this closely yet.
 
-Consider making `ForgeRegistryHelper` assert at `FMLCommonSetupEvent` that every provider it handed out
-was actually attached, converting the worst silent failure into a loud one.
+Done: `ForgeRegistryHelper` now attaches each provider to the active mod's bus when it is created
+(throwing if no mod is loading), and `verifyAll` throws at `FMLCommonSetupEvent` if any entry it
+handed out is still unfilled. `attachAll` is gone.
 
 ## Phase 2 complete - what the first launches showed
 
@@ -424,19 +441,88 @@ written, and the loader modules compiled for the first time. Findings from that:
 reload listener, but *not* whether items actually landed in the registry - an empty registry and a
 correct one look identical there. Phase 4's in-game checks remain the real gate.
 
+## Seams #11-#15 - loader backends
+
+- **#11 extra models + #15 perspective swap - moved out of common entirely.** The first pass
+  bridged `RegisterAdditionalModelsEvent`/`ModifyItemRendersModelEvent` into Forge (a model
+  wrapper firing from `applyTransform`). That was a general-purpose public API with exactly one
+  user - GI's own Nightwind Horn GUI model; EMI uses neither. So both events and `ModModels`
+  were deleted, and each loader uses its native mechanism:
+  - **Forge: zero code.** `nightwind_horn.json` uses Forge's built-in
+    `forge:separate_transforms` (the old Forge build registered a redundant copy under
+    `genshinstrument:`).
+  - **Fabric:** `ModifyItemRendersModelEvent` moved into the fabric module, still fired by
+    `ItemRendererMixin` (every mixin only fires an event); `NightwindHornModels` listens and
+    swaps in the flat model for GUI/ground/fixed. The flat model is loaded via Fabric API's
+    `ModelLoadingPlugin`, replacing `ModelBakeryMixin`.
+  - **Resources stay 100% common:** one `nightwind_horn.json` carries both forms. Vanilla's model
+    deserializer ignores unknown keys, so Fabric reads `parent` + `overrides`, and Forge reads
+    `loader` + `base` + `perspectives` (+ `overrides`). Verified in-game on both loaders.
+  - On 1.21.4+, vanilla item model definitions can `select` on `display_context` - replace all of
+    this with plain data there.
+- **#12 arm pose** - `ForgeArmPoseBridge` swaps both arm poses for a custom `ArmPose` at
+  `RenderPlayerEvent.Pre`; its transformer fires `PosePlayerArmEvent`, and if nothing cancels,
+  restores the original pose and calls vanilla `poseLeftArm`/`poseRightArm` (two more AT
+  entries). Two hook poses, one- and two-handed, so `setupAnim`'s arm ordering - which decides
+  whose Nightwind Horn pose wins - matches Fabric. **Narrower than Fabric**: only swaps while an
+  instrument is open. Kept as an event because `ItemPoseModifier` is real addon API.
+- **#13 dist execution** - no seam needed. Common never branches on side; the only
+  `DistExecutor` calls live inside the forge module.
+- **#14 config screen** - `ForgeClientInit` registers `ConfigScreenFactory` at mod construction,
+  alongside common's client init.
+
+**Verified in-game on both loaders:** horn model swap, third-person arm poses.
+**Not yet verified:** Forge config button.
+
+## Decisions
+
+- **No major version bump.** The API removals here (`IModPacket.handle`'s `PacketSender`, the
+  two model events) ship without one - maintainer decision.
+- **`PROTOCOL_VERSION` = `"6.0"`**, now `GIPacketHandler.PROTOCOL_VERSION` in common. Fresh
+  number to mark the multiloader move; old Forge was `"5.1"`, so old and new refuse each other
+  by design. Independent of the mod version; bump by hand when the wire format changes.
+
+## Forward-port rule: `genshinstrument_` prefixes become namespaces
+
+Where an API takes a bare, un-namespaced name, the mod fakes a namespace with a
+`genshinstrument_` prefix. **On any future version where that API accepts a namespaced id,
+drop the prefix and use the real namespace (`GInstrumentMod.MODID`) instead.**
+
+Current sites:
+
+- `ForgeArmPoseBridge` - `ArmPose.create("genshinstrument_pose_hook...", ...)`. Forge's
+  extensible-enum names are plain strings on 1.20.1. NeoForge's enum extensions are
+  namespaced, so the `neoforge/` module should register them under the mod id.
+- `InstrumentPlayedTrigger.ID` - `new ResourceLocation("genshinstrument_instrument_played")`,
+  i.e. `minecraft:genshinstrument_instrument_played`. This one already *could* be namespaced;
+  it is a donor-era leftover. **Changing it is a data break:** the 7 advancement JSONs under
+  `data/genshinstrument/advancements/genshin_instruments/` name the trigger by that id, and so
+  may addon or datapack advancements. Move it together with those files, on a major version.
+
 ## Open questions
 
-- **`PROTOCOL_VERSION` is `"1"`; the Forge donor used `"5.1"`.** This is the Forge handshake string, so
-  a new client will not connect to a server running the old jar. Intended for a major version bump, but
-  decide whether it should track the mod version.
 - **Save-compat: the hand NBT key differs between donors** — Forge wrote `"InOffhand"`, Fabric (now
   common) writes `"IsOffhand"`. The NBT root matches on both. Probably harmless, because old Forge's
   `ModCapabilities` called `setClosed(player)` on every capability attach, so instrument-open state was
   deliberately reset on load and the stale hand was likely never read. **Verify before writing any
   migration shim** — if confirmed, Phase 4 needs a changelog note, not code.
-- **Seams #11-#15 have no loader backends yet.** common fires `RegisterAdditionalModelsEvent`,
-  `ModifyItemRendersModelEvent` and `PosePlayerArmEvent`, but nothing subscribes them on either
-  loader, so extra models, the Nightwind Horn perspective swap and the item arm pose are all inert.
-  Fabric's three optional mixins are wired into the mixin config but their common-side counterparts
-  are unconnected. This is the bulk of what remains.
-- **Seams #2, #5, #8, #9 still have not been diffed against the Forge donor line by line.**
+
+## Seams #2, #5, #8, #9 - Forge donor audit
+
+- **#2 registries** - Fixed: `NoteSoundRegistrar` registered every sound under `genshinstrument:`,
+  addon sounds included. Both donors kept the sound's own namespace. It now keeps one provider per
+  namespace. Providers attach to the active mod's bus on creation, because addons create them
+  after GI's constructor and mods construct in parallel. `verifyAll` asserts at common setup.
+- **#5 entity data** - Same attachment id, same NBT root and keys, apart from the known
+  `InOffhand`/`IsOffhand`. Fixed: removed a `PlayerEvent.Clone` copy that neither donor had, so a
+  respawned player starts empty as before. The donor's `setClosed` on attach was a **no-op**: during
+  `AttachCapabilitiesEvent`, `getCapability` returns empty, and NBT is loaded only afterwards. The
+  open state was actually cleared by closing on logout, and common still does that.
+- **#8 keybinds** - Fixed: the transpose keys had lost the donor's conflict context (active only in
+  an `InstrumentScreen`, conflicting only with itself). Restored through
+  `IClientHelper.registerInstrumentKey`, which is plain `registerKey` on Fabric. Intentional: the
+  transpose-up default is Fabric's Right Alt, not old Forge's Left Shift. Saved bindings keep the
+  same name. Keys are now created at mod construction instead of lazily in the event.
+- **#9 reload listener** - Same listener and same order. Only the listener name differs, and it
+  now reads `genshinstrument:instrument_theme_loaders`. Fixed: the key and reload queues are now
+  concurrent, since addons register into them from parallel mod construction.
