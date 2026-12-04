@@ -296,9 +296,12 @@ Also skim `Genshin-Instruments#21` (public TODO list) for bug items.
 
 ## Phase 5 — Cut over
 
-1. Add the `serverJar` task to `../buildSrc/src/main/groovy/multiloader-loader.gradle` (see "Side separation").
-   Verify a `-server` jar boots a dedicated server on both loaders and that a client can join it.
-2. Archive the two source repos (README pointer to the multiloader repo). Don't delete.
+1. ~~Add the `serverJar` task~~ **Done.** `serverJar` in `buildSrc/.../multiloader-loader.gradle` copies the
+   shipped jar (`remapJar` on Fabric, `reobfJar` on Forge) minus `assets/**`, manifest first; `assemble`
+   builds it. 7.1 MB → 440 KB on both loaders; entries otherwise identical. **Still to verify in-game:** a
+   `-server` jar boots a dedicated server on both loaders and a client can join it.
+2. ~~Archive the two source repos~~ Already archived. Left as they are - no README pointer, so the archive
+   date stays (maintainer decision).
 3. Publish **without** a major version bump (maintainer decision - see Decisions).
 4. Changelog must call out: Forge event API change, `ukelele`→`ukulele`, Forge gaining the tab priority API,
    the two Fabric visual fixes (`NoteRing.isForeign`, Nightwind Horn GUI model), and the new server jars.
