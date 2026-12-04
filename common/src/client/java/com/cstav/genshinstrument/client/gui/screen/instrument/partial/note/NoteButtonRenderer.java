@@ -8,7 +8,6 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentThemeLoader;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation.NoteAnimationController;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.held.HeldNoteRing;
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.util.CommonUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -50,10 +49,7 @@ public class NoteButtonRenderer {
 
     // Animations
     public final NoteAnimationController noteAnimation;
-    public boolean foreignPlaying = false;
     protected final ArrayList<NoteRing> rings = new ArrayList<>();
-    private static final int RING_ADDITION_INTERVAL = 4;
-    private float ringTicksAlive = 0;
 
     protected NoteAnimationController initNoteAnimation() {
         return noteButton.getPlayBehavior().createAnimation(noteButton);
@@ -90,7 +86,7 @@ public class NoteButtonRenderer {
 
 
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
-        addHeldRings(partialTick);
+        noteAnimation.ringForFrame(partialTick).ifPresent(this::addRing);
 
         RenderSystem.enableBlend();
 
@@ -115,7 +111,7 @@ public class NoteButtonRenderer {
 
         if (noteButton.isPlaying()) {
 
-            if (foreignPlaying) {
+            if (noteAnimation.isForeign()) {
                 noteLocation = getNoteHoverLocation();
             } else {
                 noteLocation = getNotePressedLocation();
@@ -140,7 +136,7 @@ public class NoteButtonRenderer {
     protected void renderNote(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
         final int noteWidth = noteButton.getWidth()/2, noteHeight = noteButton.getHeight()/2;
         
-        ClientUtil.setShaderColor((noteButton.isPlaying() && !foreignPlaying)
+        ClientUtil.setShaderColor((noteButton.isPlaying() && !noteAnimation.isForeign())
             ? themeLoader.notePressed(noteButton)
             : themeLoader.noteReleased(noteButton)
         );
@@ -162,7 +158,7 @@ public class NoteButtonRenderer {
             noteButton.getInitX() + noteButton.getInitWidth()/2,
             noteButton.getInitY() + noteButton.getInitHeight()/2 + 7,
 
-            ((noteButton.isPlaying() && !foreignPlaying)
+            ((noteButton.isPlaying() && !noteAnimation.isForeign())
                 ? themeLoader.labelPressed(noteButton)
                 : themeLoader.labelReleased(noteButton)
             ).getRGB()
@@ -182,7 +178,7 @@ public class NoteButtonRenderer {
         } else {
             final Color pressed = themeLoader.notePressed(noteButton),
                 released = themeLoader.noteReleased(noteButton);
-            final boolean isPressed = noteButton.isPlaying() && !foreignPlaying;
+            final boolean isPressed = noteButton.isPlaying() && !noteAnimation.isForeign();
 
             ClientUtil.setShaderColor(isPressed ? released : pressed);
             renderAccidentals(gui, ACCIDENTALS_OUTLINE_LOCATION);
@@ -245,8 +241,6 @@ public class NoteButtonRenderer {
 
 
     public void playNoteAnimation(final boolean isForeign) {
-        foreignPlaying = isForeign;
-
         noteAnimation.play(isForeign);
         addRing();
     }
@@ -254,40 +248,11 @@ public class NoteButtonRenderer {
      * Plays the release animation of a note that stays pressed while held
      */
     public void playRelease(final boolean isForeign) {
-        // Don't play release if already released
-        if (!noteAnimation.isHeld())
-            return;
-
-        // In case pressed on top of a foreign/local player;
-        // and local/foreign player is still holding.
-        foreignPlaying = !isForeign;
-        noteAnimation.playRelease(foreignPlaying);
-    }
-
-    /**
-     * Keeps adding rings while the note is held
-     */
-    private void addHeldRings(final float partialTick) {
-        if (!noteAnimation.isHeld()) {
-            ringTicksAlive = 0;
-            return;
-        }
-
-        ringTicksAlive += partialTick;
-        if (ringTicksAlive > RING_ADDITION_INTERVAL) {
-            addConsecutiveRing();
-            ringTicksAlive = 0;
-        }
+        noteAnimation.playRelease(isForeign);
     }
 
     public void addRing() {
-        addRing(new NoteRing(noteButton, foreignPlaying));
-    }
-    /**
-     * Adds a ring following another one of a held note, shading it slightly
-     */
-    public void addConsecutiveRing() {
-        addRing(new HeldNoteRing(noteButton, foreignPlaying, true));
+        addRing(new NoteRing(noteButton, noteAnimation.isForeign()));
     }
     private void addRing(final NoteRing ring) {
         rings.add(ring);
