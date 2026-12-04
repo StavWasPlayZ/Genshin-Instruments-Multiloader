@@ -1,8 +1,6 @@
 package com.cstav.genshinstrument.sound;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.registrar.HeldNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
@@ -46,7 +44,7 @@ public class GISounds {
 //            .releaseBuilder((builder) -> builder
 //                .chain(SoundEvents.COW_DEATH.getLocation())
 //                .alreadyRegistered()
-//                .add(GridInstrumentScreen.DEF_ROWS * 2)
+//                .add(NoteSoundRegistrar.DEF_ROWS * 2)
 //                .registerAll()
 //            )
 
@@ -60,7 +58,7 @@ public class GISounds {
 
 
     private static NoteSound[] nightwindSoundBuilder(final NoteSoundRegistrar builder) {
-        return builder.stereo().registerGrid(GridInstrumentScreen.DEF_ROWS, 2);
+        return builder.stereo().registerGrid(NoteSoundRegistrar.DEF_ROWS, 2);
     }
 
 

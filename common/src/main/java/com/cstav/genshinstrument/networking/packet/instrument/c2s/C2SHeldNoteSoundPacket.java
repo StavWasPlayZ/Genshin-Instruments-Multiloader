@@ -1,16 +1,11 @@
 package com.cstav.genshinstrument.networking.packet.instrument.c2s;
 
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.event.HeldNoteSoundPlayedEvent;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldNoteSoundPacketUtil;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
-import com.cstav.genshinstrument.sound.held.HeldNoteSounds;
-import com.cstav.genshinstrument.sound.held.InitiatorID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -21,8 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
  *  @implNote <p>(Note for self if I ever think to myself "why tf did i do this")</p>
  *  While it is possible to implement a secondary
  *  release packet that specializes in providing parameters to
- *  the {@link HeldNoteSounds} map in potentially less packets - sending each individual
- *  packet for a sound for the {@link HeldNoteSounds#release(InitiatorID, HeldNoteSound, int) most specific function}
+ *  the {@code HeldNoteSounds} map in potentially less packets - sending each individual
+ *  packet for a sound for the most specific {@code HeldNoteSounds.release}
  *  is imperative for notifying the {@link HeldNoteSoundPlayedEvent}.
  *  Only the client knows which sounds are playing at the moment - not the server.
  */
@@ -32,11 +27,6 @@ public class C2SHeldNoteSoundPacket extends C2SNotePacket<HeldNoteSound> {
 
     public C2SHeldNoteSoundPacket(HeldNoteSound sound, NoteSoundMetadata meta, HeldSoundPhase phase) {
         super(sound, meta);
-        this.phase = phase;
-    }
-    @Environment(EnvType.CLIENT)
-    public C2SHeldNoteSoundPacket(NoteButton noteButton, HeldNoteSound sound, int pitch, HeldSoundPhase phase) {
-        super(noteButton, sound, pitch);
         this.phase = phase;
     }
 

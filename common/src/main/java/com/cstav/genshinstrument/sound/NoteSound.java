@@ -3,30 +3,19 @@ package com.cstav.genshinstrument.sound;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.cstav.genshinstrument.client.config.ModClientConfigs;
-import com.cstav.genshinstrument.client.config.enumType.InstrumentChannelType;
-import com.cstav.genshinstrument.client.util.ClientUtil;
-import com.cstav.genshinstrument.event.NoteSoundPlayedEvent;
-import com.cstav.genshinstrument.event.NoteSoundPlayedEvent.NoteSoundPlayedEventArgs;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
+import com.cstav.genshinstrument.util.ClientBridge;
 import com.cstav.genshinstrument.util.LabelUtil;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.ApiStatus.Internal;
 
 /**
@@ -115,17 +104,7 @@ public class NoteSound {
      */
     @Environment(EnvType.CLIENT)
     public SoundEvent getByPreference(final double playDistSqr) {
-        if (!hasStereo())
-            return mono;
-        
-        final InstrumentChannelType preference = ModClientConfigs.CHANNEL_TYPE.get();
-
-        return switch(preference) {
-            case MIXED -> (metInstrumentVolume() && (playDistSqr <= Mth.square(STEREO_RANGE))) ? stereo : mono;
-
-            case STEREO -> stereo;
-            case MONO -> mono;
-        };
+        return ClientBridge.get().getByPreference(this, playDistSqr);
     }
     /**
      * Returns the literal preference of the client. Defaults to Stereo.
@@ -138,13 +117,6 @@ public class NoteSound {
         return getByPreference(0);
     }
 
-    /**
-     * @return True if the instrument volume is set to 100%
-     */
-    private static boolean metInstrumentVolume() {
-        return Minecraft.getInstance().options.getSoundSourceVolume(INSTRUMENT_SOUND_SOURCE) == 1;
-    }
-
 
     /**
      * A method for packets to use for playing this note on the client's end.
@@ -154,33 +126,7 @@ public class NoteSound {
      */
     @Environment(EnvType.CLIENT)
     public void playFromServer(Optional<Integer> initiatorID, NoteSoundMetadata meta) {
-        final Minecraft minecraft = Minecraft.getInstance();
-        final Player player = minecraft.player;
-
-        final Level level = minecraft.level;
-        final Entity initiator = initiatorID.map(level::getEntity).orElse(null);
-
-        final double playDistSqr = meta.pos().getCenter().distanceToSqr(player.position());
-        ClientUtil.stopMusicIfClose(playDistSqr);
-
-        NoteSoundPlayedEvent.EVENT.invoker().triggered(
-            (initiator == null)
-                ? new NoteSoundPlayedEventArgs(level, this, meta)
-                : new NoteSoundPlayedEventArgs(initiator, this, meta)
-        );
-
-
-        // Do not play for oneself.
-        if (player.equals(initiator))
-            return;
-
-        final float mcPitch = getPitchByNoteOffset(clampPitch(meta.pitch()));
-
-        playLocally(
-            mcPitch, meta.volume() / 100f,
-            meta.pos(),
-            playDistSqr
-        );
+        ClientBridge.get().playFromServer(this, initiatorID, meta);
     }
 
 
@@ -189,29 +135,7 @@ public class NoteSound {
      */
     @Environment(EnvType.CLIENT)
     public void playLocally(float pitch, float volume, BlockPos pos, double playDistSqr) {
-        final Minecraft minecraft = Minecraft.getInstance();
-        final SoundEvent sound = getByPreference(playDistSqr);
-
-        if (playDistSqr > Mth.square(LOCAL_RANGE)) {
-            minecraft.level.playLocalSound(
-                pos, sound,
-                INSTRUMENT_SOUND_SOURCE,
-                volume, pitch,
-                false
-            );
-        } else {
-            Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(
-                sound.getLocation(),
-                INSTRUMENT_SOUND_SOURCE,
-                volume, pitch,
-                SoundInstance.createUnseededRandom(),
-                false, 0,
-
-                Attenuation.NONE,
-                0, 0, 0,
-                true
-            ));
-        }
+        ClientBridge.get().playLocally(this, pitch, volume, pos, playDistSqr);
     }
 
     /**
@@ -222,7 +146,7 @@ public class NoteSound {
         playLocally(
             pitch, volume,
             pos,
-            Minecraft.getInstance().player.position().distanceToSqr(pos.getCenter())
+            ClientBridge.get().player().position().distanceToSqr(pos.getCenter())
         );
     }
 
@@ -248,7 +172,7 @@ public class NoteSound {
             getPitchByNoteOffset(clampPitch(pitch)),
             volume,
             pos,
-            Minecraft.getInstance().player.position().distanceToSqr(pos.getCenter())
+            ClientBridge.get().player().position().distanceToSqr(pos.getCenter())
         );
     }
 

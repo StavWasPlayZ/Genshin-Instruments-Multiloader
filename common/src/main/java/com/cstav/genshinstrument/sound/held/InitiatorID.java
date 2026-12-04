@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.sound.held;
 
-import net.minecraft.client.Minecraft;
+import com.cstav.genshinstrument.util.ClientBridge;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -46,7 +47,7 @@ public record InitiatorID(String type, String identifier) {
     public static InitiatorID getEither(final Optional<Integer> initiatorId, final Optional<InitiatorID> oInitiatorId) {
         return oInitiatorId.orElseGet(() -> assertIIDPresent(
             initiatorId
-                .map(Minecraft.getInstance().level::getEntity)
+                .map(ClientBridge.get().level()::getEntity)
                 .map(InitiatorID::fromEntity)
         ));
     }

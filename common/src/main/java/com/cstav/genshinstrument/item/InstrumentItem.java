@@ -1,13 +1,8 @@
 package com.cstav.genshinstrument.item;
 
-import com.cstav.genshinstrument.client.ModArmPose;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
-import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
 import com.cstav.genshinstrument.networking.OpenInstrumentPacketSender;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -17,9 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * An item responsible for opening an {@link InstrumentScreen}.
+ * An item responsible for opening an {@code InstrumentScreen}.
  */
-public class InstrumentItem extends Item implements ItemPoseModifier {
+public class InstrumentItem extends Item {
 
     protected final OpenInstrumentPacketSender onOpenRequest;
     /**
@@ -55,12 +50,5 @@ public class InstrumentItem extends Item implements ItemPoseModifier {
         } else {
             return InteractionResultHolder.fail(item);
         }
-    }
-
-
-    @Override
-    @Environment(EnvType.CLIENT)
-    public void onPosePlayerArm(final PosePlayerArmEventArgs args) {
-        ModArmPose.poseForItemInstrument(args);
     }
 }
