@@ -29,6 +29,22 @@ class InitiatorIDTest {
     }
 
     @Test
+    void parsingSplitsOnTheFirstColonOnly() {
+        final InitiatorID parsed = new InitiatorID("block:a:b:c");
+
+        assertEquals(Type.BLOCK, parsed.type());
+        assertEquals("a:b:c", parsed.identifier());
+    }
+
+    @Test
+    void identifierMayBeEmpty() {
+        final InitiatorID parsed = new InitiatorID("other:");
+
+        assertEquals(Type.OTHER, parsed.type());
+        assertEquals("", parsed.identifier());
+    }
+
+    @Test
     void typesKeepTheirWireIds() {
         assertEquals(Type.ENTITY, Type.byId("entity"));
         assertEquals(Type.BLOCK, Type.byId("block"));
@@ -36,9 +52,17 @@ class InitiatorIDTest {
     }
 
     @Test
+    void unknownTypesAreRejected() {
+        assertThrows(IllegalArgumentException.class, () -> Type.byId("ENTITY"));
+        assertThrows(IllegalArgumentException.class, () -> Type.byId(""));
+    }
+
+    @Test
     void rejectsMalformedIds() {
         assertThrows(IllegalArgumentException.class, () -> new InitiatorID("entity"));
         assertThrows(IllegalArgumentException.class, () -> new InitiatorID("bogus:1"));
+        assertThrows(IllegalArgumentException.class, () -> new InitiatorID(""));
+        assertThrows(IllegalArgumentException.class, () -> new InitiatorID(":1"));
     }
 
     @Test
@@ -64,10 +88,29 @@ class InitiatorIDTest {
     }
 
     @Test
+    void readingRejectsUnknownTypes() {
+        final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeUtf("bogus");
+        buf.writeUtf("1");
+
+        assertThrows(IllegalArgumentException.class, () -> InitiatorID.readFromNetwork(buf));
+    }
+
+    @Test
+    void nonEntityObjectsAreIdentifiedByTheirString() {
+        assertEquals(new InitiatorID(Type.OTHER, "some initiator"), InitiatorID.fromObj("some initiator"));
+    }
+
+    @Test
     void getEitherPrefersCustomId() {
         final InitiatorID custom = new InitiatorID(Type.OTHER, "custom");
 
         assertEquals(custom, InitiatorID.getEither(Optional.of(3), Optional.of(custom)));
         assertEquals(InitiatorID.fromEntityId(3), InitiatorID.getEither(Optional.of(3), Optional.empty()));
+    }
+
+    @Test
+    void getEitherNeedsSomeInitiator() {
+        assertThrows(AssertionError.class, () -> InitiatorID.getEither(Optional.empty(), Optional.empty()));
     }
 }
