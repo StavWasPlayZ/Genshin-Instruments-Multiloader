@@ -16,7 +16,11 @@ PASS / FAIL / PASS* (passes, with a note) / - (not run). Evidence paths are unde
 `fabric/src/gametest/` is a test-only mod (`genshinstrument_gametest`, not shipped, not on the
 `runClient`/`runServer` classpath). It uses real `ServerPlayer` mock players
 (`GameTestHelper.makeMockServerPlayerInLevel`); packets sent to them are read back from their
-connection's queue.
+connection. On 1.20.1 that was the connection's queue. From 1.20.2 on, mock connections sit on an
+`EmbeddedChannel`, so packets are read from its outbound buffer, and GI's payloads arrive already
+encoded in Architectury's `NetworkAggregator.BufCustomPacketPayload`. Mock players also never tick
+their connection or move, so on 1.20.2+ the tests send each player's chunks themselves and recheck
+tracking (`sendChunks`), or no player ever starts tracking another.
 
 Run headless (no window, ~25 s):
 
@@ -24,7 +28,7 @@ Run headless (no window, ~25 s):
 JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew :fabric:runGametest
 ```
 
-Exit code 0 and `All 10 required tests passed :)` in the log; JUnit report at
+Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
 `fabric/build/gametest/report.xml`. World is created in `fabric/build/gametest/`.
 
 | Test | Covers | Result |
@@ -642,3 +646,25 @@ doesn't concern GI's jar, but a server on loader 0.16.9 needs Fabric API ≤ 0.9
 
 Also seen: the refactor's oddity 1 (two foreign NoteRings per held press) is still there on both loaders. Finding 2
 is dev-only.
+
+## 1.21.1 port - porter's notes (2026-12-05)
+
+Fabric GameTests: 15/15 PASS on 1.21.1 after the test fixes in section 0. Both dev dedicated servers
+(`:fabric:runServer`, `:neoforge:runServer`) reach `Done`, with no recipe or advancement
+loading errors. Everything below still needs an in-game check.
+
+Fixes ported from the 1.21.1 donors, or found while porting, to verify in game:
+
+| Change | Where | Check |
+|---|---|---|
+| Instrument screens draw no menu background or blur (1.20.2+ `Screen.render` draws them) | `InstrumentScreen.renderBackground` is a no-op | Playing over the world looks as on 1.20.1: no blur, no dark overlay |
+| Options screens no longer draw their own background; the blur pass enables blending (donor Fabric's `GameRendererMixin`, as a `Screen` override instead of a mixin) | `AbstractInstrumentOptionsScreen` | Options over an instrument: blurred, instrument visible beneath, no black background |
+| Drum and options button rows: 1.20.1's `LinearLayout` is 1.21's `EqualSpacingLayout` (same algorithm), so the donors' hand-tuned `spacing(...)` values were not needed | `DjemDjemDrumLayout`, `GloriousDrumLayout`, `InstrumentOptionsScreen` | Drum buttons and option rows placed as on 1.20.1 |
+| Genshin consent screen laid out by `WarningScreen` (title, message, then the button), as in the donors | `GenshinConsentScreen` | Readable, button reachable at small GUI scales |
+| Two advancements used ItemPredicate `"tag"`, which 1.20.5+ ignores, so any instrument (or any item) granted them. Also wrong in both 1.21.1 donors | `root.json`, `people_of_the_springs.json` | People of the Springs needs a Liyue instrument, not any |
+| Trigger id is now `genshinstrument:instrument_played` (was `minecraft:genshinstrument_instrument_played`), as in the 1.21.1 donors | `InstrumentPlayedTrigger` and all advancement JSONs | Every instrument advancement triggers |
+| Horn model loader is NeoForge's built-in `neoforge:separate_transforms` (the NeoForge donor re-registered it as `genshinstrument:separate_transforms`) | `nightwind_horn*.json` | NeoForge: horn flat in GUI, ground and item frame; 3D in hand |
+| Fabric item-render mixin: 1.21 moved `ItemRenderer.render`'s model argument to the end | `ItemRendererMixin` | Fabric: same horn check |
+| NeoForge arm poses through `enumextensions.json` (`GENSHINSTRUMENT_POSE_HOOK*`) | `NeoForgeArmPoseBridge` | NeoForge: arm poses for every instrument, held and block, third person |
+| NeoForge player data in an attachment instead of a capability | `ModDataAttachment` | NeoForge: open state survives relog as before (closed on logout) |
+| NeoForge protocol refusal: a required, versioned payload instead of Forge's empty channel | `ProtocolPayload` | NeoForge: client without GI, or with another protocol, is refused |
