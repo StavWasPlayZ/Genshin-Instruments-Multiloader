@@ -2,7 +2,6 @@ package com.cstav.genshinstrument.gametest.content;
 
 import com.cstav.genshinstrument.block.partial.AbstractInstrumentBlock;
 import com.cstav.genshinstrument.block.partial.InstrumentBlockEntity;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -19,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 public class TestInstrumentBlock extends AbstractInstrumentBlock {
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-    private static final MapCodec<TestInstrumentBlock> CODEC = simpleCodec(TestInstrumentBlock::new);
 
     public TestInstrumentBlock(final Properties properties) {
         super(properties);
@@ -27,15 +25,10 @@ public class TestInstrumentBlock extends AbstractInstrumentBlock {
     }
 
     @Override
-    protected @NotNull MapCodec<TestInstrumentBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
     protected void onInstrumentOpen(final ServerPlayer player) {}
 
     @Override
-    public @NotNull InstrumentBlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+    public InstrumentBlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new InstrumentBlockEntity(GameTestContent.TEST_INSTRUMENT_BE, pos, state);
     }
 

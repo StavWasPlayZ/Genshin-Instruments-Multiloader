@@ -12,25 +12,65 @@ import net.minecraft.world.item.Item;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import static com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil.sendOpenPacket;
+
 public class GIItems {
 
     private static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(GInstrumentMod.MODID, Registries.ITEM);
 
     public static final Supplier<Item>
-        WINDSONG_LYRE = register("windsong_lyre", InstrumentItem::new),
-        VINTAGE_LYRE = register("vintage_lyre", InstrumentItem::new),
-        FLORAL_ZITHER = register("floral_zither", InstrumentItem::new),
-        GLORIOUS_DRUM = register("glorious_drum", InstrumentItem::new),
+        WINDSONG_LYRE = register("windsong_lyre", (properties) ->
+            new InstrumentItem(
+                (player) -> sendOpenPacket(player, loc("windsong_lyre")),
+                properties
+            )
+        ),
+        VINTAGE_LYRE = register("vintage_lyre", (properties) ->
+            new InstrumentItem(
+                (player) -> sendOpenPacket(player, loc("vintage_lyre")),
+                properties
+            )
+        ),
+        FLORAL_ZITHER = register("floral_zither", (properties) ->
+            new InstrumentItem(
+                (player) -> sendOpenPacket(player, loc("floral_zither")),
+                properties
+            )
+        ),
+        GLORIOUS_DRUM = register("glorious_drum", (properties) ->
+            new InstrumentItem(
+                (player) -> sendOpenPacket(player, loc("glorious_drum")),
+                properties
+            )
+        ),
 
-        NIGHTWIND_HORN = register("nightwind_horn", NightwindHornItem::new),
+        NIGHTWIND_HORN = register("nightwind_horn", (properties) ->
+            new NightwindHornItem(
+                (player) -> sendOpenPacket(player, loc("nightwind_horn")),
+                properties
+            )
+        ),
 
-        UKULELE = register("ukulele", InstrumentItem::new),
+        UKULELE = register("ukulele", (properties) ->
+            new InstrumentItem(
+                (player) -> sendOpenPacket(player, loc("ukulele")),
+                properties
+            )
+        ),
 
-        DJEM_DJEM_DRUM = register("djem_djem_drum", InstrumentItem::new)
+        DJEM_DJEM_DRUM = register("djem_djem_drum", (properties) ->
+            new InstrumentItem(
+                (player) -> sendOpenPacket(player, loc("djem_djem_drum")),
+                properties
+            )
+        )
     ;
 
 
+    /**
+     * @param item Creates the item from its properties, which already carry its id
+     */
     private static Supplier<Item> register(final String id, final Function<Item.Properties, Item> item) {
         final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, loc(id));
         final Supplier<Item> registered = ITEMS.register(id, () -> item.apply(new Item.Properties().setId(key)));

@@ -19,7 +19,7 @@ import com.cstav.genshinstrument.util.LabelUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -209,7 +209,7 @@ public abstract class NoteButton extends AbstractButton {
 
 
     @Override
-    protected void renderContents(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
         noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.resources().themeLoader());
     }
     private boolean locked = false;

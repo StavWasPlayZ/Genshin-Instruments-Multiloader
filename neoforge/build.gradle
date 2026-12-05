@@ -16,10 +16,6 @@ neoForge {
         accessTransformers.from(at.absolutePath)
     }
     validateAccessTransformers = true
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
-    }
     runs {
         client {
             client()

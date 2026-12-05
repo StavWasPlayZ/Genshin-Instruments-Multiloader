@@ -30,7 +30,7 @@ class InstrumentNotesTest {
 
 
     /**
-     * Screens read {@link Minecraft#getInstance()}'s font on construction.
+     * Screens read {@link Minecraft#getInstance()}'s font on construction (since 26.1).
      * An empty, never-initialised instance is enough for that.
      */
     @BeforeAll

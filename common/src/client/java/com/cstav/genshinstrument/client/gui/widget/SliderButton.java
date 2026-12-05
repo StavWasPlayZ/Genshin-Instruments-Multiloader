@@ -42,7 +42,7 @@ public abstract class SliderButton extends AbstractSliderButton {
 
 
     public double getValueClamped() {
-        return Mth.clampedLerp(value, min, max);
+        return Mth.clampedLerp(min, max, value);
     }
 
 }

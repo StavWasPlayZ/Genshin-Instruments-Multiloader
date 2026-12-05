@@ -214,8 +214,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
 
         if (labels != null) {
-            //noinspection DataFlowIssue
-            final CycleButton<INoteLabel> labelType = CycleButton.builder((label) -> Component.translatable(label.getKey()), currLabel)
+            final CycleButton<INoteLabel> labelType = CycleButton.<INoteLabel>builder((label) -> Component.translatable(label.getKey()), currLabel)
                 .withValues(labels)
                 .withTooltip((value) -> Tooltip.create(Component.translatable(value.getKey()+".description")))
                 .create(0, 0,
@@ -308,7 +307,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
 
     protected void openMidiOptions() {
-        Minecraft.getInstance().setScreen(new MidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
+        Minecraft.getInstance().gui.setScreen(new MidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
     }
 
 

@@ -14,7 +14,7 @@ Linux only, as a whole:
 | Part | Needs | Runs on |
 |---|---|---|
 | Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input | Linux, macOS (not Windows) |
-| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-21` | Linux, macOS |
+| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-25` | Linux, macOS |
 | Capturing client argv | `/proc/<pid>/cmdline` | Linux |
 | `start-client.sh` | Hyprland (`hyprctl`) to open the game without focus, optionally on a given workspace | Linux + Hyprland |
 | `gi_test` audio sink | PipeWire or PulseAudio (`pactl`, `PULSE_SINK` and `PIPEWIRE_NODE`) | Linux |
@@ -42,7 +42,7 @@ On another Linux desktop, launch clients with `launch-java.sh` directly instead 
 From the repo root:
 
 ```sh
-JAVA_HOME=$HOME/.jdks/temurin-21 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
+JAVA_HOME=$HOME/.jdks/temurin-25 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
 tools/test-driver/build.sh
 ```
 
@@ -54,21 +54,6 @@ To launch a client without Gradle, capture its argv once from a Gradle launch
 pactl list short sinks | grep -q gi_test || pactl load-module module-null-sink sink_name=gi_test
 tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.argv fabric/run /tmp/client.log
 ```
-
-Capture the argv again on every branch: it holds the branch's JDK and paths. A Fabric argv points at Loom's
-launch config through `-Dfabric.dli.config`, which on 26.3 is `.gradle/loom-cache/projects/fabric/launch.cfg` in
-the repo root (1.21.1 and 1.21.11: `fabric/.gradle/loom-cache/launch.cfg`).
-
-A dedicated server is captured the same way, from `:fabric:runServer` or `:neoforge:runServer`, and started
-in the background, always with `nogui`, in its own run dir (`run-*` dirs are gitignored):
-
-```sh
-tools/test-driver/start-server.sh tools/test-driver/build/neoforge-server.argv neoforge/run-server
-echo "op Dev" > neoforge/run-server/console.fifo   # console commands; output in run-server/server.out
-```
-
-Its PID is written to `<run dir>/server.pid`. If port 25565 is taken (another session's server), pass
-`-p <port>` first.
 
 `-w <workspace>` is optional; without it the game opens on workspace 8 (Even More Instruments' driver uses 9), still without focus. On Omarchy the script first switches that workspace to the dwindle layout, so the clients tile side by side.
 
@@ -96,11 +81,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `cfg <key> <value>`, `cfgget <key>`, `cfgsave`, `opts` | Client config and the options screen |
 | `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
 | `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
-| `keyclick <key>` | Presses a key mapping (e.g. `e` for the inventory, `l` for advancements); works on an unfocused window |
-| `creative`, `tabs [id]`, `seltab <id>`, `findtab <item>` | Open the creative inventory; creative tabs: item counts, or one tab's items; select a tab on an open creative inventory; the tabs listing an item |
-| `keybinds`, `keyinfo [name part]`, `scroll x y dy` | Controls screen; key mappings with their category and binding; mouse scroll on the current screen |
-| `modcfg` | GI's config screen as the loader opens it (Mod Menu on Fabric, the mod list on NeoForge) |
-| `reload`, `camera <0-2>` | Reload resource packs (F3+T); camera type (first person, third person back, front) |
+| `creative`, `tabs [id]`, `seltab <id>` | Open the creative inventory; list creative tabs (item counts, or one tab's items); select a tab |
 
 See `Driver.java` for the full list.
 
@@ -110,8 +91,7 @@ See `Driver.java` for the full list.
   whole config file.
 - MIDI on Fabric: run `aseqdump -p 14:0`, select the bridge device, and play files from `mkmid.py` with
   `aplaymidi -p 14:0`.
-- NeoForge 26.3 constructs mods before `Minecraft` exists, so the driver only starts reading commands once it does.
 - Afterwards, remove the jars from `fabric/run/mods` and `neoforge/run/mods` so normal dev runs don't load the
-  driver, and the FIFOs from the run dirs.
+  driver.
 - Never unload the `gi_test` sink, during a run or after it: other clients (another session's, too) may still
   play into it, and unloading it moves their audio to the speakers.

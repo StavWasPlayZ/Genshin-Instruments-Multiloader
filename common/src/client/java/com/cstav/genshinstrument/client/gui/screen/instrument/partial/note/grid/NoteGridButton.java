@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid;
 
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
+import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentNotes;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.NoteGrid;
@@ -8,6 +9,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteB
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButtonRenderer;
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
+import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.LabelUtil;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 
@@ -18,7 +20,6 @@ import net.minecraft.resources.Identifier;
 @Environment(EnvType.CLIENT)
 public class NoteGridButton extends NoteButton {
     private static final Identifier[] GRID_LABELS = new Identifier[LabelUtil.ABC.length];
-
     static {
         for (int i = 0; i < LabelUtil.ABC.length; i++) {
             GRID_LABELS[i] = InstrumentResources.getInternalResourceFromGlob(
@@ -96,4 +97,22 @@ public class NoteGridButton extends NoteButton {
     public int getNoteOffset() {
         return row + column * gridInstrument().rows();
     }
+
+
+    //#region Deprecated
+
+    /**
+     * @deprecated Sounds are set through {@link InstrumentNotes#setSounds}
+     */
+    @Deprecated
+    public void updateSoundArr() {
+        final NoteGrid grid = gridInstrument().noteGrid;
+        final NoteSound[] sounds = grid.getNoteSounds();
+
+        setSound(gridInstrument().isSSTI() ? sounds[0]
+            : sounds[posToIndex()]
+        );
+    }
+
+    //#endregion
 }

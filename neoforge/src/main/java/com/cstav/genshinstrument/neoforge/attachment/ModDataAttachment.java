@@ -26,6 +26,7 @@ public final class ModDataAttachment {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<CompoundTag>> MOD_DATA =
         ATTACHMENT_TYPES.register("instrument_caps", () ->
             AttachmentType.builder(() -> new CompoundTag())
+                // Stored as the tag itself, as on 1.21.1
                 .serialize(MapCodec.assumeMapUnsafe(CompoundTag.CODEC))
                 .build()
         );

@@ -9,20 +9,16 @@ import com.cstav.genshinstrument.client.midi.MidiController;
 import com.cstav.genshinstrument.event.MidiEvent;
 import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -33,7 +29,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLKeyboard;
 
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.ShortMessage;
@@ -46,8 +42,7 @@ import java.util.*;
 /** FIFO-driven test driver. Loader independent; only vanilla + GI common APIs. */
 public final class Driver {
     private static PrintWriter out;
-    /** Null until Minecraft exists: NeoForge 26.3 constructs mods before it. Set by the reader thread. */
-    private static volatile Minecraft MC = Minecraft.getInstance();
+    private static final Minecraft MC = Minecraft.getInstance();
     private static final long T0 = System.currentTimeMillis();
 
     private static volatile boolean sampling = false;
@@ -68,10 +63,6 @@ public final class Driver {
         log("driver started fifo=" + fifo);
 
         final Thread reader = new Thread(() -> {
-            while (MC == null) {
-                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
-                MC = Minecraft.getInstance();
-            }
             while (true) {
                 try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(fifo), StandardCharsets.UTF_8))) {
                     String line;
@@ -103,7 +94,7 @@ public final class Driver {
         final Thread sampler = new Thread(() -> {
             while (true) {
                 try { Thread.sleep(3); } catch (InterruptedException ignored) {}
-                if (sampling && MC != null) {
+                if (sampling) {
                     MC.execute(Driver::sample);
                 }
             }
@@ -114,7 +105,7 @@ public final class Driver {
 
     static synchronized void log(String s) {
         final long t = System.currentTimeMillis() - T0;
-        final int gt = (MC != null && MC.gui != null) ? MC.gui.getGuiTicks() : -1;
+        final int gt = (MC != null && MC.gui != null) ? MC.gui.hud.getGuiTicks() : -1;
         out.println("[" + t + "ms gt" + gt + "] " + s);
     }
 
@@ -122,7 +113,7 @@ public final class Driver {
         log("> " + line);
         final String[] a = line.split(" ");
         final String rest = line.contains(" ") ? line.substring(line.indexOf(' ') + 1) : "";
-        final Screen screen = MC.screen;
+        final Screen screen = MC.gui.screen();
         switch (a[0]) {
             case "cmd" -> runCommand(rest);
             case "chat" -> MC.player.connection.sendChat(rest);
@@ -139,7 +130,7 @@ public final class Driver {
                 else log("note mouseReleased @" + x + "," + y + " -> " + screen.mouseReleased(mouse(x, y)));
             }
             case "shot" -> {
-                Screenshot.grab(MC.gameDirectory, a[1] + ".png", MC.getMainRenderTarget(), 1, c -> log("shot " + c.getString()));
+                Screenshot.grab(MC.gameDirectory, a[1] + ".png", MC.gameRenderer.mainRenderTarget(), 1, c -> log("shot " + c.getString()));
             }
             case "state" -> dumpState(a.length > 1);
             case "widgets" -> {
@@ -212,7 +203,7 @@ public final class Driver {
             case "guiscale" -> {
                 MC.options.guiScale().set(Integer.parseInt(a[1]));
                 MC.options.save();
-                MC.resizeDisplay();
+                MC.resizeGui();
             }
             case "pos" -> log("pos " + MC.player.position() + " yrot=" + MC.player.getYRot());
             case "disconnect" -> MC.disconnectFromWorld(net.minecraft.network.chat.Component.literal("gidriver disconnect"));
@@ -225,18 +216,9 @@ public final class Driver {
             case "creative" -> MC.setScreen(new CreativeModeInventoryScreen(
                 MC.player, MC.player.connection.enabledFeatures(), MC.options.operatorItemsTab().get()
             ));
-            case "keyclick" -> { // a key mapping press, which also works on an unfocused window (inventory, advancements...)
-                final InputConstants.Key k = InputConstants.getKey("key.keyboard." + a[1]);
-                KeyMapping.set(k, true);
-                KeyMapping.click(k);
-                MC.execute(() -> KeyMapping.set(k, false));
-                log("keyclick " + a[1]);
-            }
-            case "reload" -> MC.reloadResourcePacks().thenRun(() -> log("reload done"));
-            case "camera" -> MC.options.setCameraType(CameraType.values()[Integer.parseInt(a[1])]);
             case "tabs" -> { // tabs [id]: item counts of every creative tab, or the items of one
                 for (var e : BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) {
-                    final Identifier id = e.getKey().identifier();
+                    final ResourceLocation id = e.getKey().location();
                     if (a.length > 1 && !id.toString().equals(a[1])) continue;
                     final CreativeModeTab tab = e.getValue();
                     final StringBuilder sb = new StringBuilder();
@@ -247,57 +229,17 @@ public final class Driver {
                     } else {
                         sb.append(" n=").append(tab.getDisplayItems().size());
                     }
-                    log("tab " + id + " '" + tab.getDisplayName().getString() + "' items:" + sb);
+                    log("tab " + id + " '" + tab.getDisplayName().getString() + "' visible=" + tab.shouldDisplay() + " items:" + sb);
                 }
             }
             case "seltab" -> { // seltab <id> on an open creative inventory
-                final CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse(a[1]));
+                final CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(ResourceLocation.parse(a[1]));
                 final Method select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
                 select.setAccessible(true);
                 select.invoke(screen, tab);
                 log("seltab " + a[1]);
             }
-            case "findtab" -> { // findtab <item id>: the creative tabs listing an item
-                for (var e : BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) {
-                    for (ItemStack st : e.getValue().getDisplayItems()) {
-                        if (BuiltInRegistries.ITEM.getKey(st.getItem()).toString().equals(a[1])) {
-                            log("in tab " + e.getKey().identifier());
-                        }
-                    }
-                }
-            }
-            case "keybinds" -> MC.setScreen(new KeyBindsScreen(screen, MC.options));
-            case "keyinfo" -> { // keyinfo [name part]: key mappings, their category and binding
-                for (KeyMapping k : MC.options.keyMappings) {
-                    if (a.length > 1 && !k.getName().contains(a[1])) continue;
-                    log("key " + k.getName() + " cat=" + k.getCategory().id() + " catLabel='" + k.getCategory().label().getString()
-                        + "' bound=" + k.saveString() + " '" + k.getTranslatedKeyMessage().getString()
-                        + "' label='" + Component.translatable(k.getName()).getString() + "'");
-                }
-            }
-            case "scroll" -> log("scroll -> " + screen.mouseScrolled(Double.parseDouble(a[1]), Double.parseDouble(a[2]), 0, Double.parseDouble(a[3])));
-            case "modcfg" -> MC.setScreen(modConfigScreen(screen));
             default -> log("unknown command " + a[0]);
-        }
-    }
-
-    /** GI's config screen as the loader opens it: Mod Menu on Fabric, the mod list on NeoForge */
-    private static Screen modConfigScreen(Screen parent) throws Exception {
-        try {
-            final Screen cfg = (Screen) Class.forName("com.terraformersmc.modmenu.ModMenu")
-                .getMethod("getConfigScreen", String.class, Screen.class).invoke(null, "genshinstrument", parent);
-            log("modmenu screen " + cfg);
-            return cfg;
-        } catch (ClassNotFoundException e) {
-            final Class<?> modList = Class.forName("net.neoforged.fml.ModList");
-            final Object list = modList.getMethod("get").invoke(null);
-            final Object container = ((Optional<?>) modList.getMethod("getModContainerById", String.class).invoke(list, "genshinstrument")).orElseThrow();
-            final Object info = container.getClass().getMethod("getModInfo").invoke(container);
-            final Class<?> factory = Class.forName("net.neoforged.neoforge.client.gui.IConfigScreenFactory");
-            final Object fac = ((Optional<?>) factory.getMethod("getForMod", Class.forName("net.neoforged.neoforgespi.language.IModInfo")).invoke(null, info)).orElseThrow();
-            final Screen cfg = (Screen) factory.getMethod("createScreen", Class.forName("net.neoforged.fml.ModContainer"), Screen.class).invoke(fac, container, parent);
-            log("neoforge config screen " + cfg);
-            return cfg;
         }
     }
 
@@ -314,14 +256,13 @@ public final class Driver {
         }
     }
 
-    /** {@code k} is a GLFW key code, as {@link KeyEvent#key()} is */
+    /** {@code k} is an SDL scancode, as {@link KeyEvent#key()} is */
     private static KeyEvent keyEvent(int k) {
-        return new KeyEvent(k, GLFW.glfwGetKeyScancode(k), 0);
+        return new KeyEvent(k, SDLKeyboard.SDL_GetKeyFromScancode(k, (short) 0, false), 0);
     }
 
-    /** Left button (GLFW numbers mouse buttons from 0) */
     private static MouseButtonEvent mouse(double x, double y) {
-        return new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+        return new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0));
     }
 
     private static int key(String name) {
@@ -392,7 +333,7 @@ public final class Driver {
 
     private static void dumpState(boolean verbose) {
         final Optional<InstrumentScreen> os = InstrumentScreen.getCurrentScreen();
-        log("screen=" + (MC.screen == null ? null : MC.screen.getClass().getSimpleName()));
+        log("screen=" + (MC.gui.screen() == null ? null : MC.gui.screen().getClass().getSimpleName()));
         if (os.isEmpty()) return;
         final InstrumentScreen s = os.get();
         log("instrument=" + s.getInstrumentId() + " class=" + s.getClass().getSimpleName() + " pitch=" + s.transposition().getPitch()

@@ -36,9 +36,7 @@ public final class InstrumentEntityData {
      * Present only for when {@link InstrumentEntityData#isItem not an item}.
      */
     public static InteractionHand getHand(final Player player) {
-        return getModTag(player).getBooleanOr(HAND_TAG, false)
-            ? InteractionHand.OFF_HAND
-            : InteractionHand.MAIN_HAND;
+        return getModTag(player).getBooleanOr(HAND_TAG, false) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
     /**
      * The position of the instrument block.
@@ -57,11 +55,7 @@ public final class InstrumentEntityData {
         if (posTag.isEmpty())
             return null;
 
-        return new BlockPos(
-            posTag.getIntOr("X", 0),
-            posTag.getIntOr("Y", 0),
-            posTag.getIntOr("Z", 0)
-        );
+        return new BlockPos(posTag.getIntOr("X", 0), posTag.getIntOr("Y", 0), posTag.getIntOr("Z", 0));
     }
 
 

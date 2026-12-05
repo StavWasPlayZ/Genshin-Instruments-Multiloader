@@ -228,7 +228,7 @@ public class InstrumentOpenStateTests {
      */
     private static int indexOfRemoval(final List<Packet<?>> packets, final int entityId) {
         for (int i = 0; i < packets.size(); i++) {
-            if (packets.get(i) instanceof ClientboundRemoveEntitiesPacket removal && removal.getEntityIds().contains(entityId))
+            if (packets.get(i) instanceof ClientboundRemoveEntitiesPacket removal && removal.entityIds().contains(entityId))
                 return i;
         }
         return -1;

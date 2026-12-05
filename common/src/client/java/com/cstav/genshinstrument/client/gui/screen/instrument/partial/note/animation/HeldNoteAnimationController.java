@@ -136,4 +136,17 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     public boolean playsWhileHidden() {
         return true;
     }
+
+
+    //#region Deprecated
+
+    /**
+     * @deprecated Use {@link #play(boolean)}
+     */
+    @Deprecated
+    public void playHold(final boolean isForeign) {
+        play(isForeign);
+    }
+
+    //#endregion
 }

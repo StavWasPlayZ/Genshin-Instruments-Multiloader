@@ -3,7 +3,6 @@ package com.cstav.genshinstrument.item;
 import com.cstav.genshinstrument.networking.OpenInstrumentPacketSender;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,15 +27,6 @@ public class InstrumentItem extends Item {
     public InstrumentItem(final OpenInstrumentPacketSender onOpenRequest, final Properties properties) {
         super(properties.stacksTo(1));
         this.onOpenRequest = onOpenRequest;
-    }
-    /**
-     * Opens the instrument screen with the same id as this item
-     * @param properties The properties of this instrument item, with its {@link Properties#setId id} set.
-     * {@link Properties#stacksTo stack size} will always be set to 1.
-     */
-    public InstrumentItem(final Properties properties) {
-        super(properties.stacksTo(1));
-        this.onOpenRequest = (player) -> InstrumentPacketUtil.sendOpenPacket(player, BuiltInRegistries.ITEM.getKey(this));
     }
     
 

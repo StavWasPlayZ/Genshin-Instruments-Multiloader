@@ -33,13 +33,13 @@ public class InstrumentKeyMappings {
     public static final KeyMapping
         TRANSPOSE_UP_MODIFIER = register(
             new KeyMapping(KEY_PREFIX+".transpose_up_modifier",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_RALT
             , CATEGORY)
         ),
         TRANSPOSE_DOWN_MODIFIER = register(
             new KeyMapping(KEY_PREFIX+".transpose_down_modifier",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_LALT
             , CATEGORY)
         )
@@ -95,7 +95,7 @@ public class InstrumentKeyMappings {
      * Creates a grid of keys.
      * used by {@link GridInstrumentScreen} for managing keyboard input.
      * @param keyCodes A 2D array representing a key grid. Each cell should correspond to a note.
-     *
+     * The values are keyboard scancodes, such as {@link InputConstants#KEY_Q}.
      * @return A 2D key array as described in {@code keyCodes}.
      */
     public static Key[][] createInstrumentMaps(final int[][] keyCodes) {
@@ -112,7 +112,7 @@ public class InstrumentKeyMappings {
     }
 
     private static Key create(final int keyCode) {
-        return Type.KEYSYM.getOrCreate(keyCode);
+        return Type.KEYBOARD.getOrCreate(keyCode);
     }
 
 }

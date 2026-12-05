@@ -38,6 +38,8 @@ import java.util.Optional;
 public final class ClientEvents {
     private ClientEvents() {}
 
+    private static final Minecraft MINECRAFT = Minecraft.getInstance();
+
     
     public static void register() {
         InstrumentPlayedEvent.EVENT.register(ClientEvents::onInstrumentPlayed);
@@ -113,10 +115,9 @@ public final class ClientEvents {
             return EventResult.pass();
 
         // Only show play notes in the local range
-        final Player localPlayer = Minecraft.getInstance().player;
-        if (localPlayer == null)
+        if (MINECRAFT.player == null)
             return EventResult.pass();
-        if (!args.soundMeta().pos().closerThan(localPlayer.blockPosition(), NoteSound.LOCAL_RANGE))
+        if (!args.soundMeta().pos().closerThan(MINECRAFT.player.blockPosition(), NoteSound.LOCAL_RANGE))
             return EventResult.pass();
 
         foreignPlayableInstrumentScreen(args)
@@ -153,7 +154,7 @@ public final class ClientEvents {
 
         // Our own notes are already shown
         return event.entityInfo()
-            .map((info) -> !info.entity.equals(Minecraft.getInstance().player))
+            .map((info) -> !info.entity.equals(MINECRAFT.player))
             .orElse(true);
     }
     /**
@@ -161,7 +162,7 @@ public final class ClientEvents {
      * that matches the played sound described by the provided sound event.
      */
     private static Optional<InstrumentScreen> foreignPlayableInstrumentScreen(final InstrumentPlayedEventArgs<?> event) {
-        return InstrumentScreen.getCurrentScreen(Minecraft.getInstance())
+        return InstrumentScreen.getCurrentScreen(MINECRAFT)
             // Filter instruments that do not match the one we're on.
             // If the note identifier is empty, it matters not - as the check
             // will be performed on the sound itself, which is bound to be unique for every note.
@@ -188,7 +189,7 @@ public final class ClientEvents {
         if (args.isOpen())
             return;
         // Our own are released by our screen
-        if (!player.level().isClientSide() || player.equals(Minecraft.getInstance().player))
+        if (!player.level().isClientSide() || player.equals(MINECRAFT.player))
             return;
 
         final Collection<HeldNoteSoundInstance> released = HeldNoteSounds.getUnique(
@@ -199,7 +200,7 @@ public final class ClientEvents {
         if (!ModClientConfigs.SHARED_INSTRUMENT.get())
             return;
 
-        InstrumentScreen.getCurrentScreen(Minecraft.getInstance())
+        InstrumentScreen.getCurrentScreen(MINECRAFT)
             .ifPresent((screen) -> released.forEach((sound) -> HeldNotes.releaseForeign(screen.notes(), sound)));
     }
 

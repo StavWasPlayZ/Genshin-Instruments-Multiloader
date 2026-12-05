@@ -103,30 +103,6 @@ Section 3 rows that applied:
 Not applied: entity render states (1.21.2+), 1.21.2+ GUI render types, item model definitions (1.21.4), sound API.
 Section 4 for this port: MIDI hardware applies (game JDK 17 → 21).
 
-### 1.21.1 → 1.21.11 (2026-12-06)
-
-Section 3 rows that applied:
-
-| Row | Why |
-|---|---|
-| GUI rendering | 1.21.6 rewrite: every screen, widget and note ring; tint is an ARGB argument (rings, accidentals, layout background, clef, staff); options overlay draws the instrument, then `nextStratum()` and vanilla's blur (1.21.1's blend fix removed) |
-| Entity render states | Arm poses from `HumanoidRenderState`: new Fabric mixin target; NeoForge render-state modifier registered by `AvatarRenderer` class, four hook poses, AT fallback |
-| Item models | 1.21.4 `items/` definitions; `instrument_open` conditional property registered per loader; the horn's flat model is a display-context select (Fabric mixin and NeoForge `separate_transforms` removed) |
-| Keybinds / key conflict API | `KeyEvent`, namespaced key category `genshinstrument:keymaps` registered per loader (key codes stay GLFW); check bindings from a 1.21.1 `options.txt` carry over |
-| `ResourceLocation` construction | `Identifier` everywhere (sounds, themes, packets) |
-| Sound API | `SoundEvent` record (`location()`); check note and held-note playback and section 1.9 |
-| Data-pack formats | Recipe ingredients as ids, advancement background asset id, `criterion` package, `pack.mcmeta` range 34-94 in old and new fields |
-| Creative tab API | Architectury 19; items built with `setId` |
-| A new loader version | NeoForge 21.11 (attachment `MapCodec`, protocol payload client handler, `getDist()`, arm pose modifier by renderer class), FCAP v5, Fabric entity data through `ValueInput`/`ValueOutput` |
-| Block removal | `onRemove` → `InstrumentBlockEntity.preRemoveSideEffects` (EMI's block instruments closing on break) |
-
-Not applied: networking (payloads unchanged). Section 4: MIDI hardware doesn't apply (game JDK stays 21).
-The code comes from the tested 26.3 port, walked back to 1.21.11's APIs (`MIGRATION_PLAN.md`); the parts that
-differ from 26.3 (NeoForge arm pose registration, GLFW keys, `codec()`, `logoFile`, `pack.mcmeta`) were never run.
-Result: one failure, Finding 21 (`Mth.clampedLerp` parameter order: pitch / MIDI octave-shift sliders pinned to max), not
-caught by the build because the signature kept its types (fixed, now covered by `SliderButtonTest`). Block removal
-and block poses passed with EMI 1.21.11 (a NeoForge pose report, Finding 22, was a front-view misread).
-
 ## Version notes
 
 Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after this page's sources, so
@@ -137,12 +113,4 @@ check its changelogs for the areas in section 3 before porting.
   `Minecraft.setScreen(new CreativeModeInventoryScreen(...))` (driver `creative`; how Finding 19's fix was checked). Java Sound doesn't find the driver's MIDI bridge on NeoForge's
   classpath; a real MIDI port needs `snd-virmidi` (root). A version mismatch is testable without old jars: patch
   `GIPacketHandler.PROTOCOL_VERSION`'s inlined constant in a copy of `ProtocolPayload.class`.
-- **1.21.11:** Fabric's Loom 1.13 keeps its launch config in `fabric/.gradle/loom-cache/launch.cfg`, as on 1.21.1.
-  The driver's key and mouse commands send GLFW codes (mouse left is 0); it has both `creative` and `keyclick`.
-  NeoForge 21.11 still reads `logoFile`, not 26.3's `bannerFile`/`iconFile`.
-  `Mth.clampedLerp` is `(delta, start, end)` from 1.21.11 on (1.21.1: `(start, end, delta)`): same types, so only
-  behaviour breaks; check every `Mth` lerp call on a port. Gamerule ids are snake_case (`advance_time`). On NeoForge, a
-  test resource pack listed alone in `options.txt` (`["file/x"]`) loads below `mod_resources`, so GI's own styles win:
-  list it as `["vanilla","mod_resources","file/x"]`. NeoForge clients need ~20 s after a long teleport before a screenshot
-  shows the loaded chunks.
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.

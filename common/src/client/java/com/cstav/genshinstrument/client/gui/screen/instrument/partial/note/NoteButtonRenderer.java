@@ -14,12 +14,14 @@ import com.cstav.genshinstrument.util.CommonUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class NoteButtonRenderer {
+    protected static final Minecraft MINECRAFT = Minecraft.getInstance();
+
     private static final double SHARP_MULTIPLIER = .9;
     /**
      * White fill and outline layers of the accidental glyphs, laid out like {@code accidentals.png}.
@@ -64,7 +66,7 @@ public class NoteButtonRenderer {
         
         rootLocation = instrumentScreen.resources().getResourceFromRoot("note");
         accidentalsLocation = getResourceFromRoot("accidentals.png");
-        hasAccidentalsTexture = Minecraft.getInstance().getResourceManager().getResource(accidentalsLocation).isPresent();
+        hasAccidentalsTexture = MINECRAFT.getResourceManager().getResource(accidentalsLocation).isPresent();
 
         notePressedLocation = getResourceFromRoot("note/pressed.png");
         noteReleasedLocation = getResourceFromRoot("note/released.png");
@@ -83,7 +85,7 @@ public class NoteButtonRenderer {
     }
 
 
-    public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
+    public void render(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
         noteAnimation.ringForFrame(partialTick).ifPresent(this::addRing);
 
         rings.removeIf((ring) -> !ring.isPlaying());
@@ -100,7 +102,7 @@ public class NoteButtonRenderer {
         noteAnimation.update();
     }
 
-    protected void renderNoteButton(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
+    protected void renderNoteButton(final GuiGraphicsExtractor gui, final InstrumentThemeLoader themeLoader) {
         Identifier noteLocation;
 
         if (noteButton.isPlaying()) {
@@ -127,7 +129,7 @@ public class NoteButtonRenderer {
         );
     }
 
-    protected void renderNote(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
+    protected void renderNote(final GuiGraphicsExtractor gui, final InstrumentThemeLoader themeLoader) {
         final int noteWidth = noteButton.getWidth()/2, noteHeight = noteButton.getHeight()/2;
         
         final int color = ClientUtil.argb((noteButton.isPlaying() && !noteAnimation.isForeign())
@@ -145,9 +147,9 @@ public class NoteButtonRenderer {
         );
     }
 
-    protected void renderLabel(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
-        gui.drawCenteredString(
-            Minecraft.getInstance().font, noteButton.getMessage(),
+    protected void renderLabel(final GuiGraphicsExtractor gui, final InstrumentThemeLoader themeLoader) {
+        gui.centeredText(
+            MINECRAFT.font, noteButton.getMessage(),
             noteButton.getInitX() + noteButton.getInitWidth()/2,
             noteButton.getInitY() + noteButton.getInitHeight()/2 + 7,
 
@@ -163,7 +165,7 @@ public class NoteButtonRenderer {
      * Renders the accidentals in the note's colors.
      * A {@code accidentals.png} is drawn as-is instead, if a pack provides one.
      */
-    protected void renderAccidentals(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
+    protected void renderAccidentals(final GuiGraphicsExtractor gui, final InstrumentThemeLoader themeLoader) {
         if (hasAccidentalsTexture) {
             renderAccidentals(gui, accidentalsLocation);
         } else {
@@ -182,14 +184,14 @@ public class NoteButtonRenderer {
      *
      * See the built-in pack for an example.
      */
-    protected void renderAccidentals(GuiGraphics gui, Identifier texture) {
+    protected void renderAccidentals(GuiGraphicsExtractor gui, Identifier texture) {
         renderAccidentals(gui, texture, -1);
     }
     /**
-     * @param texture An accidentals texture spritesheet, as in {@link #renderAccidentals(GuiGraphics, Identifier)}
+     * @param texture An accidentals texture spritesheet, as in {@link #renderAccidentals(GuiGraphicsExtractor, Identifier)}
      * @param color The ARGB tint to draw it in
      */
-    protected void renderAccidentals(GuiGraphics gui, Identifier texture, int color) {
+    protected void renderAccidentals(GuiGraphicsExtractor gui, Identifier texture, int color) {
         switch (noteButton.getNotation()) {
             case NONE: break;
 
@@ -210,7 +212,7 @@ public class NoteButtonRenderer {
         }
     }
 
-    protected void renderAccidental(GuiGraphics gui, Identifier texture, int color, int index, int offsetX, int offsetY) {
+    protected void renderAccidental(GuiGraphicsExtractor gui, Identifier texture, int color, int index, int offsetX, int offsetY) {
         final double textureMultiplier = noteButton.getWidth() * (
             // Handle sharp size
             (index == 1) ? SHARP_MULTIPLIER : 1

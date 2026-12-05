@@ -54,8 +54,7 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
     /**
      * Closes this instrument for every player in {@code level} who currently has the
      * block at {@code pos} open.
-     *
-     * @apiNote Called by {@link InstrumentBlockEntity#preRemoveSideEffects} when the block is replaced by another.
+     * Called by {@link InstrumentBlockEntity#preRemoveSideEffects} when the block is replaced by another.
      */
     static void closeForPlayersUsing(final Level level, final BlockPos pos) {
         for (final Player player : level.players()) {

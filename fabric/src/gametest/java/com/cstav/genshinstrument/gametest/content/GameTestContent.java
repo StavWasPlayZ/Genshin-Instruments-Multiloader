@@ -2,7 +2,6 @@ package com.cstav.genshinstrument.gametest.content;
 
 import com.cstav.genshinstrument.block.partial.InstrumentBlockEntity;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -10,6 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+
+import java.util.Set;
 
 /**
  * Registers the blocks GameTests need but GI doesn't have. Only part of the GameTest mod.
@@ -27,7 +28,7 @@ public class GameTestContent implements ModInitializer {
 
     public static final BlockEntityType<InstrumentBlockEntity> TEST_INSTRUMENT_BE = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, TEST_INSTRUMENT_ID,
-        FabricBlockEntityTypeBuilder.create(TEST_INSTRUMENT::newBlockEntity, TEST_INSTRUMENT).build()
+        new BlockEntityType<>(TEST_INSTRUMENT::newBlockEntity, Set.of(TEST_INSTRUMENT))
     );
 
     @Override
