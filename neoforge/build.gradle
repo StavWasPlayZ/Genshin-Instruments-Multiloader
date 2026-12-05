@@ -30,6 +30,8 @@ neoForge {
         }
         server {
             server()
+            // A program argument, not --args: Gradle's --args would land before the main class
+            programArguments.add 'nogui'
         }
     }
 
