@@ -19,7 +19,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.lwjgl.glfw.GLFW;
 
 import javax.sound.midi.MidiDevice;
@@ -151,7 +151,7 @@ public final class Driver {
             case "sounds" -> {
                 if (!listenerAdded) {
                     listenerAdded = true;
-                    MC.getSoundManager().addListener((inst, events) -> {
+                    MC.getSoundManager().addListener((inst, events, range) -> {
                         if (!inst.getLocation().getNamespace().equals("minecraft") || inst.getLocation().getPath().contains("note")) {
                             log("SOUND play " + inst.getLocation() + " " + inst.getClass().getSimpleName() + " src=" + inst.getSource()
                                 + (inst instanceof HeldNoteSoundInstance h ? " held phase=" + h.phase + " pitch=" + h.notePitch + " initiator=" + h.initiatorId : ""));
@@ -198,13 +198,12 @@ public final class Driver {
             case "pos" -> log("pos " + MC.player.position() + " yrot=" + MC.player.getYRot());
             case "disconnect" -> {
                 MC.level.disconnect();
-                MC.clearLevel();
-                MC.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+                MC.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
             }
-            case "world" -> MC.createWorldOpenFlows().loadLevel(screen, rest);
+            case "world" -> MC.createWorldOpenFlows().openWorld(rest, () -> log("world " + rest + " failed to open"));
             case "join" -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(screen, MC,
                 net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(rest),
-                new net.minecraft.client.multiplayer.ServerData("test", rest, false), false);
+                new net.minecraft.client.multiplayer.ServerData("test", rest, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
             case "quit" -> MC.stop();
             case "eval" -> log("ok");
             default -> log("unknown command " + a[0]);
@@ -235,13 +234,13 @@ public final class Driver {
     }
 
     @SuppressWarnings("unchecked")
-    private static ForgeConfigSpec.ConfigValue<Object> cfgValue(String name) throws Exception {
-        return (ForgeConfigSpec.ConfigValue<Object>) ModClientConfigs.class.getField(name).get(null);
+    private static ModConfigSpec.ConfigValue<Object> cfgValue(String name) throws Exception {
+        return (ModConfigSpec.ConfigValue<Object>) ModClientConfigs.class.getField(name).get(null);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void setCfg(String name, String v) throws Exception {
-        final ForgeConfigSpec.ConfigValue<Object> cv = cfgValue(name);
+        final ModConfigSpec.ConfigValue<Object> cv = cfgValue(name);
         final Object cur = cv.get();
         final Object nv;
         if (cur instanceof Boolean) nv = Boolean.parseBoolean(v);

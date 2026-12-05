@@ -17,8 +17,8 @@ if command -v omarchy >/dev/null; then
     hyprctl eval "o.workspace_mode({ workspace = \"$WS\", mode = \"dwindle\" })" >/dev/null
 fi
 
-# Forge's early loading window can fail its handoff under load, and the error dialog it then opens
-# ignores the workspace rule, so Forge clients start without it
+# FML's early loading window can fail its handoff under load, and the error dialog it then opens
+# ignores the workspace rule, so (Neo)Forge clients start without it
 if grep -q -- '-Dfml\.' "$ARGV"; then
     FML="$RUN/config/fml.toml"
     if grep -q '^earlyWindowControl' "$FML" 2>/dev/null; then

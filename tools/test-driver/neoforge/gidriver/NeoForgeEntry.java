@@ -1,11 +1,12 @@
 package gidriver;
 
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 @Mod("gidriver")
-public class ForgeEntry {
-    public ForgeEntry() {
-        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+public class NeoForgeEntry {
+    public NeoForgeEntry() {
+        if (FMLEnvironment.dist.isClient()) {
             Driver.start();
         }
     }
