@@ -6,12 +6,14 @@ import com.cstav.genshinstrument.event.StartTrackingEntityEvent;
 import com.cstav.genshinstrument.gametest.content.GameTestContent;
 import com.cstav.genshinstrument.gametest.content.TestInstrumentBlock;
 import com.cstav.genshinstrument.item.GIItems;
+import com.cstav.genshinstrument.mixin.util.MixinConstants;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -46,6 +48,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * closing when a block instrument is removed.
  * Mock players are real {@link ServerPlayer}s on an in-memory connection.
  */
+@SuppressWarnings("unused")
 public class InstrumentOpenStateTests implements FabricGameTest {
 
     /** "tracker->target" pairs seen by {@link StartTrackingEntityEvent} */
@@ -93,7 +96,6 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         return helper.absolutePos(pos);
     }
 
-    @SuppressWarnings("deprecation") // BlockState#use is how vanilla calls it on 1.20.1
     private static void openBlock(final GameTestHelper helper, final ServerPlayer player, final BlockPos absolutePos) {
         helper.getLevel().getBlockState(absolutePos).use(
             helper.getLevel(), player, InteractionHand.MAIN_HAND,
@@ -167,8 +169,8 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         return -1;
     }
 
-    private static long countOpenNotifies(final List<Packet<?>> packets, final UUID subject, final boolean isOpen) {
-        return packets.stream().filter((packet) -> isOpenNotify(packet, subject, isOpen)).count();
+    private static long countClosedNotifies(final List<Packet<?>> packets, final UUID subject) {
+        return packets.stream().filter((packet) -> isOpenNotify(packet, subject, false)).count();
     }
 
     /**
@@ -393,7 +395,7 @@ public class InstrumentOpenStateTests implements FabricGameTest {
 
         check(!InstrumentEntityData.isOpen(user), "still open after the block was removed");
         check(blockClosesOf(user, blockPos) == 1, "close event not fired exactly once");
-        check(countOpenNotifies(drainSentPackets(observer), user.getUUID(), false) == 1,
+        check(countClosedNotifies(drainSentPackets(observer), user.getUUID()) == 1,
             "observer not told exactly once that the instrument closed");
 
         logout(user);
@@ -429,6 +431,21 @@ public class InstrumentOpenStateTests implements FabricGameTest {
             GameTestContent.TEST_INSTRUMENT.defaultBlockState().setValue(TestInstrumentBlock.POWERED, true));
 
         check(InstrumentEntityData.isOpen(player), "closed by a state change of the same block");
+
+        logout(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void savedDataIsACopy(final GameTestHelper helper) {
+        final ServerPlayer player = player(helper, 1, 1);
+        openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.MAIN_HAND);
+
+        final CompoundTag saved = player.saveWithoutId(new CompoundTag()).getCompound(MixinConstants.ROOT_CAP);
+        final CompoundTag snapshot = saved.copy();
+        InstrumentPacketUtil.setInstrumentClosed(player);
+
+        check(saved.equals(snapshot), "closing the instrument changed already saved data");
 
         logout(player);
         helper.succeed();
