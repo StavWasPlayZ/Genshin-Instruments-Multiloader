@@ -14,10 +14,17 @@ Target: `$ARGUMENTS`. This repo is porting-only: no features, no unrelated fixes
 - Read the `port-targets` memory. Port order there is the source of truth (as of 2026-11-29:
   1.21.1 NeoForge + Fabric first, then the latest release line). The source version is the newest
   existing version branch (`git branch -a`; `1.20.1` is the default branch).
-- If `$ARGUMENTS` is empty, use the next target from the memory. If it is given and disagrees with the
-  memory, or skips a target the memory lists first, stop and ask Stav.
-- Work out the loader set for the target: Architectury has no Forge on 1.21+, so from 1.21 on the
-  `forge` module becomes a `neoforge` module (Fabric stays). Check the memory for per-version loader notes.
+- If `$ARGUMENTS` is empty, use the next target from the memory that has no version branch yet. If
+  every target there already has one, port to the latest Minecraft release: read `latest.release`
+  from Mojang's manifest (`https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`), not
+  from articles. If that version already has a branch, there is nothing to port: say so and stop.
+- If `$ARGUMENTS` is given and disagrees with the memory, or skips a target the memory lists first,
+  stop and ask Stav.
+- Loader set: from 1.21 on, **Fabric + NeoForge, no Forge** (Stav's decision, 2026-12-05). The
+  `forge` module becomes a `neoforge` module. Why: Architectury's last Forge line is 1.20.4, so Forge
+  on 1.21+ would mean pulling Architectury out of common code on every port, and Forge has far fewer
+  1.21+ mods than NeoForge (Modrinth, 2026-12-05: 1.21.1 Forge 5.8k / NeoForge 23.2k / Fabric 20.9k
+  mods; 26.1 3.7k / 6.8k / 11.9k). 1.20.1 keeps Forge. Revisit only if players ask for Forge.
 
 ## 2. Set up
 
