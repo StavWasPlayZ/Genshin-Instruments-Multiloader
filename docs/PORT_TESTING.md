@@ -132,14 +132,16 @@ check its changelogs for the areas in section 3 before porting.
 
 - **1.21.1:** NeoForge clients ignore keys sent to an unfocused window, so the driver can't open the inventory there
   (creative tab, F3+T): judge those by hand or on Fabric. The creative screen opens without keys through
-  `Minecraft.setScreen(new CreativeModeInventoryScreen(...))` (how Finding 19's fix was checked). Java Sound doesn't find the driver's MIDI bridge on NeoForge's
+  `Minecraft.setScreen(new CreativeModeInventoryScreen(...))` (driver `creative`; how Finding 19's fix was checked). Java Sound doesn't find the driver's MIDI bridge on NeoForge's
   classpath; a real MIDI port needs `snd-virmidi` (root). A version mismatch is testable without old jars: patch
   `GIPacketHandler.PROTOCOL_VERSION`'s inlined constant in a copy of `ProtocolPayload.class`.
 - **26.3:** NeoForge constructs mods before `Minecraft` exists: never cache `Minecraft.getInstance()` in a static
-  field of a class loaded at mod construction (GI's `ClientEvents`, the test driver). Mouse buttons are SDL numbers
+  field (GI's `ClientEvents` did; Finding 18): look it up where it's used. Mouse buttons are SDL numbers
   (left = 1). Architectury 22.1.7's `CreativeTabOutput.accept` throws on NeoForge (inserts after an empty stack), so GI
   appends through its `ICreativeTabHelper` service instead (Finding 19).
-  NeoForge 26.3 warns about `logoFile` in `neoforge.mods.toml` on every launch. The dev clients can be driven unfocused
+  NeoForge 26.3 deprecates `logoFile` in `neoforge.mods.toml` (a warning screen on every dev launch): GI uses
+  `bannerFile` and `iconFile`, which NeoForge 21.1 doesn't read (Finding 20). The dev clients can be driven unfocused
   for the inventory and advancements through `KeyMapping.click` (driver `keyclick`). ModDevGradle's NeoForge server
-  run has no `nogui`.
+  run has no `nogui`, and `--args=nogui` lands before the main class: `neoforge/build.gradle` adds it as a program
+  argument (1.21.1 too).
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.

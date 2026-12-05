@@ -747,7 +747,7 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
 
 | Check | Fabric | NeoForge |
 |---|---|---|
-| Client, dev server, two clients join | PASS | PASS (warning screen on every launch, Finding 20) |
+| Client, dev server, two clients join | PASS | PASS (warning screen on every launch, Finding 20, fixed: no warning on re-run) |
 | All 7 instruments open, notes, sound, ring | PASS; audio on `gi_test` (lyre -13.8 dBFS) | PASS (lyre -11.1 dBFS) |
 | Horn: held sound (attack/hold/release fade), HeldNoteRing | PASS | PASS |
 | Horn model: flat in GUI/item frame/shelf/ground, 3D in hand, played model when open (`instrument_open`) | PASS | PASS (ground checked on Fabric only) |
@@ -759,7 +759,7 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
 | Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
 | Tints: held ring, pressed note, themed ring/labels | PASS | PASS |
 | Resource-pack theme (red lyre), F3+T reload | PASS | theme PASS, F3+T not sent |
-| Shared screen taps, foreign held horn notes, sound on the other client | PASS | **FAIL**: nothing plays or shows on the other client (Finding 18) |
+| Shared screen taps, foreign held horn notes, sound on the other client | PASS (re-run after Finding 18's fix: PASS) | **FAIL**: nothing plays or shows on the other client (Finding 18, fixed: PASS on re-run) |
 | Start-tracking: out of range and back while playing / after closing | PASS | PASS |
 | Advancements: instrument triggers fire; note-block tab background | PASS | PASS |
 | Transpose keys from a 1.21.1 `options.txt` (K/J) | PASS | PASS |
@@ -775,6 +775,15 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
     `s2cnotesoundpacket`, `s2cheldnotesoundpacket` and `notifyinstrumentopenpacket` throws an NPE
     (`validateSharedScreen`, `onOpenStateChanged`). The note event fires before `playLocally`, so the sound never plays.
     Fabric is unaffected. `NoteButtonRenderer.MINECRAFT` has the same pattern.
+    **FIXED** in 963bf58 (26.3 only: on NeoForge 21.1 `Minecraft` already exists when GI's client classes load; 1.21.1's
+    shared-screen row passed on NeoForge): `ClientEvents` and `NoteButtonRenderer` look `Minecraft` up where
+    they use it; `NoteButtonRenderer.MINECRAFT` is removed. The note event still fires before `playLocally`, so a
+    throwing listener would still silence the note; left as is, since `SharedScreen` and held-note releases may rely on
+    the event coming first. Re-run on NeoForge 26.3 (dev server with `nogui`, two clients): Alice's lyre taps show on
+    Bob's lyre as foreign presses with one foreign NoteRing and play on Bob (driver `SOUND play`; with Alice muted,
+    `gi_test` peaks at -5.6 dBFS, silent baseline); a held horn note gives Bob a foreign held press, HeldNoteRings and
+    attack/hold sounds (-16.2 dBFS), released on release; Alice closing the horn mid-hold releases Bob's note and stops
+    its sound. No exception in either client log. Same run on Fabric 26.3: PASS (-5.7 dBFS).
 19. **NeoForge: opening the creative inventory crashes the client.** `IllegalArgumentException: Itemstack 0 minecraft:air
     does not exist in tab's list` from `BuildCreativeModeTabContentsEvent.insertAfter`. Architectury 22.1.7's
     `CreativeTabOutput.accept` inserts after `ItemStack.EMPTY`; GI reaches it through `GICreativeModeTabs.addToTab`. On
@@ -786,15 +795,19 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
     exception in the log. Fabric GameTests `CreativeTabTests` (19/19) check the order.
 20. **NeoForge: "Warning while loading mods" screen on every launch.** `neoforge.mods.toml` uses the deprecated
     `logoFile`; NeoForge 26.3 wants `bannerFile` and/or `iconFile`.
+    **FIXED** in 2b4df57 (26.3 only: NeoForge 21.1 reads only `logoFile`, and 1.21.1's run showed no warning): the square
+    logo is `bannerFile` (as `logoFile` was) and `iconFile` (`iconBlur` on). Re-run: both NeoForge 26.3 clients open on
+    the accessibility onboarding screen with no warning screen and no `logoFile` warning in the log. The mod list itself wasn't looked at.
 
 Not tested: crafting in a table, block instruments (GI has none; EMI 26.3), a real MIDI device on NeoForge, F3+T on
 NeoForge, reading 1.21.1 NeoForge player data.
 
-How it was driven: `tools/test-driver` with three local fixes, to commit separately:
+How it was driven: `tools/test-driver` with three local fixes, since committed (8e794f4):
 - left mouse button is `MouseButtonInfo` 1 under SDL;
 - the driver waits for `Minecraft.getInstance()` on NeoForge;
 - new commands `keyclick` (key mappings on unfocused windows, e.g. inventory and advancements), `reload`, `camera`,
   `tabs`/`seltab`/`findtab`, `keybinds`/`keyinfo`/`scroll` and `modcfg`.
 
 The NeoForge dev server needs `nogui` added: `:neoforge:runServer --args=nogui` passes it before the main class, so it
-was launched from the client argv with the `serverRun*` arg files plus `nogui`.
+was launched from the client argv with the `serverRun*` arg files plus `nogui`. Fixed in e5111fa (1.21.1 fa4a745):
+the server run passes `nogui` as a program argument; `:neoforge:runServer` starts with no window on both branches.
