@@ -175,21 +175,17 @@ public class ClientBridgeImpl extends ClientBridge {
 
         final InitiatorID _initiatorID = InitiatorID.getEither(initiatorId, oInitiatorId);
 
-        if (initiatorId.isPresent()) {
-            final Entity initiator = level.getEntity(initiatorId.get());
-
-            HeldNoteSoundPlayedEvent.fire(
-                new HeldNoteSoundPlayedEventArgs(initiator, sound, meta, phase, _initiatorID)
-            );
-
-            // Don't play sound for ourselves
-            if (localPlayer.equals(initiator))
-                return;
-        }
+        final Entity initiator = initiatorId.map(level::getEntity).orElse(null);
 
         HeldNoteSoundPlayedEvent.fire(
-            new HeldNoteSoundPlayedEventArgs(level, sound, meta, phase, _initiatorID)
+            (initiator == null)
+                ? new HeldNoteSoundPlayedEventArgs(level, sound, meta, phase, _initiatorID)
+                : new HeldNoteSoundPlayedEventArgs(initiator, sound, meta, phase, _initiatorID)
         );
+
+        // Don't play sound for ourselves
+        if (localPlayer.equals(initiator))
+            return;
 
         switch (phase) {
             case ATTACK -> attackFromServer(sound, _initiatorID, meta);
