@@ -1,6 +1,6 @@
 ---
 name: port-master
-description: Master for unattended overnight ports of Genshin Instruments and Even More Instruments - starts a GI porting session per Minecraft version, builds each finished GI version, then starts the EMI port of that version against the built GI jars, keeping EMI one version behind GI. Use when Stav asks to run the overnight ports, e.g. "/port-master" or "/port-master 1.21.1 26.3".
+description: Master for unattended overnight ports of Genshin Instruments and Even More Instruments - opens a GI porting session per Minecraft version in a terminal on workspace 1, builds each finished GI version, then opens the EMI port of that version against the built GI jars, keeping EMI one version behind GI. Use when Stav asks to run the overnight ports, e.g. "/port-master" or "/port-master 1.21.1 26.3".
 argument-hint: "[target MC versions, default: every pending one]"
 ---
 
@@ -8,29 +8,34 @@ argument-hint: "[target MC versions, default: every pending one]"
 
 Targets: `$ARGUMENTS`. Stav starts this and goes to sleep; he reviews every ported version of both
 mods in the morning. Nobody answers questions during the run: decide, write the decision down, and
-keep going. You don't edit code. You start and stop porting sessions, build, and keep the record.
+keep going. You don't edit code. You open and close porting sessions, build, and keep the record.
 
 ## Sessions
 
-Each port runs in its own background Claude Code session, started from that repo's directory:
+Each port runs in its own Claude Code session, in Omarchy's default terminal on Hyprland
+**workspace 1** (only ever there), opened without focus. Open and close them only with the helper
+next to this file:
 
 ```sh
-cd ~/IdeaProjects/Genshin-Instruments-Multiloader
-claude --bg -n gi-port-<version> --permission-mode auto "/port-version <version>"
-
-cd ~/IdeaProjects/Even-More-Instruments-Multiloader
-claude --bg -n emi-port-<version> --permission-mode auto "/port-version <version>"
+.claude/skills/port-master/port-session.sh start gi "/port-version <version>"
+.claude/skills/port-master/port-session.sh start emi "/port-version <version>"
+.claude/skills/port-master/port-session.sh stop gi       # closes the terminal; conversation kept
+.claude/skills/port-master/port-session.sh status
 ```
 
-- `--bg` prints the session id; keep it. `claude agents` lists sessions; `claude stop <id>` ends one.
+- It launches through `omarchy-launch-terminal` (with `hyprctl` placing the window), in the mod's
+  main checkout, as `claude -n <gi|emi>-port --permission-mode auto "<prompt>"`. The window class is
+  the session name, which is how `stop` and `status` find it.
+- **At most one GI and one EMI session** at a time (the helper refuses a second): each repo's
+  porting works in its main checkout, which only one session may use. Every new session starts with
+  a clean context.
 - Your own session must be named `port-master` (Stav starts it with `claude -n port-master`; if
   `ListAgents` shows you under another name, tell each session your name in its first message).
-  Porting sessions report to you with `SendMessage` and you answer the same way.
-- Their messages wake you. Also set a fallback heartbeat (`ScheduleWakeup`, ~30 min) that checks
-  `claude agents` for sessions that died or went quiet, and restarts or resumes them
-  (`claude --bg --resume <id>`).
-- At most **one GI session and one EMI session** at a time: each repo's porting works in its main
-  checkout, which only one session may use.
+  Sessions report to you with `SendMessage`, and you answer the same way.
+- **Close a session only after it confirms it's done** (its done report), then open the next one.
+- Their messages wake you. Also set a fallback heartbeat (`ScheduleWakeup`, ~30 min): if a session's
+  window is gone without a done report, or it has gone quiet, open a new one with
+  `/port-version resume <version>` (close the old one first if its window is still open).
 
 ## Targets
 
@@ -45,15 +50,15 @@ claude --bg -n emi-port-<version> --permission-mode auto "/port-version <version
 
 For each version N, in order:
 
-1. **GI port.** Start `gi-port-N` once no other GI session is running. It ports, tests and fixes N,
-   commits locally on GI branch N, and reports done with its report.
-2. **Stop it** (`claude stop <id>`). Then, at the same time:
-   - start `gi-port-<N+1>` (the GI checkout is free now);
+1. **GI port.** Open a GI session with `/port-version N` once none is open. It ports, tests and fixes
+   N, commits locally on GI branch N, and confirms done with its report.
+2. **Close it.** Then, at the same time:
+   - open the GI session for N+1 (the GI checkout is free now);
    - **build GI N** (below).
-3. **EMI port.** When GI N's build is green and published to Maven local, start `emi-port-N` once no
-   other EMI session is running. Pass it GI N's report: API breaks and anything EMI must adapt to.
-   EMI always ports against the finished GI N jars, so it runs one version behind GI.
-4. When `emi-port-N` reports done, stop it and **build EMI N**.
+3. **EMI port.** When GI N's build is green and published to Maven local, open an EMI session with
+   `/port-version N` once none is open. Send it GI N's report: API breaks and anything EMI must adapt
+   to. EMI always ports against the finished GI N jars, so it runs one version behind GI.
+4. When the EMI session confirms N done, close it and **build EMI N**.
 
 ### Building (yours, in the background)
 
@@ -78,12 +83,11 @@ Build artifacts stay in the scratchpad; nothing goes into the repos.
 
 ### Failures
 
-- **GI build fails** for version N: send the failure (task, error, log path) to the running GI
-  session. It fixes N in the GI checkout and carries the fix onto every later version branch. If no
-  GI session is running, start one with
-  `claude --bg -n gi-fix-N --permission-mode auto "/port-version fix N: <failure summary and log path>"`.
-  Rebuild N afterwards, and hold EMI N until it's green.
-- **EMI build fails**: the same with the EMI session (`emi-fix-N`).
+- **GI build fails** for version N: send the failure (task, error, log path) to the open GI session.
+  It fixes N in the GI checkout and carries the fix onto every later version branch. If no GI session
+  is open, open one with `/port-version fix N: <failure summary and log path>`. Rebuild N afterwards,
+  and hold EMI N until it's green.
+- **EMI build fails**: the same with an EMI session.
 - **EMI blocked by GI** (a GI API is missing or broken for N): route it to GI as a GI failure, then
   rebuild and republish GI N and tell the EMI session to carry on.
 - A session that can't finish a version reports what's left; note it for Stav and move on unless the
@@ -91,12 +95,12 @@ Build artifacts stay in the scratchpad; nothing goes into the repos.
 
 ## Record
 
-Keep a running log at `<scratchpad>/port-master-log.md`: every session started and stopped, every
+Keep a running log at `<scratchpad>/port-master-log.md`: every session opened and closed, every
 build and its result, failures and where they went. At the end, write the morning report for Stav,
 per mod and version: branch and commits, loaders and dependency versions, build, GameTests and server
 boot results, in-game test results with HUMAN / BLOCKED items, fixes and where they were carried, API
 breaks (GI) and what EMI changed in response, anything unfinished. Nothing is pushed: Stav reviews
 first.
 
-Stop when every version is ported, built and reported for both mods. Stop every porting session you
-started.
+Stop when every version is ported, built and reported for both mods, and every porting session you
+opened is closed.

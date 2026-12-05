@@ -1,7 +1,7 @@
 ---
 name: port-version
 description: Port Genshin Instruments (multiloader) to one new Minecraft version, unattended - coordinate a porting subagent and a testing subagent in the main checkout, fix what they find, and report to the port-master session, which builds the version and starts the Even More Instruments port. Use when Stav or port-master asks to port GI to a Minecraft version, e.g. "/port-version 1.21.1", or to fix a ported version ("/port-version fix 1.21.1: <failure>").
-argument-hint: "[MC version | fix <version>: <failure>]"
+argument-hint: "[MC version | fix <version>: <failure> | resume <version>]"
 ---
 
 # Port GI to a new Minecraft version
@@ -18,10 +18,10 @@ Target: `$ARGUMENTS`. This repo is porting-only: no features, no unrelated fixes
 - **Master.** Usually the `port-master` session started you (see its skill). It builds the version
   (production and sources jars, GameTests, server boot, Maven local) and starts the Even More
   Instruments port against it; you don't build. Report to it with `SendMessage` (name `port-master`,
-  or the name it gives you): when N is committed, when tests are done, and when you're **done**,
-  with the final report (section 5). Answer its questions, and treat failures it sends as fix
-  requests. Don't end the session yourself: after reporting done, wait; the master stops you. With no
-  master (`ListAgents` shows none), give the final report to Stav and stop.
+  or the name it gives you): when N is committed, when tests are done, and when you're **done**, with
+  the final report (section 5). Answer its questions, and treat failures it sends as fix requests.
+  Don't end the session yourself: after confirming done, wait; the master closes your terminal. With
+  no master (`ListAgents` shows none), give the final report to Stav and stop.
 - Spawn subagents with the `Agent` tool (`general-purpose`, `run_in_background: true`), never with
   `isolation: "worktree"`. Give each a self-contained brief: point it to this file's brief section,
   the version pair, the branch, and the rules below. You're re-invoked when they finish; don't poll.
@@ -32,6 +32,8 @@ Target: `$ARGUMENTS`. This repo is porting-only: no features, no unrelated fixes
 ## 1. Target
 
 - `fix <version>: <failure>` → skip to section 2 step 4 for that version and failure.
+- `resume <version>` → an earlier session for that version died. Read branch N's commits, `git
+  status` and the docs' test sections to see how far it got, then continue from that step.
 - A version → port to it. No arguments (Stav ran it by hand) → the next target in the `port-targets`
   memory without a version branch (`git branch -a`), else the latest Minecraft release from
   Mojang's manifest (`https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`), not from
