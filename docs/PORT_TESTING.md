@@ -23,6 +23,7 @@ covered:
 | Registrar params (stereo, already-registered, chains), held registrar lengths | `NoteSoundRegistrarTest`, `HeldNoteSoundRegistrarTest` |
 | MIDI device selection logic: index/name lookup, built-ins hidden, off/on reopen, failed open, None | `MidiControllerTest` |
 | Instrument open state on the server: item held/removed, off-hand, block distance, logout, start-tracking sync | Fabric GameTests |
+| Every instrument recipe loads (data-pack folder and format) and crafts its instrument | `RecipeTests` (Fabric GameTest) |
 
 Java's MIDI API (`javax.sound.midi`) is part of the JDK, not Minecraft, so MIDI device handling only needs
 re-testing if the JDK version changes.
@@ -47,7 +48,7 @@ version ships for.
 7. Theme reload (F3+T) with one resource pack theme.
 8. Multiplayer, two clients: the other player sees you playing and hears your notes; walk out of
    range and back.
-9. A recipe crafts the instrument; an advancement triggers.
+9. An advancement triggers (recipes are covered by `RecipeTests`).
 10. MIDI: one note from a device presses a button.
 
 ## 3. Full re-test - only when the port changed that area
@@ -58,7 +59,7 @@ Re-run the matching `IN_GAME_TESTS.md` section when the version diff hits it:
 |---|---|
 | Networking (e.g. 1.20.2 configuration phase, 1.20.5 `CustomPacketPayload`/`StreamCodec`) | All multiplayer sections, protocol refusal, held notes remotely |
 | Item NBT → data components (1.20.5) | Instrument items, open state from items, save compat (EMI records especially) |
-| Data-pack folder renames (1.21: `advancements`→`advancement`, `tags/items`→`tags/item`, `recipes`→`recipe`) | Recipes, tags, advancements, recipe viewers |
+| Data-pack folder renames (1.21: `advancements`→`advancement`, `tags/items`→`tags/item`, `recipes`→`recipe`) | Tags, advancements, recipe viewers (recipes themselves: `RecipeTests`) |
 | `ResourceLocation` construction (1.21: `fromNamespaceAndPath`) | Sounds registering per namespace, themes, packets (build catches most) |
 | GUI rendering (1.21.2 blit/render types, 1.21.6 GUI render rewrite) | All screens, note rings, accidentals tint, blend state, background, scaling |
 | Entity render states (1.21.2+: models pose from render state, not the entity) | Arm poses on both loaders; the Fabric pose mixin and the Forge/NeoForge bridge |
