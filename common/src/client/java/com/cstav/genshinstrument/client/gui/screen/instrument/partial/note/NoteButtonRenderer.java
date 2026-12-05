@@ -20,8 +20,6 @@ import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class NoteButtonRenderer {
-    protected static final Minecraft MINECRAFT = Minecraft.getInstance();
-
     private static final double SHARP_MULTIPLIER = .9;
     /**
      * White fill and outline layers of the accidental glyphs, laid out like {@code accidentals.png}.
@@ -66,7 +64,7 @@ public class NoteButtonRenderer {
         
         rootLocation = instrumentScreen.resources().getResourceFromRoot("note");
         accidentalsLocation = getResourceFromRoot("accidentals.png");
-        hasAccidentalsTexture = MINECRAFT.getResourceManager().getResource(accidentalsLocation).isPresent();
+        hasAccidentalsTexture = Minecraft.getInstance().getResourceManager().getResource(accidentalsLocation).isPresent();
 
         notePressedLocation = getResourceFromRoot("note/pressed.png");
         noteReleasedLocation = getResourceFromRoot("note/released.png");
@@ -149,7 +147,7 @@ public class NoteButtonRenderer {
 
     protected void renderLabel(final GuiGraphicsExtractor gui, final InstrumentThemeLoader themeLoader) {
         gui.centeredText(
-            MINECRAFT.font, noteButton.getMessage(),
+            Minecraft.getInstance().font, noteButton.getMessage(),
             noteButton.getInitX() + noteButton.getInitWidth()/2,
             noteButton.getInitY() + noteButton.getInitHeight()/2 + 7,
 

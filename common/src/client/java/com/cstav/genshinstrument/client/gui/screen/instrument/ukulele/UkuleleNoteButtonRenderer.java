@@ -5,6 +5,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteB
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButtonRenderer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
@@ -78,7 +79,7 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
         gui.pose().scale(scaleMultiplier, scaleMultiplier);
 
         gui.centeredText(
-            MINECRAFT.font, getButton().getChordNameOfRow(),
+            Minecraft.getInstance().font, getButton().getChordNameOfRow(),
             (int)((noteX + noteWidth/2f) / scaleMultiplier),
             (int)((noteY + noteHeight/4f + 2) / scaleMultiplier),
 
