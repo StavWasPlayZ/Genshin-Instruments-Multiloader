@@ -503,7 +503,7 @@ Cause: `NoteButton.playNoteAnimation`/`playReleaseAnimation` return early on `!i
 2. Disconnect mid-hold: the other client's sound stops (`onOpenStateChanged` releases it), but the note
    stays pressed and keeps spawning HeldNoteRings as the client's own (foreign=false) note.
    `HeldNotes.releaseForeign` seems not to clear it.
-3. Accepting the consent screen closes the instrument instead of returning to it (`removed()` notifies
+3. **FIXED in 5df19cf (Stav checked in game, Fabric).** Accepting the consent screen closes the instrument instead of returning to it (`removed()` notifies
    close when the consent screen replaces it).
 4. Ukulele TREBLE top-right note is named "G" (from the G7 chord slot).
 5. "Dominant Drum Type: don" is lowercase; "Both" is capitalised.
@@ -535,3 +535,110 @@ instead of a device; `snd-virmidi` not used (Fabric used a user-space aseqdump b
 - MIDI on Fabric: `BridgeProvider` (in the Fabric jar) exposes `aseqdump -p 14:0` as a Java Sound device.
   Feed it with `aplaymidi -p 14:0` files from `mkmid.py`.
 - Config changes need to be ≥1.2 s apart (NightConfig autosave race, see oddity 6).
+
+## Forge gaps + protocol (2026-12-05)
+
+Automated run on `1.20.1` @ 62c6e6b (pushed), no human input. Covers the rows that had only run on Fabric, the
+packet-decoding change c9cb5e2 on both loaders, protocol refusal against the previous release, and production
+`-server` jars. Evidence (screenshots, WAVs, client/server logs, driver logs) in
+`/tmp/claude-1000/s/044580093267/scratchpad/forge-run/` (`shots/`, `rec/`, `logs/`; temporary).
+
+**Setup.**
+- Dev clients: the `tools/test-driver` FIFO driver, launched by `start-client.sh` on workspace 8, on JDK 17
+  (`eclipse_adoptium-17`; Fabric's captured argv was switched from JDK 23 to 17), with `vsync` off. On a workspace
+  that isn't shown, vsync throttles the client to about 1 fps, which makes the sampled animation values meaningless.
+  Two clients per loader, each with its own game dir (`<loader>/run`, `<loader>/run-b`).
+- Servers: **production** dedicated servers, not dev `runServer`: Forge 47.4.29 from its installer, and Fabric
+  loader 0.16.9 from the server launcher. Mods were Architectury 9.2.14 and GI's `-server` jar, plus Fabric API
+  0.92.1 and Forge Config API Port 8.0.0 on Fabric. Fabric API 0.92.13 needs loader 0.16.10, so the project's own
+  0.92.1 was used. Each server's console was driven through a FIFO.
+- Old release: **there is no 5.1 for 1.20.1.** Modrinth's last 1.20.1 release is 5.0 (Forge and Fabric, 2025-04-13).
+  The archived repos' 1.20.1 branches are also at 5.0, and 5.1 exists only for NeoForge 1.21.1. The "5.1" is old
+  Forge's *protocol* version (MIGRATION_PLAN Decisions), so the published 5.0 jars (sha512-checked) stand in for it.
+  Old clients were production clients built from the launcher version JSONs (Forge installer `--installClient`,
+  Fabric loader profile), joined with `--quickPlayMultiplayer`, without the driver.
+- Audio: `gi_test` null sink, recorded with `pw-record` from the sink monitor and analysed in stdlib Python
+  (gain = energy ratio of whole takes).
+- MIDI: a real ALSA rawmidi port from `snd-virmidi` (loaded with `pkexec`), fed with `aplaymidi -p 24:0`.
+
+### A. Forge gaps
+
+| # | Check | Result |
+|---|---|---|
+| A1 | Options screens: grid (lyre), vintage lyre, zither, ukulele, glorious drum, djem djem drum, MIDI options, drum MIDI options (dominant drum type). Changed channel type, pitch, volume, background, stop music, accurate notes and labels, then Done | PASS. Every change is in `genshinstrument-client.toml`, the reopened screen shows the new values, and they survive a client restart. Instrument-specific options all persist: Normalize Vintage Lyre OFF, zither Old, ukulele Chords, Dominant Drum Type DON. Drum label types cycle Keyboard → Don-Ka → ABC → do re mi → None (QWERTY hidden). Djem djem cycles Keyboard → Genshin Notation → ABC → do re mi → None (1.3.2 / 1.3.3) |
+| A1 | Same, with five option clicks inside one frame (driver speed) | Config file corrupted: `render_background` was written twice, and the watcher reset the whole file to defaults (consent, MIDI device...). This is oddity 6 reached through the screen's own click handlers, but only at ~0 ms spacing. At 1.5 s spacing it is clean |
+| A2 | Channel type, lyre C4 at distance 0 | PASS. Mono: correlation 1.000, side/mid -153 dB. Stereo: decorrelated, side/mid +3.5 dB. Mixed at 100% Jukebox = the Stereo take sample for sample; Mixed at 50% = mono (correlation 1.000) |
+| A2 | Instrument volume 0.5 / 0.25 | PASS: -6.02 / -12.04 dB |
+| A2 | Pitch 0 / +12 / -12 / +7 | PASS: 261.6 / 522.7 / 130.0 / 392.0 Hz |
+| A2 | MIDI velocity 127 / 64 / 32 (sensitivity 0.8) | PASS: x1.000 / x0.620 / x0.310. `(int)` of 62.99 and 31.5 |
+| A2 | Horn: 4 s hold, then release | PASS. Sustains at about -29 dB; silent 1.5 s after release |
+| A2 | Horn: Esc mid-hold | PASS. Fades out in about 1.65 s |
+| A2 | Horn: leave singleplayer mid-hold | PASS. Cut at once |
+| A2 | Finding 10: Alice holds the horn and **disconnects**, recorded on Bob (3 blocks, Alice muted) | PASS. Silent 1.65 s after she leaves (`rec/mp-horn-alice-leaves.wav`) |
+| A2 | Finding 10: Alice's client **killed** (`kill -9`) mid-hold | PASS. Fades out, silent about 2.5 s after the kill (`rec/mp-horn-alice-killed.wav`) |
+| A2 | Finding 11: remote Mono note vs distance, Bob's right ear, peak dB | PASS. 3: -13.7 (centred). 10: -13.9. 16: -18.8. 20: -24.8. 23: -37.0. 26: silent (not sent). Audible to 24, as after the fix on Fabric |
+| A2 | Finding 13: VirMIDI unbound while open (root), instrument reopened while unplugged, rebound, instrument reopened | PASS. Unplugged: "not available", no error. Replugged: the next open reconnects (`transmitting=true`), and a C3/C4/C5 chord plays n0/n7/n14 |
+| A3 | MIDI after the refactor, real ALSA device (`VirMIDI [hw:2,0,0]`) | PASS. Lyre 48/60/72 → n0/n7/n14 (rows). 61 → n7 transposed. Glorious drum 40, 50 → don n0, n1 (alternating) and 65, 70 → ka n2, n3. Horn: 2.5 s MIDI hold = held press + HeldNoteRings, released on note-off |
+| A4 | 3.3 Shared screen, taps | PASS. Alice's tap shows on Bob's lyre as a foreign press with one foreign NoteRing, and Bob hears it |
+| A4 | 3.6 Other player's held notes | PASS. Foreign held press, HeldNoteRings while held, spring back to 35 on release. Sound attack/hold on Bob |
+| A4 | 3.9 Alice to the Nether with the lyre open and back | PASS. Server caps `InstrumentOpen: 0b`, Alice's screen closed, Bob sees her in the normal pose (`shots/forge-3.9-before-after.png`) |
+| A4 | 3.10 Alice opens 400 blocks away, comes into range | PASS. Bob sees the playing pose (`shots/forge-3.10.png`). No client errors |
+| A4 | 3.12 Disconnect (and `kill -9`) with the instrument open, then rejoin | PASS. `InstrumentOpen: 0b` both times |
+| A5 | Held visuals (PR #22), local: press shrinks to 28 and settles at 30 while held, HeldNoteRing every ~4 ticks, release springs 30→35 | PASS (FAIL A fixed) |
+| A5 | Hide UI while held, release hidden, show UI | PASS (FAIL B fixed). After showing: not pressed, no rings, width 35 |
+| A5 | Local + other player on the same horn note, both orders | PASS. The note stays held until the last holder releases, then springs back to 35 |
+| A5 | Single ring per press | Local and foreign taps: PASS (1 NoteRing). **Foreign held press: 2 NoteRings**, on Forge and Fabric (refactor oddity 1, `ClientBridgeImpl` fires `HeldNoteSoundPlayedEvent` twice for other players; the press counter stays balanced) |
+| A5 | Note keeps `foreign=true` after a local release | Observation only. `HeldNoteAnimationController.playRelease` sets `foreign = !isForeign`. Nothing visible: the size is correct and the next press resets it |
+| A6 | Transpose button (PR #25) next to the eye | PASS. `TransposeButton` at 29,6, the eye at 6,6, on all 7 instruments |
+| A6 | Cycles up → down → none | PASS. Pitch 0 → +1 → -1 → 0, icons up/down/none (`shots/forge-tp-cycle.png`) |
+| A6 | Tooltip names the keys | HUMAN. Synthetic input can't hover. Lang keys `genshinstrument.hint.transpose_up/down` = "%s: Transpose up/down", filled from the keybinds |
+| A6 | Absent on fixed/SSTI instruments | BLOCKED. No built-in GI instrument is SSTI or fixed, so all 7 show it (drums included). Needs a plugin mod's SSTI instrument (EMI). The code skips it when `transposition.isFixed()` |
+| A7 | Block removal (PR #26): past user offline, two current users | BLOCKED on Forge. GI has no block instrument; it needs EMI, which only loads into a production Forge client (no driver). Covered on Fabric by GameTests: `./gradlew :fabric:runGametest` → 15/15 PASS, incl. `blockRemovalSkipsOfflinePastUsers`, `blockRemovalClosesCurrentUser`, `blockRemovalKeepsPastUserOnAnotherInstrument` |
+
+### B. c9cb5e2 (packets naming unknown sounds/identifiers are dropped)
+
+| Loader | Singleplayer | Dedicated server (production, 5.2 `-server` jar) | Logs |
+|---|---|---|---|
+| Forge | PASS. Taps, horn hold/release, MIDI notes | PASS. Taps, held notes and other players' notes (shared screen + sound) | No `Ignoring packet` / `Failed to decode packet`, no GI warnings or errors (2 client sessions each, server) |
+| Fabric | PASS. Lyre tap, horn attack/hold/release | PASS. Same, both directions | Same, clean |
+
+### C. Protocol refusal (old = published 5.0, protocol "5.1")
+
+| Pair | Result |
+|---|---|
+| Forge 5.2 client → Forge 5.0 server | PASS. Refused at login: "Connection closed - mismatched mod channel list", Genshin Instruments "You have 5.2 / Server has 5.0" (`shots/c-forge52-to-50.png`). Client log: `Channels [genshinstrument:main] rejected their server side version number`. No crash |
+| Forge 5.0 client (production) → Forge 5.2 server | PASS. Refused the same way (client log `rejected their server side version number`, `mismatched mod list`; server: Carol lost connection at login). Client stayed up, no crash report |
+| Fabric 5.2 client → Fabric 5.0 server | **Not refused** (Finding 15). Joins. Two 5.2 clients played taps and held horn notes to each other through the 5.0 server: rings and sounds arrived, and no errors on either side |
+| Fabric 5.0 client (production) → Fabric 5.2 server | **Not refused** (Finding 15). Joins. A 5.2 player's lyre tap and held horn note were heard by the 5.0 client (`rec/c-carol50-hears-alice52.wav`), and its log stayed clean |
+
+### D. Production `-server` jars (2.4)
+
+| # | Loader | Result |
+|---|---|---|
+| 2.4 | Forge | PASS. `genshinstrument-forge-1.20.1-5.2-server.jar` + Architectury on a production Forge 47.4.29 server: `Done (1.6s)`, GI's C2S receivers and note sounds registered. Two 5.2 clients played taps, held notes and other players' notes, in the 3.x runs above. The server log has no GI errors; the only error is Forge's update check for GI (Finding 5). Finding 2's LAN-pinger crash does **not** happen on the production server (default `advertiseDedicatedServerToLan`) |
+| 2.4 | Fabric | PASS. `genshinstrument-fabric-1.20.1-5.2-server.jar` + Architectury + Fabric API 0.92.1 + FCAP 8.0.0 on a production Fabric server: boots (`genshinstrument 5.2`), with no Finding 1 mixin crash. Taps, held notes and other players' notes are fine, and the server log is clean |
+
+The clients were dev clients (same code as the full jar), so the driver could control them. The full jars themselves
+did not run as clients this time. Fabric API 0.92.13 (Modrinth's newest for 1.20.1) needs loader 0.16.10. That
+doesn't concern GI's jar, but a server on loader 0.16.9 needs Fabric API ≤ 0.92.x.
+
+### Findings
+
+14. **Forge: the Nightwind Horn shows its 3D model in the hotbar while it is being played** (seen by Stav during this
+    run). Open the horn: its hotbar slot switches from the flat sprite to the 3D "played" model, and goes back on
+    close (`shots/forge-horn-hotbar-open-vs-closed.png`). `nightwind_horn.json` (`forge:separate_transforms`, gui/ground/fixed
+    → `nightwind_horn_item`) has an `instrument_open` override to `nightwind_horn_played`. That model is now a plain model,
+    so the override bypasses the flat GUI perspective. In the old Forge 5.0 jar, `nightwind_horn_played.json` was itself a
+    `separate_transforms` model with gui/ground → `nightwind_horn_item`. Fabric is not affected (`NightwindHornModels` swaps
+    in the flat model for GUI/GROUND/FIXED whatever the override; by code, not re-checked in-game this run). Possible fix:
+    give `nightwind_horn_played.json` the same `forge:separate_transforms` perspectives on Forge.
+15. **Fabric never refuses a mismatched GI version.** Architectury's networking negotiates no protocol, and only the
+    Forge module registers the versioned empty channel (`GIPacketHandler.PROTOCOL_VERSION`), so 5.0 ↔ 5.2 Fabric clients and
+    servers connect both ways. Today it happens to work: taps and held notes relay correctly with no decode errors. But
+    the next wire-format change would fail at play time (dropped packets or kicks) instead of at login. Possible fix: a
+    login-phase version check on Fabric (e.g. a login query in `FabricLoginNetworking`, or a C2S version packet on join).
+    Old 5.x Fabric clients have no such check, so this would only protect future versions. Note 2.6 ("old Fabric client
+    against new server: fails cleanly") is therefore really "joins and works for now".
+
+Also seen: the refactor's oddity 1 (two foreign NoteRings per held press) is still there on both loaders. Finding 2
+is dev-only.
