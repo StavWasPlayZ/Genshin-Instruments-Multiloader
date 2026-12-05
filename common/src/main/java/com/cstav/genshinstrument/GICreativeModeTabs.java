@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument;
 
 import com.cstav.genshinstrument.item.GIItems;
+import com.cstav.genshinstrument.platform.Services;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -181,21 +182,30 @@ public final class GICreativeModeTabs {
      * @implNote Synchronized because NeoForge constructs mods in parallel, and plugin mods queue their items from
      * their own construction.
      */
-    @SuppressWarnings("UnstableApiUsage") // Architectury 13 (1.21.1) has no stable way to fill a tab
     public static synchronized void addToTab(int priority, ResourceKey<CreativeModeTab> tab, Supplier<Item> item, Supplier<Item> appearsBefore) {
         if (!TAB_MAP.containsKey(tab)) {
-            CreativeTabRegistry.modify(CreativeTabRegistry.defer(tab), (flags, output, canUseGameMasterBlocks) ->
-                TAB_MAP.get(tab).values().forEach((entries) ->
-                    resolve(entries).forEach(output::accept)
-                )
-            );
-
+            Services.creativeTabs().appendToTab(tab, () -> stacksOf(tab));
             TAB_MAP.put(tab, new TreeMap<>());
         }
 
         TAB_MAP.get(tab)
             .computeIfAbsent(priority, (p) -> new ArrayList<>())
             .add(new Entry(item, appearsBefore));
+    }
+
+    /**
+     * The stacks the given tab gets, by priority, each priority bucket {@link #resolve resolved}.
+     */
+    private static synchronized List<ItemStack> stacksOf(final ResourceKey<CreativeModeTab> tab) {
+        final List<ItemStack> stacks = new ArrayList<>();
+
+        for (final List<Entry> entries : TAB_MAP.get(tab).values()) {
+            for (final Item item : resolve(entries)) {
+                stacks.add(new ItemStack(item));
+            }
+        }
+
+        return stacks;
     }
 
     /**

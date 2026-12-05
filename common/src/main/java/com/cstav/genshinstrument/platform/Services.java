@@ -2,6 +2,7 @@ package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
+import com.cstav.genshinstrument.platform.services.ICreativeTabHelper;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
 
 import java.util.ServiceLoader;
@@ -25,12 +26,16 @@ public class Services {
 
     private static final Supplier<IConfigHelper> CONFIG = lazy(IConfigHelper.class);
     private static final Supplier<IEntityDataHelper> ENTITY_DATA = lazy(IEntityDataHelper.class);
+    private static final Supplier<ICreativeTabHelper> CREATIVE_TABS = lazy(ICreativeTabHelper.class);
 
     public static IConfigHelper config() {
         return CONFIG.get();
     }
     public static IEntityDataHelper entityData() {
         return ENTITY_DATA.get();
+    }
+    public static ICreativeTabHelper creativeTabs() {
+        return CREATIVE_TABS.get();
     }
 
 

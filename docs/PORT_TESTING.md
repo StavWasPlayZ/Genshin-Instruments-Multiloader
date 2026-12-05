@@ -24,6 +24,7 @@ covered:
 | MIDI device selection logic: index/name lookup, built-ins hidden, off/on reopen, failed open, None | `MidiControllerTest` |
 | Instrument open state on the server: item held/removed, off-hand, block distance, logout, start-tracking sync | Fabric GameTests |
 | Every instrument recipe loads (data-pack folder and format) and crafts its instrument | `RecipeTests` (Fabric GameTest) |
+| Creative tabs: GI's tab lists the 7 instruments in order; Tools & Utilities ends with them | `CreativeTabTests` (Fabric GameTest; NeoForge's tab event is still smoke-test item 5) |
 
 Java's MIDI API (`javax.sound.midi`) is part of the JDK, not Minecraft, so MIDI device handling only needs
 re-testing if the JDK version changes.
@@ -42,7 +43,8 @@ version ships for.
 3. One note-ring and held note (Nightwind Horn) look and sound right; the Horn's flat GUI model and 3D
    in-hand model are right.
 4. Third-person arm pose while playing, item and block instrument.
-5. Creative tab lists the instruments, in order.
+5. Creative tab lists the instruments, in order (Fabric: `CreativeTabTests`). On NeoForge, also check that every
+   vanilla tab still has items: a failing tab event empties all later tabs (Finding 19).
 6. Options screen opens; one option of each kind (label type, pitch, volume) applies; config persists
    after a restart; the loader's config button (Mod Menu / mod list) opens it.
 7. Theme reload (F3+T) with one resource pack theme.
@@ -107,7 +109,8 @@ Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after 
 check its changelogs for the areas in section 3 before porting.
 
 - **1.21.1:** NeoForge clients ignore keys sent to an unfocused window, so the driver can't open the inventory there
-  (creative tab, F3+T): judge those by hand or on Fabric. Java Sound doesn't find the driver's MIDI bridge on NeoForge's
+  (creative tab, F3+T): judge those by hand or on Fabric. The creative screen opens without keys through
+  `Minecraft.setScreen(new CreativeModeInventoryScreen(...))` (how Finding 19's fix was checked). Java Sound doesn't find the driver's MIDI bridge on NeoForge's
   classpath; a real MIDI port needs `snd-virmidi` (root). A version mismatch is testable without old jars: patch
   `GIPacketHandler.PROTOCOL_VERSION`'s inlined constant in a copy of `ProtocolPayload.class`.
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.

@@ -43,6 +43,8 @@ Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
 | `startTrackingEventFires` | Fabric `StartTrackingMixin` fires `StartTrackingEntityEvent` both ways | PASS |
 | `startTrackingPushesOpenState` | B joins after A opened: B is sent `NotifyInstrumentOpenPacket(A, open)` | PASS |
 | `startTrackingSkipsClosedPlayers` | no open packet for a closed player | PASS |
+| `instrumentsTabHoldsEveryInstrumentInOrder` | GI's creative tab lists the 7 instruments, in order | PASS |
+| `toolsTabEndsWithEveryInstrumentInOrder` | Tools & Utilities ends with the 7 instruments, in order | PASS |
 
 Not covered (needs Forge GameTest wiring or a client): the Forge `PlayerEvent.StartTracking` bridge,
 client-side packet handling, rendering. The `common` JUnit tests (`./gradlew :common:test`) are separate.
@@ -684,7 +686,7 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
 | All 7 instruments open, notes, sound, ring | PASS | PASS; audio captured on `gi_test` (-5.6 dBFS) |
 | Horn: hold/release sound, HeldNoteRings, flat in GUI/frame/ground, 3D in hand, played model | PASS | PASS; hotbar stays flat while the horn is open (Finding 14 gone) |
 | Arm poses seen by the other player (lyre, horn, drum, ukulele) | PASS | PASS (`enumextensions.json` poses) |
-| Creative tab, 7 in order | PASS | BLOCKED (inventory can't be opened by the driver on an unfocused NeoForge window) |
+| Creative tab, 7 in order | PASS | BLOCKED (inventory can't be opened by the driver on an unfocused NeoForge window); after Finding 19's fix PASS |
 | Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
 | Resource-pack theme (red lyre), F3+T reload | PASS | theme PASS, F3+T not sent |
 | Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
@@ -715,9 +717,18 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
     game dir: `common/src/main/resources/pack.mcmeta` still has `pack_format: 8`. No visible effect.
     Now `pack_format` 34 with `supported_formats` [34, 48] (resource and data pack); no pack warning on a fresh
     Fabric game dir or on NeoForge. 1.20.1's `pack.mcmeta` also says 8 (1.20.1 is 15/15).
+19. **FIXED - NeoForge: the creative tabs after GI's are empty and hidden** (found by Even More Instruments'
+    tests; numbered as on 26.3, where it crashes the client). Building a tab's contents threw `IllegalArgumentException:
+    Itemstack 0 minecraft:air does not exist in tab's list`: Architectury's `CreativeTabOutput.accept` inserts after
+    `ItemStack.EMPTY`, which NeoForge's `BuildCreativeModeTabContentsEvent.insertAfter` rejects, and the exception
+    aborted the event for every later listener and tab. `GICreativeModeTabs` now appends through the
+    `ICreativeTabHelper` platform service, which uses each loader's own tab event (NeoForge `event.accept`, Fabric
+    `ItemGroupEvents.modifyEntriesEvent`). Checked in a NeoForge dev client, the creative screen opened by the driver
+    with `setScreen`: every vanilla tab has items, Instruments lists the 7 in order, Tools & Utilities ends with them,
+    no exception in the log. New Fabric GameTests `CreativeTabTests` check the order.
 
-Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge creative tab
-and F3+T (unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
+Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge F3+T
+(unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
 
 How it was driven: dev servers through a console FIFO **outside** the project (IntelliJ opens FIFOs in the project tree and
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
