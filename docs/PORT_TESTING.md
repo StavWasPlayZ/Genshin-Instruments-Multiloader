@@ -77,7 +77,36 @@ Write down per port which rows applied, so the next port starts from that list.
 - Compatibility with other mods on that version (performance mods, recipe viewers, EMI).
 - Save compatibility between the previous and new release on the same version.
 
+## Ports so far
+
+Which section 3 rows applied per port (results in `IN_GAME_TESTS.md`).
+
+### 1.20.1 → 1.21.1 (2026-12-05)
+
+Section 3 rows that applied:
+
+| Row | Why |
+|---|---|
+| Networking | 1.20.2 configuration phase, 1.20.5 `CustomPacketPayload`/`StreamCodec`; GI packets in `ModPayload`; new NeoForge `ProtocolPayload` |
+| Item NBT → data components | 1.20.5; GI items carry no NBT, only save compat; player-data block pos now an int array |
+| Data-pack folder renames | 1.21 `recipe`/`advancement`/`tags/item`; recipe results and icons use `id`; trigger id moved to `genshinstrument:`; two `"tag"` item predicates fixed |
+| `ResourceLocation` construction | 1.21 factories (sounds, themes, packet ids) |
+| GUI rendering | 1.20.2 menu background/blur, 1.21 blur blending, `LinearLayout` → `EqualSpacingLayout`, consent screen |
+| Item models | `neoforge:separate_transforms`; Fabric `ItemRendererMixin` signature |
+| Keybinds | key conflict context moved to NeoForge |
+| Creative tab API | Architectury 13 `CreativeTabRegistry` |
+| A new loader | NeoForge replaces Forge: entrypoint, attachment, start-tracking, enum-extension poses, config, protocol |
+
+Not applied: entity render states (1.21.2+), 1.21.2+ GUI render types, item model definitions (1.21.4), sound API.
+Section 4 for this port: MIDI hardware applies (game JDK 17 → 21).
+
 ## Version notes
 
 Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after this page's sources, so
 check its changelogs for the areas in section 3 before porting.
+
+- **1.21.1:** NeoForge clients ignore keys sent to an unfocused window, so the driver can't open the inventory there
+  (creative tab, F3+T): judge those by hand or on Fabric. Java Sound doesn't find the driver's MIDI bridge on NeoForge's
+  classpath; a real MIDI port needs `snd-virmidi` (root). A version mismatch is testable without old jars: patch
+  `GIPacketHandler.PROTOCOL_VERSION`'s inlined constant in a copy of `ProtocolPayload.class`.
+- Keep dev-server console FIFOs outside the project tree while IntelliJ is open.
