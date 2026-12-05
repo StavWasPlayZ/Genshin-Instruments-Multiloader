@@ -154,6 +154,7 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
 
     protected boolean validateLengths() {
         return (attack.length == hold.length)
+            && ((release == null) || (release.length == attack.length))
             && (sounds() != 0);
     }
 
