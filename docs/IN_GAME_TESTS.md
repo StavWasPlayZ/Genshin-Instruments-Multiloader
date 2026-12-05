@@ -730,12 +730,6 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
 Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge F3+T
 (unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
 
-Block instrument poses, NeoForge (2026-12-06, after 1.21.11's Finding 22): PASS. EMI 1.21.1's koto placed and opened in a
-NeoForge 21.1.268 dev client, with a scratchpad copy of the driver given `useon`, `camera`, `yaw` and `newworld`. With the
-body turned 70° from a front camera the arms are forward while the koto is open and down once it is closed. A straight
-front view hides the block pose (it only tilts the arms forward), which is what 1.21.11's report misread. Evidence in
-`/tmp/claude-1000/s/768937067390/scratchpad/res/screenshots-1.21.1/` (temporary). Fabric not re-run.
-
 How it was driven: dev servers through a console FIFO **outside** the project (IntelliJ opens FIFOs in the project tree and
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
 mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
@@ -758,7 +752,7 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
 | Horn: held sound (attack/hold/release fade), HeldNoteRing | PASS | PASS |
 | Horn model: flat in GUI/item frame/shelf/ground, 3D in hand, played model when open (`instrument_open`) | PASS | PASS (ground checked on Fabric only) |
 | Arm poses seen by the other player (lyre, horn, drum, ukulele, zither, djem djem) | PASS | PASS (render-state modifier, hook poses) |
-| Creative tab, 7 in order; lyre also in Tools & Utilities | PASS | **FAIL**: opening the creative inventory crashes the client (Finding 19) |
+| Creative tab, 7 in order; lyre also in Tools & Utilities | PASS | **FAIL**: opening the creative inventory crashes the client (Finding 19, fixed: PASS on re-run) |
 | Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
 | Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
 | Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
@@ -785,6 +779,11 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
     does not exist in tab's list` from `BuildCreativeModeTabContentsEvent.insertAfter`. Architectury 22.1.7's
     `CreativeTabOutput.accept` inserts after `ItemStack.EMPTY`; GI reaches it through `GICreativeModeTabs.addToTab`. On
     1.21.1 the same exception leaves the affected tabs empty (found by EMI's tests); on 26.3 it is a crash.
+    **FIXED** (1.21.1 172fdcf, carried to 26.3 as the commit of the same title): `GICreativeModeTabs` appends through
+    the `ICreativeTabHelper` platform service, which uses each loader's own tab event (NeoForge `event.accept`, Fabric
+    `CreativeModeTabEvents.modifyOutputEvent`). Re-run on NeoForge 26.3: the creative inventory opens (driver
+    `keyclick e`), every vanilla tab has items, Instruments lists the 7 in order, Tools & Utilities ends with them, no
+    exception in the log. Fabric GameTests `CreativeTabTests` (19/19) check the order.
 20. **NeoForge: "Warning while loading mods" screen on every launch.** `neoforge.mods.toml` uses the deprecated
     `logoFile`; NeoForge 26.3 wants `bannerFile` and/or `iconFile`.
 

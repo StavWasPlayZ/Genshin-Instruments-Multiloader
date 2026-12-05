@@ -2,11 +2,10 @@ package com.cstav.genshinstrument.gametest;
 
 import com.cstav.genshinstrument.GICreativeModeTabs;
 import com.cstav.genshinstrument.item.GIItems;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -21,7 +20,7 @@ import java.util.function.Supplier;
  * {@link GICreativeModeTabs}' ordering, which both loaders share.
  */
 @SuppressWarnings("unused")
-public class CreativeTabTests implements FabricGameTest {
+public class CreativeTabTests {
 
     /** Every GI instrument, in the order it is registered and shown */
     private static final List<Supplier<Item>> INSTRUMENTS = List.of(
@@ -35,14 +34,14 @@ public class CreativeTabTests implements FabricGameTest {
     );
 
 
-    private static void check(final boolean condition, final String message) {
+    private static void check(final GameTestHelper helper, final boolean condition, final String message) {
         if (!condition) {
-            throw new GameTestAssertException(message);
+            throw helper.assertionException(Component.literal(message));
         }
     }
 
     private static List<Item> build(final GameTestHelper helper, final ResourceKey<CreativeModeTab> key) {
-        final CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(key);
+        final CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(key);
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(
             helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess()
         ));
@@ -55,21 +54,21 @@ public class CreativeTabTests implements FabricGameTest {
     }
 
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void instrumentsTabHoldsEveryInstrumentInOrder(final GameTestHelper helper) {
         final List<Item> items = build(helper, GICreativeModeTabs.INSTRUMENTS_TAB);
-        check(items.equals(instruments()), "Instruments tab holds " + items);
+        check(helper, items.equals(instruments()), "Instruments tab holds " + items);
 
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void toolsTabEndsWithEveryInstrumentInOrder(final GameTestHelper helper) {
         final List<Item> items = build(helper, CreativeModeTabs.TOOLS_AND_UTILITIES);
         final List<Item> expected = instruments();
 
-        check(items.size() > expected.size(), "Tools & Utilities holds only " + items);
-        check(items.subList(items.size() - expected.size(), items.size()).equals(expected),
+        check(helper, items.size() > expected.size(), "Tools & Utilities holds only " + items);
+        check(helper, items.subList(items.size() - expected.size(), items.size()).equals(expected),
             "Tools & Utilities does not end with the instruments: " + items);
 
         helper.succeed();
