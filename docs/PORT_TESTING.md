@@ -103,6 +103,26 @@ Section 3 rows that applied:
 Not applied: entity render states (1.21.2+), 1.21.2+ GUI render types, item model definitions (1.21.4), sound API.
 Section 4 for this port: MIDI hardware applies (game JDK 17 → 21).
 
+### 1.21.1 → 26.3 (2026-12-06)
+
+Section 3 rows that applied:
+
+| Row | Why |
+|---|---|
+| GUI rendering | 1.21.6 rewrite and 26.1 extraction: every screen, widget and note ring; tint is an ARGB argument (rings, accidentals, layout background, clef, staff); options overlay draws the instrument in its background stratum, then vanilla's blur (1.21.1's blend fix removed) |
+| Entity render states | Arm poses from `AvatarRenderState`: new Fabric mixin target, NeoForge render-state modifier with four hook poses and an AT fallback |
+| Item models | 1.21.4 `items/` definitions; `instrument_open` is a conditional property registered per loader; the horn's flat model is a display-context select (Fabric mixin and NeoForge `separate_transforms` removed) |
+| Keybinds / key conflict API | SDL scancodes, `KeyEvent`, namespaced key category `genshinstrument:keymaps` registered per loader; check bindings from a 1.21.1 `options.txt` carry over |
+| `ResourceLocation` construction | `Identifier` everywhere (sounds, themes, packets) |
+| Sound API | `getOrResolve`, `SoundEvent` record; check note and held-note playback and section 1.9 |
+| Data-pack formats | Recipe ingredients as ids, advancement background asset id, trigger `player` predicate, `pack.mcmeta` `min_format`/`max_format` |
+| Creative tab API | Architectury 22; items built with `setId` |
+| A new loader version | NeoForge 26.3 (attachment `MapCodec`, protocol payload client handler, `getDist()`), Fabric API renames (`fabric-key-mapping-api-v1`, FCAP v5) |
+| Block removal | `onRemove` → `InstrumentBlockEntity.preRemoveSideEffects` (EMI's block instruments closing on break) |
+
+Not applied: networking (payloads unchanged). Section 4 for this port: MIDI hardware applies (game JDK 21 → 25).
+Smoke-checked here only: build, unit tests, the 16 Fabric GameTests, and both dev clients reaching the title screen.
+
 ## Version notes
 
 Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after this page's sources, so

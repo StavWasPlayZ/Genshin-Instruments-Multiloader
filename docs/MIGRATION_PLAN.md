@@ -824,3 +824,92 @@ Architectury's channels carry no version, hence `ProtocolPayload`.
 - `GInstrumentMod.loc(String)` added.
 - Vanilla's own 1.20.2-1.21 changes reach plugin mods too (payloads, `ResourceLocation`
   factories, data-pack folder names, GUI render signatures).
+
+## 26.3 port (2026-12-06)
+
+Branch `26.3`, from `1.21.1`. Loaders: **NeoForge + Fabric**. Java 25. Covers every step in between:
+1.21.2/3, 1.21.4, 1.21.5, 1.21.6-8, 1.21.9/10, 1.21.11, 26.1, 26.1.1/2, 26.2, 26.3.
+Minecraft is unobfuscated from 26.1 on: no Parchment, and Loom no longer remaps (the plugin is
+`net.fabricmc.fabric-loom`; `implementation`/`api`/`localRuntime` replace the `mod*` configurations,
+mixins need no refmap, and both loaders ship the plain `jar`).
+
+### Versions (each from its own Maven metadata or meta API)
+
+| Dependency | Version | Source |
+|---|---|---|
+| Minecraft | 26.3 (range `[26.3, 26.4)`, Fabric `~26.3`) | - |
+| NeoForge | 26.3.0.119 to build; depends on `[26.3.0.119,)` | maven.neoforged.net (latest 26.3); no donor, so the floor is the build version |
+| NeoForm (common) | 26.3-1 | maven.neoforged.net |
+| FancyModLoader (common, compile-only) | 12.0.17 | NeoForge 26.3.0.119's POM |
+| Fabric Loader | 0.20.1 | meta.fabricmc.net (latest stable) |
+| Fabric API | 0.169.0+26.3 | maven.fabricmc.net |
+| Architectury API | 22.1.7 | maven.architectury.dev (the 26.3 line) |
+| Forge Config API Port | 26.3.1 | Fuzs' modresources Maven |
+| Mod Menu (dev only) | 21.0.2 | maven.terraformersmc.com (22.x is 26.4) |
+| Loom / ModDevGradle / Gradle | 1.18.4 / 2.0.149 / 9.7.1 | Loom 1.19 needs Gradle 9.8; Gradle and wrapper from the MultiLoader template's 26.3 branch |
+
+### Decisions
+
+- **Rendering (1.21.6 GUI rewrite, 26.1 extraction):** screens extract instead of render
+  (`extractRenderState`, `extractBackground`, `GuiGraphicsExtractor`). There is no shader color any more:
+  every tinted blit takes an ARGB int, so `ClientUtil.argb` replaces `setShaderColor`, and the layout
+  background, clef, staff and accidentals take a color. The options overlay draws the instrument in its own
+  background, then `nextStratum()` and vanilla's blur, so the 1.21.1 blend fix (`renderBlurredBackground`
+  override) is gone.
+- **Input (1.21.9 events, 26.1 SDL):** key and mouse handlers take `KeyEvent` / `MouseButtonEvent`, and key
+  values are SDL scancodes. The note grids' key rows are now `InputConstants.KEY_*` scancodes.
+  Saved bindings are stored by key name (`key.keyboard.q`), which is unchanged, so they carry over.
+- **Key category (1.21.9):** a namespaced `KeyMapping.Category`, `genshinstrument:keymaps` (translation
+  `key.category.genshinstrument.keymaps`). Architectury doesn't register categories: Fabric calls
+  `KeyMapping.Category.register` (Fabric API sorts it), NeoForge uses `RegisterKeyMappingsEvent.registerCategory`
+  (vanilla's register is deprecated there). Key mapping names are unchanged.
+- **Arm poses (1.21.2 render states):** models pose from `HumanoidRenderState`. `PosePlayerArmEvent.fire` finds
+  the player by `AvatarRenderState.id`. Fabric's mixin injects `poseLeftArm/poseRightArm(HumanoidRenderState)`.
+  NeoForge swaps the render state's arm poses for hook poses in an `AvatarRenderStateModifier`, keeps the
+  originals in render data, and falls back to vanilla's (AT-widened) `poseXArm(state)`. `ArmPose` gained
+  `affectsOffhandPose`, so there are four hook poses, one per flag pair, and the hooked arms are posed in the
+  same order as the originals.
+- **Item models (1.21.4):** `assets/genshinstrument/items/*.json` definitions. `instrument_open` is a
+  `minecraft:condition` property (`ModItemPredicates.InstrumentOpen`), registered by Fabric into
+  `ConditionalItemModelProperties.ID_MAPPER` (widened by Fabric API) and by NeoForge's
+  `RegisterConditionalItemModelPropertyEvent`. The horn's flat model in the GUI, on the ground, in frames and on
+  shelves is a `minecraft:display_context` select, so `neoforge:separate_transforms`, Fabric's
+  `ItemRendererMixin`, `ModifyItemRendersModelEvent` and `NightwindHornModels` are gone.
+- **Items (1.21.2):** item properties carry their id (`setId`); `GIItems.register` builds them.
+  `use` returns `InteractionResult`.
+- **Blocks (1.21.5):** `onRemove` is gone; `InstrumentBlockEntity.preRemoveSideEffects` closes the block for its
+  users. Blocks no longer have `codec()`.
+- **Entity data (1.21.6 ValueInput/ValueOutput):** Fabric's `EntityNBTInjector` reads/writes the same compound
+  through `CompoundTag.CODEC`; NeoForge's attachment uses `MapCodec.assumeMapUnsafe(CompoundTag.CODEC)` so it is
+  still stored as the tag itself. `InstrumentEntityData` uses the Optional NBT getters and stores the block
+  position with `BlockPos.CODEC` (an int array, as on 1.21.1; the 1.20.1 compound is still read).
+- **Criteria (1.21.11+):** the trigger's `player` condition is a loot predicate (`LootItemCondition`), as in
+  vanilla triggers; GI's JSONs don't use it. The advancement background is a texture asset id
+  (`minecraft:block/note_block`).
+- **Data:** recipe ingredients are plain item ids (`"#": "minecraft:string"`); `pack.mcmeta` declares
+  `min_format` 97 / `max_format` 121 (26.3's resource and data formats).
+- **Config:** FCAP's `ConfigRegistry` (v5 API); Architectury's config screen hook is
+  `ConfigurationScreenRegistry.register`.
+- **NeoForge:** `FMLEnvironment.getDist()`; the protocol payload registers a no-op client handler too
+  (a missing one stops the client from loading).
+- **Fabric GameTests (1.21.5):** Fabric's `@GameTest` (default empty structure), `helper.assertionException`.
+- **Unit tests:** screens read `Minecraft.getInstance().font` on construction, so `InstrumentNotesTest` installs
+  a blank, never-initialised `Minecraft` for its screens.
+- **Not changed:** `FriendlyByteBuf.readEnum/writeEnum` are deprecated but kept: same wire format, not for removal.
+- **Namespacing sweep:** only the key category took a prefixed string where an id is now accepted. Key mapping
+  names, translation keys and the Fabric NBT root are not ids. GI has no stats, game rules, commands or
+  data components.
+
+### Save compatibility (1.21.1 world → 26.3)
+
+- Player data keeps its format on both loaders (Fabric NBT root, NeoForge attachment, block position).
+- GI items carry no components of their own.
+- Client config: same file and keys. Key bindings: same names, stored by key name.
+
+### Plugin mod API breaks (changelog)
+
+See the 26.3 section of the developer changelog. In short: everything taking `ResourceLocation`,
+`GuiGraphics`, raw key codes or mouse coordinates changed with vanilla; tint is an ARGB argument instead of
+shader color; `InstrumentKeyMappings.CATEGORY` is a `KeyMapping.Category`; `PosePlayerArmEventArgs.model`
+is a `HumanoidModel<?>`; `ModItemPredicates` is a conditional item model property; item models need
+`items/` definitions; blocks drop `codec()` and `onRemove`.
