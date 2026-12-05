@@ -33,7 +33,7 @@ On another Linux desktop, launch clients with `launch-java.sh` directly instead 
 | `midi/`, `res-midi/` | `BridgeProvider`: exposes an ALSA sequencer port as a Java Sound MIDI device (Fabric jar) |
 | `dump.init.gradle` | Gradle init script adding `giDump`, which writes the compile classpaths and run commands to `build/dump/` |
 | `build.sh` | Compiles the jars into `build/` and installs them into `fabric/run/mods` and `forge/run/mods` |
-| `launch-gradle.sh`, `launch-java.sh`, `start-client.sh`, `start-server.sh` | Launch clients (without focus, `-w <workspace>` to pick one) and a dedicated server, with game audio on the `gi_test` sink |
+| `launch-gradle.sh`, `launch-java.sh`, `start-client.sh`, `start-server.sh` | Launch clients (without focus, on workspace 8 or `-w <workspace>`, switched to dwindle on Omarchy) and a dedicated server, with game audio on the `gi_test` sink |
 | `send.sh` | Sends commands to a running client and prints its output |
 | `mkmid.py` | Writes small MIDI files for `aplaymidi` |
 
@@ -54,7 +54,7 @@ pactl load-module module-null-sink sink_name=gi_test   # keep game audio off the
 tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.argv fabric/run /tmp/client.log
 ```
 
-`-w <workspace>` is optional; without it the game opens on the current workspace, still without focus.
+`-w <workspace>` is optional; without it the game opens on workspace 8 (Even More Instruments' driver uses 9), still without focus. On Omarchy the script first switches that workspace to the dwindle layout, so the clients tile side by side.
 
 Forge clients also need `-Dorg.lwjgl.openal.libname=/usr/lib/libopenal.so.1` in their argv, or they lose
 the audio device.
