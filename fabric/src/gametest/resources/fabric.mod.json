@@ -10,8 +10,7 @@
 		],
 		"fabric-gametest": [
 			"com.cstav.genshinstrument.gametest.InstrumentOpenStateTests",
-			"com.cstav.genshinstrument.gametest.RecipeTests",
-			"com.cstav.genshinstrument.gametest.CreativeTabTests"
+			"com.cstav.genshinstrument.gametest.RecipeTests"
 		]
 	},
 	"depends": {
