@@ -740,3 +740,62 @@ How it was driven: dev servers through a console FIFO **outside** the project (I
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
 mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
 GI-less client used the captured argv with GI removed from `-cp`/`fml.modFolders` and `--quickPlayMultiplayer`.
+
+## 26.3 port (2026-12-06)
+
+### In-game test run
+
+Automated run on `26.3` @ 146dcce (Fabric Loader 0.20.1 + API 0.169.0+26.3, NeoForge 26.3.0.119, Architectury 22.1.7,
+JDK 25), dev clients and dev dedicated servers (`nogui`), no human input. Build, unit tests, the 17 Fabric GameTests
+(recipes included) and the production server boot were run separately. Fabric's multiplayer world was the 1.21.1 dev
+server world (1.20.1-format player data), upgraded in place; single-player used a copy of a 1.20.1 world on both loaders.
+Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys on K/J).
+
+| Check | Fabric | NeoForge |
+|---|---|---|
+| Client, dev server, two clients join | PASS | PASS (warning screen on every launch, Finding 20) |
+| All 7 instruments open, notes, sound, ring | PASS; audio on `gi_test` (lyre -13.8 dBFS) | PASS (lyre -11.1 dBFS) |
+| Horn: held sound (attack/hold/release fade), HeldNoteRing | PASS | PASS |
+| Horn model: flat in GUI/item frame/shelf/ground, 3D in hand, played model when open (`instrument_open`) | PASS | PASS (ground checked on Fabric only) |
+| Arm poses seen by the other player (lyre, horn, drum, ukulele, zither, djem djem) | PASS | PASS (render-state modifier, hook poses) |
+| Creative tab, 7 in order; lyre also in Tools & Utilities | PASS | **FAIL**: opening the creative inventory crashes the client (Finding 19) |
+| Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
+| Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
+| Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
+| Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
+| Tints: held ring, pressed note, themed ring/labels | PASS | PASS |
+| Resource-pack theme (red lyre), F3+T reload | PASS | theme PASS, F3+T not sent |
+| Shared screen taps, foreign held horn notes, sound on the other client | PASS | **FAIL**: nothing plays or shows on the other client (Finding 18) |
+| Start-tracking: out of range and back while playing / after closing | PASS | PASS |
+| Advancements: instrument triggers fire; note-block tab background | PASS | PASS |
+| Transpose keys from a 1.21.1 `options.txt` (K/J) | PASS | PASS |
+| Controls: category "Instruments GUI" (`genshinstrument:keymaps`), not marked as conflicting | PASS | PASS |
+| MIDI device note → button | PASS (aseqdump bridge) | injected events PASS; device BLOCKED (as on 1.21.1) |
+| Block instruments (break while playing, `preRemoveSideEffects`) | BLOCKED (needs EMI) | BLOCKED |
+| 1.21.1 data on 26.3: instruments and GI player data kept | PASS (`genshinstrument:instrument_caps` re-saved at DataVersion 5023) | partial: no 1.21.1 NeoForge player data available; 26.3 writes `neoforge:attachments` → `genshinstrument:instrument_caps` as 1.21.1 did |
+
+#### Findings
+
+18. **NeoForge: other players' notes are silent and not shown.** `ClientEvents.MINECRAFT` is a static
+    `Minecraft.getInstance()`. NeoForge 26.3 constructs mods before `Minecraft` exists, so it stays null. Every
+    `s2cnotesoundpacket`, `s2cheldnotesoundpacket` and `notifyinstrumentopenpacket` throws an NPE
+    (`validateSharedScreen`, `onOpenStateChanged`). The note event fires before `playLocally`, so the sound never plays.
+    Fabric is unaffected. `NoteButtonRenderer.MINECRAFT` has the same pattern.
+19. **NeoForge: opening the creative inventory crashes the client.** `IllegalArgumentException: Itemstack 0 minecraft:air
+    does not exist in tab's list` from `BuildCreativeModeTabContentsEvent.insertAfter`. Architectury 22.1.7's
+    `CreativeTabOutput.accept` inserts after `ItemStack.EMPTY`; GI reaches it through `GICreativeModeTabs.addToTab`. On
+    1.21.1 the same exception leaves the affected tabs empty (found by EMI's tests); on 26.3 it is a crash.
+20. **NeoForge: "Warning while loading mods" screen on every launch.** `neoforge.mods.toml` uses the deprecated
+    `logoFile`; NeoForge 26.3 wants `bannerFile` and/or `iconFile`.
+
+Not tested: crafting in a table, block instruments (GI has none; EMI 26.3), a real MIDI device on NeoForge, F3+T on
+NeoForge, reading 1.21.1 NeoForge player data.
+
+How it was driven: `tools/test-driver` with three local fixes, to commit separately:
+- left mouse button is `MouseButtonInfo` 1 under SDL;
+- the driver waits for `Minecraft.getInstance()` on NeoForge;
+- new commands `keyclick` (key mappings on unfocused windows, e.g. inventory and advancements), `reload`, `camera`,
+  `tabs`/`seltab`/`findtab`, `keybinds`/`keyinfo`/`scroll` and `modcfg`.
+
+The NeoForge dev server needs `nogui` added: `:neoforge:runServer --args=nogui` passes it before the main class, so it
+was launched from the client argv with the `serverRun*` arg files plus `nogui`.

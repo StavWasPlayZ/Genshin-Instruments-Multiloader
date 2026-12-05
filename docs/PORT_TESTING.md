@@ -119,7 +119,9 @@ Section 3 rows that applied:
 | Block removal | `onRemove` → `InstrumentBlockEntity.preRemoveSideEffects` (EMI's block instruments closing on break) |
 
 Not applied: networking (payloads unchanged). Section 4 for this port: MIDI hardware applies (game JDK 21 → 25).
-Smoke-checked here only: build, unit tests, the 16 Fabric GameTests, and both dev clients reaching the title screen.
+Tested in game (see `IN_GAME_TESTS.md`, 26.3): smoke test on both loaders plus every row above except block removal
+(no GI block instrument; EMI 26.3). Networking still applied in practice: a client-side static
+`Minecraft.getInstance()` broke every S2C note packet on NeoForge (Finding 18).
 
 ## Version notes
 
@@ -130,4 +132,10 @@ check its changelogs for the areas in section 3 before porting.
   (creative tab, F3+T): judge those by hand or on Fabric. Java Sound doesn't find the driver's MIDI bridge on NeoForge's
   classpath; a real MIDI port needs `snd-virmidi` (root). A version mismatch is testable without old jars: patch
   `GIPacketHandler.PROTOCOL_VERSION`'s inlined constant in a copy of `ProtocolPayload.class`.
+- **26.3:** NeoForge constructs mods before `Minecraft` exists: never cache `Minecraft.getInstance()` in a static
+  field of a class loaded at mod construction (GI's `ClientEvents`, the test driver). Mouse buttons are SDL numbers
+  (left = 1). Architectury 22.1.7's `CreativeTabOutput.accept` throws on NeoForge (inserts after an empty stack).
+  NeoForge 26.3 warns about `logoFile` in `neoforge.mods.toml` on every launch. The dev clients can be driven unfocused
+  for the inventory and advancements through `KeyMapping.click` (driver `keyclick`). ModDevGradle's NeoForge server
+  run has no `nogui`.
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.
