@@ -3,7 +3,7 @@
 
     "display": {
         "icon": {
-            "item": "genshinstrument:ukulele"
+            "id": "genshinstrument:ukulele"
         },
 
         "frame": "goal",
@@ -18,7 +18,7 @@
 
     "criteria": {
         "instrument_1_played": {
-            "trigger": "genshinstrument_instrument_played",
+            "trigger": "genshinstrument:instrument_played",
 
             "conditions": {
                 "instrument": {
@@ -27,7 +27,7 @@
             }
         },
         "instrument_2_played": {
-            "trigger": "genshinstrument_instrument_played",
+            "trigger": "genshinstrument:instrument_played",
 
             "conditions": {
                 "instrument": {

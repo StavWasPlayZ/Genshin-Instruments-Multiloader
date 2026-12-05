@@ -1,5 +1,6 @@
 package com.cstav.genshinstrument.sound;
 
+import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.sounds.Sound;
@@ -22,7 +23,7 @@ class NoteSoundInstanceTest {
 
     private static Sound sound(final int attenuationDistance) {
         return new Sound(
-            "genshinstrument:windsong_lyre/note_0",
+            GInstrumentMod.loc("windsong_lyre/note_0"),
             ConstantFloat.of(.5f), ConstantFloat.of(2), 3,
             Sound.Type.FILE, true, true,
             attenuationDistance

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Genshin Instruments (mod id `genshinstrument`) for Minecraft, built for Forge and Fabric from one codebase
+Genshin Instruments (mod id `genshinstrument`) for Minecraft, built for NeoForge and Fabric from one codebase
 (MultiLoader template + Architectury API). It is a **porting-only** repo: one branch per Minecraft version
 (`1.20.1` is the default), no new features. Releases continue from v5.1 of the archived loader-specific repos
 (Forge `Genshin-Instruments`, Fabric `Genshin-Instruments-Fabric`, NeoForge `Genshin-Instruments-NeoForge`).
@@ -14,15 +14,15 @@ API changes are addon breaks and belong in the changelog.
 
 ## Commands
 
-JDK 17 to run the game on 1.20.1 (newer Minecraft versions need newer JDKs, so check the branch's
+JDK 21 to run the game on 1.21.1 (newer Minecraft versions need newer JDKs, so check the branch's
 `java_version` in `gradle.properties`); builds here use `JAVA_HOME=$HOME/.jdks/openjdk-23.0.2`.
 
 ```sh
 ./gradlew build                                  # all modules + unit tests (common/src/test, JUnit 5)
 ./gradlew :common:test --tests '*NoteSoundTest'  # single test class
 ./gradlew :fabric:runGametest                    # headless Fabric GameTests (fabric/src/gametest)
-./gradlew :fabric:runClient / :forge:runClient   # dev clients
-./gradlew :fabric:runServer / :forge:runServer   # dev servers
+./gradlew :fabric:runClient / :neoforge:runClient   # dev clients
+./gradlew :fabric:runServer / :neoforge:runServer   # dev servers
 ./gradlew publishToMavenLocal                    # what Even More Instruments builds against locally
 ```
 
@@ -32,7 +32,7 @@ kept in `docs/IN_GAME_TESTS.md`; `docs/PORT_TESTING.md` sorts which checks a ver
 
 ## Architecture
 
-- **Modules:** `common` holds nearly all code; `forge` and `fabric` only do loader-specific wiring
+- **Modules:** `common` holds nearly all code; `neoforge` and `fabric` only do loader-specific wiring
   (entrypoints, mixins, model hooks). `common` can't see loader code.
 - **Source sets:** `common/src/main` is server-safe; client-only code lives in `common/src/client` (and
   `fabric/src/client`). Server-side classes reach client behaviour through `ClientBridge` instead of

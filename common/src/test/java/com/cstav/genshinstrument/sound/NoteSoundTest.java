@@ -13,7 +13,7 @@ class NoteSoundTest {
 
     @BeforeAll
     static void registerSounds() {
-        final ResourceLocation location = new ResourceLocation("genshinstrument_test", "note_sound_test");
+        final ResourceLocation location = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "note_sound_test");
         final NoteSound[] noteSounds = new NoteSound[SOUND_COUNT];
 
         for (int i = 0; i < SOUND_COUNT; i++) {

@@ -13,19 +13,19 @@ import com.cstav.genshinstrument.sound.NoteSound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec.Builder;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
-import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
-import net.minecraftforge.common.ForgeConfigSpec.IntValue;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import net.neoforged.neoforge.common.ModConfigSpec.Builder;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
+import net.neoforged.neoforge.common.ModConfigSpec.EnumValue;
+import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 @Environment(EnvType.CLIENT)
 public class ModClientConfigs {
     //TODO: Prefix common configs the same
 
-    public static final ForgeConfigSpec CONFIGS;
+    public static final ModConfigSpec CONFIGS;
 
     public static final IntValue PITCH, MIDI_DEVICE_INDEX, OCTAVE_SHIFT, MIDI_CHANNEL;
     public static final DoubleValue VOLUME, MIDI_IN_SENSITIVITY;
@@ -49,7 +49,7 @@ public class ModClientConfigs {
 
 
     static {
-        final ForgeConfigSpec.Builder configBuilder = new Builder();
+        final ModConfigSpec.Builder configBuilder = new Builder();
     
 
         PITCH = configBuilder.defineInRange("instrument_pitch",

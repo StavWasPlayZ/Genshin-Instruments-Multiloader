@@ -1,4 +1,4 @@
-package com.cstav.genshinstrument.forge.client;
+package com.cstav.genshinstrument.neoforge.client;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent;
@@ -13,23 +13,26 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.asm.enumextension.EnumProxy;
+import net.neoforged.neoforge.client.IArmPoseTransformer;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /**
- * Fires {@link PosePlayerArmEvent} on Forge
+ * Fires {@link PosePlayerArmEvent} on NeoForge
+ * <p>
+ * The hook poses are enum extensions, declared in {@code META-INF/enumextensions.json}.
  */
-@Mod.EventBusSubscriber(
-    modid = GInstrumentMod.MODID,
-    bus = Mod.EventBusSubscriber.Bus.FORGE,
-    value = Dist.CLIENT
-)
-public class ForgeArmPoseBridge {
-    private static final ArmPose
-        HOOK_ONE_HANDED = ArmPose.create("genshinstrument_pose_hook", false, ForgeArmPoseBridge::transform),
-        HOOK_TWO_HANDED = ArmPose.create("genshinstrument_pose_hook_two_handed", true, ForgeArmPoseBridge::transform)
+@EventBusSubscriber(modid = GInstrumentMod.MODID, value = Dist.CLIENT)
+public final class NeoForgeArmPoseBridge {
+    private NeoForgeArmPoseBridge() {}
+
+    // Read by the enum extension; ArmPose's constructor arguments
+    public static final EnumProxy<ArmPose>
+        HOOK_ONE_HANDED = new EnumProxy<>(ArmPose.class, false, (IArmPoseTransformer) NeoForgeArmPoseBridge::transform),
+        HOOK_TWO_HANDED = new EnumProxy<>(ArmPose.class, true, (IArmPoseTransformer) NeoForgeArmPoseBridge::transform)
     ;
 
     private static HumanoidModel<?> hookedModel;
@@ -53,7 +56,7 @@ public class ForgeArmPoseBridge {
     }
 
     private static ArmPose hookFor(final ArmPose original) {
-        return original.isTwoHanded() ? HOOK_TWO_HANDED : HOOK_ONE_HANDED;
+        return (original.isTwoHanded() ? HOOK_TWO_HANDED : HOOK_ONE_HANDED).getValue();
     }
 
 

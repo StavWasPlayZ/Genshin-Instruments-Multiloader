@@ -1,21 +1,22 @@
 package com.cstav.genshinstrument.criteria;
 
+import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.networking.packet.instrument.c2s.C2SNotePacket;
-import com.google.gson.JsonObject;
-
-import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.DeserializationContext;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.SerializationContext;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
+
 /**
- * <p>The class holding the genshinstrument_instrument_played trigger.</p>
+ * <p>The class holding the {@code genshinstrument:instrument_played} trigger.</p>
  * 
  * <p>
  * It is triggered in {@link C2SNotePacket} such that every sound
@@ -26,18 +27,12 @@ import org.jetbrains.annotations.NotNull;
  * Internally, used for triggering advancements for the player.
  */
 public class InstrumentPlayedTrigger extends SimpleCriterionTrigger<InstrumentPlayedTrigger.TriggerInstance> {
-    // It doesn't account for namespaces, so will use genshinstrument_ prefix instead
-    public static final ResourceLocation ID = new ResourceLocation("genshinstrument_instrument_played");
-    
+    public static final ResourceLocation ID = GInstrumentMod.loc("instrument_played");
+
 
     @Override
-    public @NotNull ResourceLocation getId() {
-        return ID;
-    }
-
-    @Override
-    protected @NotNull TriggerInstance createInstance(@NotNull JsonObject pJson, @NotNull ContextAwarePredicate player, @NotNull DeserializationContext pContext) {
-        return new TriggerInstance(player, ItemPredicate.fromJson(pJson.get("instrument")));
+    public @NotNull Codec<TriggerInstance> codec() {
+        return TriggerInstance.CODEC;
     }
 
     public void trigger(final ServerPlayer player, final ItemStack instrument) {
@@ -47,21 +42,20 @@ public class InstrumentPlayedTrigger extends SimpleCriterionTrigger<InstrumentPl
     }
 
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+    /**
+     * @param instrument The instrument that must be played. Any instrument if empty.
+     */
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType") // The shape SimpleInstance asks for
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> instrument)
+            implements SimpleCriterionTrigger.SimpleInstance {
 
-        public TriggerInstance(ContextAwarePredicate pPlayer, ItemPredicate item) {
-            super(ID, pPlayer);
-            this.item = item;
-        }
+        public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create((instance) -> instance.group(
+            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            ItemPredicate.CODEC.optionalFieldOf("instrument").forGetter(TriggerInstance::instrument)
+        ).apply(instance, TriggerInstance::new));
 
         public boolean matches(final ItemStack instrument) {
-            return item.matches(instrument);
-        }
-
-        @Override
-        public @NotNull JsonObject serializeToJson(@NotNull SerializationContext pConditions) {
-            return super.serializeToJson(pConditions);
+            return this.instrument.isEmpty() || this.instrument.get().test(instrument);
         }
     }
 

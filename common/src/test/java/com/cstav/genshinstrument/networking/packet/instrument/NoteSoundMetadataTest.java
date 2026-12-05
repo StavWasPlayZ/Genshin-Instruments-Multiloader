@@ -17,7 +17,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NoteSoundMetadataTest {
-    private static final ResourceLocation INSTRUMENT = new ResourceLocation("genshinstrument_test", "metadata_lyre");
+    private static final ResourceLocation INSTRUMENT = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "metadata_lyre");
 
     // GInstrumentMod.init registers these in game; the Glorious Drum's needs GISounds, which needs Architectury
     @BeforeAll

@@ -7,7 +7,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +35,7 @@ public final class GICreativeModeTabs {
     private static final HashMap<ResourceKey<CreativeModeTab>, TreeMap<Integer, List<Entry>>> TAB_MAP = new HashMap<>();
 
     /**
-     * A queued tab addition. Items are held as suppliers because Forge does not
+     * A queued tab addition. Items are held as suppliers because NeoForge does not
      * create registry objects until its registry event, which runs after this
      * queueing happens.
      *
@@ -61,7 +60,7 @@ public final class GICreativeModeTabs {
     /**
      * Registers a tab of this mod's own, returning its key.
      * <p>
-     * The key is derived rather than read back from the registry, since on Forge the
+     * The key is derived rather than read back from the registry, since on NeoForge the
      * tab itself does not exist until the registry event runs.
      */
     private static ResourceKey<CreativeModeTab> register(final String name, final Supplier<CreativeModeTab> tab) {
@@ -69,7 +68,7 @@ public final class GICreativeModeTabs {
 
         return ResourceKey.create(
             Registries.CREATIVE_MODE_TAB,
-            new ResourceLocation(GInstrumentMod.MODID, name)
+            GInstrumentMod.loc(name)
         );
     }
 
@@ -97,7 +96,7 @@ public final class GICreativeModeTabs {
      * Queues the item to the registration event of the Instruments tab
      * @param priority The priority sort of this item. 0 is designated to the GI mod, 1 to EMI.
      * @param item A supplier of the desired item. Prefer this overload for items that
-     *             are still being registered, as Forge fills registry objects late.
+     *             are still being registered, as NeoForge fills registry objects late.
      */
     public static void addToInstrumentsTab(int priority, Supplier<Item> item) {
         addToInstrumentsTab(priority, item, null);
@@ -179,10 +178,10 @@ public final class GICreativeModeTabs {
      * @param tab The desired tab
      * @param item A supplier of the desired item
      * @param appearsBefore This item should appear before the given item. May be null.
-     * @implNote Synchronized because Forge constructs mods in parallel, and plugin mods queue their items from
+     * @implNote Synchronized because NeoForge constructs mods in parallel, and plugin mods queue their items from
      * their own construction.
      */
-    @SuppressWarnings("UnstableApiUsage") // Architectury 9.x (1.20.1) has no stable way to fill a tab
+    @SuppressWarnings("UnstableApiUsage") // Architectury 13 (1.21.1) has no stable way to fill a tab
     public static synchronized void addToTab(int priority, ResourceKey<CreativeModeTab> tab, Supplier<Item> item, Supplier<Item> appearsBefore) {
         if (!TAB_MAP.containsKey(tab)) {
             CreativeTabRegistry.modify(CreativeTabRegistry.defer(tab), (flags, output, canUseGameMasterBlocks) ->

@@ -24,8 +24,8 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.GridLayout.RowHelper;
-import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.layouts.LinearLayout.Orientation;
+import net.minecraft.client.gui.layouts.EqualSpacingLayout;
+import net.minecraft.client.gui.layouts.EqualSpacingLayout.Orientation;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -97,7 +97,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
         // Add MIDI options button for MIDI instruments
         if (instrumentScreen.map(InstrumentScreen::isMidiInstrument).orElse(true)) {
-            final LinearLayout buttonLayout = new LinearLayout(
+            final EqualSpacingLayout buttonLayout = new EqualSpacingLayout(
                 grid.getX() + getSmallButtonWidth() - buttonsWidth + ClientUtil.GRID_HORZ_PADDING, buttonsY,
                 (buttonsWidth + ClientUtil.GRID_HORZ_PADDING) * 2, getButtonHeight(),
                 Orientation.HORIZONTAL

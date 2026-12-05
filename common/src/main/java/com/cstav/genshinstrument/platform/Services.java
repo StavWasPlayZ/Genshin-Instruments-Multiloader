@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * Every such capability is an accessor on this class, so that call sites read as
  * {@code Services.config().register(...)} and never touch {@link ServiceLoader}
  * themselves. Implementations live in the loader modules under
- * {@code com.cstav.genshinstrument.fabric} / {@code .forge} and are bound through
+ * {@code com.cstav.genshinstrument.fabric} / {@code .neoforge} and are bound through
  * {@code META-INF/services}.
  * <p>
  * Services resolve <i>lazily</i>, on first use.

@@ -1,18 +1,17 @@
-package com.cstav.genshinstrument.forge.platform;
+package com.cstav.genshinstrument.neoforge.platform;
 
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
-
-public class ForgeConfigHelper implements IConfigHelper {
+public class NeoForgeConfigHelper implements IConfigHelper {
 
     @Override
-    public void register(final ModConfig.Type type, final ForgeConfigSpec spec) {
+    public void register(final ModConfig.Type type, final ModConfigSpec spec) {
         // Resolves against the mod container that is currently loading, so this
         // must be reached from our own initialization.
-        ModLoadingContext.get().registerConfig(type, spec);
+        ModLoadingContext.get().getActiveContainer().registerConfig(type, spec);
     }
 
 }

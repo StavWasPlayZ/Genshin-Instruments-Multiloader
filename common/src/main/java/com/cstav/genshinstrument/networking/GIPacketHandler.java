@@ -15,14 +15,14 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * GI's own packets, under the {@code genshinstrument} namespace.
- * Addons register theirs through a {@link ModPacketHandler} of their own.
+ * Plugin mods register theirs through a {@link ModPacketHandler} of their own.
  */
 public class GIPacketHandler {
 
     /**
-     * Network protocol version. Loaders that negotiate one (Forge's channel handshake)
+     * Network protocol version. Loaders that negotiate one (NeoForge's payload negotiation)
      * refuse to connect when the two sides disagree. Architectury's networking
-     * negotiates none, so the Forge module registers an empty channel carrying it.
+     * negotiates none, so the NeoForge module registers an unused payload carrying it.
      * <p>
      * Bump this whenever a packet's wire format, or the packet list itself, changes.
      *

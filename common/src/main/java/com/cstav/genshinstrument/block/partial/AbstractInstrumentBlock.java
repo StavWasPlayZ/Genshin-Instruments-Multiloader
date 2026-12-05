@@ -4,7 +4,6 @@ import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPac
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -33,13 +32,11 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
 
 
     @Override
-    @SuppressWarnings("deprecation") // No replacement to override on 1.20.1
-    public @NotNull InteractionResult use(@NotNull BlockState pState,
-                                          Level pLevel,
-                                          @NotNull BlockPos pPos,
-                                          @NotNull Player pPlayer,
-                                          @NotNull InteractionHand pHand,
-                                          @NotNull BlockHitResult pHit) {
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState pState,
+                                                        Level pLevel,
+                                                        @NotNull BlockPos pPos,
+                                                        @NotNull Player pPlayer,
+                                                        @NotNull BlockHitResult pHitResult) {
         if (pLevel.isClientSide)
             return InteractionResult.CONSUME;
 
@@ -55,8 +52,7 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
 
 
     @Override
-    @SuppressWarnings("deprecation") // No replacement to override on 1.20.1
-    public void onRemove(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pNewState, boolean pMovedByPiston) {
+    protected void onRemove(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pNewState, boolean pMovedByPiston) {
         if (!pLevel.isClientSide && !pState.is(pNewState.getBlock())) {
             closeForPlayersUsing(pLevel, pPos);
         }

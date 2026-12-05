@@ -6,6 +6,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -72,10 +73,20 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
             gui.pose().translate(0, 0, 1);
         });
 
-        renderBackground(gui);
         super.render(gui, pMouseX, pMouseY, pPartialTick);
 
         gui.drawCenteredString(font, title, width/2, 15, Color.WHITE.getRGB());
+    }
+
+    /**
+     * 1.21 stopped enabling blending for the blur pass. Without it, the blur does not blend
+     * with the instrument screen rendered beneath.
+     */
+    @Override
+    protected void renderBlurredBackground(float pPartialTick) {
+        RenderSystem.enableBlend();
+        super.renderBlurredBackground(pPartialTick);
+        RenderSystem.disableBlend();
     }
 
 

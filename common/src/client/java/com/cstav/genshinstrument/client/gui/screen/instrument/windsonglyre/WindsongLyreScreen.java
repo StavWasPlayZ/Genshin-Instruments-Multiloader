@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class WindsongLyreScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(GInstrumentMod.MODID, "windsong_lyre");
+    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("windsong_lyre");
 
     public WindsongLyreScreen() {
         super(INSTRUMENT_ID);

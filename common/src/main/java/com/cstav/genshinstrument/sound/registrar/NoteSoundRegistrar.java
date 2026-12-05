@@ -37,7 +37,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
 
     /**
      * Sound event registers by namespace, so that addon sounds register under their own.
-     * Concurrent because Forge constructs mods in parallel.
+     * Concurrent because NeoForge constructs mods in parallel.
      */
     private static final Map<String, DeferredRegister<SoundEvent>> SOUND_EVENTS = new ConcurrentHashMap<>();
 

@@ -20,7 +20,7 @@ import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.util.ClientBridge;
 import dev.architectury.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfig;
 
 import java.util.Map;
 import java.util.function.Supplier;

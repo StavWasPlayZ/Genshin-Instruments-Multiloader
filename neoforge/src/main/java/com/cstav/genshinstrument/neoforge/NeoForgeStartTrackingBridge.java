@@ -1,19 +1,20 @@
-package com.cstav.genshinstrument.forge;
+package com.cstav.genshinstrument.neoforge;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.event.StartTrackingEntityEvent;
 import com.cstav.genshinstrument.event.StartTrackingEntityEvent.StartTrackingEntityEventArgs;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Fires {@link StartTrackingEntityEvent} on Forge.
- * Forge's event already fires after the spawn packet.
+ * Fires {@link StartTrackingEntityEvent} on NeoForge.
+ * NeoForge's event already fires after the spawn packet.
  */
-@Mod.EventBusSubscriber(modid = GInstrumentMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public class ForgeStartTrackingBridge {
+@EventBusSubscriber(modid = GInstrumentMod.MODID)
+public final class NeoForgeStartTrackingBridge {
+    private NeoForgeStartTrackingBridge() {}
 
     @SubscribeEvent
     public static void onStartTracking(final PlayerEvent.StartTracking event) {

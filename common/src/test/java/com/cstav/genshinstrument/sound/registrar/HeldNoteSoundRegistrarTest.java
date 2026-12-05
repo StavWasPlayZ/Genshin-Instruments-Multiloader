@@ -21,7 +21,7 @@ class HeldNoteSoundRegistrarTest {
     }
 
     private static ResourceLocation location(final String path) {
-        return new ResourceLocation("genshinstrument_test", path);
+        return ResourceLocation.fromNamespaceAndPath("genshinstrument_test", path);
     }
 
 

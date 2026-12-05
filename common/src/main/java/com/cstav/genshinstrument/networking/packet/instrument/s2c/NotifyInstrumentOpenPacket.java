@@ -60,7 +60,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
     public NotifyInstrumentOpenPacket(final FriendlyByteBuf buf) {
         playerUUID = buf.readUUID();
         isOpen = buf.readBoolean();
-        pos = buf.readOptional(FriendlyByteBuf::readBlockPos);
+        pos = buf.readOptional(BlockPos.STREAM_CODEC);
         hand = buf.readOptional((fbb) -> fbb.readEnum(InteractionHand.class));
     }
     
@@ -68,7 +68,7 @@ public class NotifyInstrumentOpenPacket implements IModPacket {
     public void write(FriendlyByteBuf buf) {
         buf.writeUUID(playerUUID);
         buf.writeBoolean(isOpen);
-        buf.writeOptional(pos, FriendlyByteBuf::writeBlockPos);
+        buf.writeOptional(pos, BlockPos.STREAM_CODEC);
         buf.writeOptional(hand, FriendlyByteBuf::writeEnum);
     }
 

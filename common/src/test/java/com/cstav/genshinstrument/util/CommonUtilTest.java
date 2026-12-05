@@ -42,8 +42,8 @@ class CommonUtilTest {
     @Test
     void resourceFromAppendsToThePath() {
         assertEquals(
-            new ResourceLocation("genshinstrument", "textures/gui/note"),
-            CommonUtil.getResourceFrom(new ResourceLocation("genshinstrument", "textures/gui"), "note")
+            ResourceLocation.fromNamespaceAndPath("genshinstrument", "textures/gui/note"),
+            CommonUtil.getResourceFrom(ResourceLocation.fromNamespaceAndPath("genshinstrument", "textures/gui"), "note")
         );
     }
 

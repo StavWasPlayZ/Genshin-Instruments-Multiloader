@@ -1,15 +1,14 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument;
 
-import java.awt.Color;
-
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.layouts.Layout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.WarningScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -41,36 +40,21 @@ public class GenshinConsentScreen extends WarningScreen {
     }
 
 
+    /**
+     * {@link WarningScreen} lays out the title, message and footer itself,
+     * centered as one column.
+     */
     @Override
-    protected int getLineHeight() {
-        return 10;
-    }
+    protected Layout addFooterButtons() {
+        final LinearLayout footer = LinearLayout.vertical();
 
-    @Override
-    protected void init() {
-        final Button acknowledgeButton = Button.builder(CommonComponents.GUI_ACKNOWLEDGE, (button) -> {
+        footer.addChild(Button.builder(CommonComponents.GUI_ACKNOWLEDGE, (button) -> {
             ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.set(true);
             ModClientConfigs.CONFIGS.save();
             Minecraft.getInstance().setScreen(previousScreen);
-        }).build();
+        }).build());
 
-
-        // Make space for if the button is overlayed atop of the greeting
-        final int preferredButtonY = 100 + 140, annoyingButtonY = height - acknowledgeButton.getHeight() - 10;
-
-        acknowledgeButton.setPosition(
-            (width - acknowledgeButton.getWidth()) / 2,
-            Math.min(annoyingButtonY, preferredButtonY)
-        );
-
-        this.addRenderableWidget(acknowledgeButton);
-
-        super.init();
-    }
-
-    @Override
-    protected void renderTitle(GuiGraphics gui) {
-        gui.drawCenteredString(font, title, width/2, 30, Color.WHITE.getRGB());
+        return footer;
     }
 
 
@@ -94,7 +78,4 @@ public class GenshinConsentScreen extends WarningScreen {
         previousScreen.onClose();
     }
 
-
-    @Override
-    protected void initButtons(int idc) {}
 }

@@ -1,0 +1,22 @@
+{
+    "entries": [
+        {
+            "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+            "name": "GENSHINSTRUMENT_POSE_HOOK",
+            "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+            "parameters": {
+                "class": "com/cstav/genshinstrument/neoforge/client/NeoForgeArmPoseBridge",
+                "field": "HOOK_ONE_HANDED"
+            }
+        },
+        {
+            "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+            "name": "GENSHINSTRUMENT_POSE_HOOK_TWO_HANDED",
+            "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+            "parameters": {
+                "class": "com/cstav/genshinstrument/neoforge/client/NeoForgeArmPoseBridge",
+                "field": "HOOK_TWO_HANDED"
+            }
+        }
+    ]
+}

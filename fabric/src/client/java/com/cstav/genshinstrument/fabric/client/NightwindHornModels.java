@@ -13,13 +13,13 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Draws the Nightwind Horn as its flat item model in the GUI, on the ground and in item frames.
  * <p>
- * Fabric has no data-driven equivalent on 1.20.1, so the swap is done here.
+ * Fabric has no data-driven equivalent on 1.21.1, so the swap is done here.
  */
 public final class NightwindHornModels {
     private NightwindHornModels() {}
 
     private static final ResourceLocation FLAT_MODEL =
-        new ResourceLocation(GInstrumentMod.MODID, "item/nightwind_horn_item");
+        GInstrumentMod.loc("item/nightwind_horn_item");
 
     public static void register() {
         ModelLoadingPlugin.register((context) -> context.addModels(FLAT_MODEL));

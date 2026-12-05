@@ -1,13 +1,15 @@
-package com.cstav.genshinstrument.forge.client;
+package com.cstav.genshinstrument.neoforge.client;
 
 import com.cstav.genshinstrument.client.ClientInitiator;
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
-import com.cstav.genshinstrument.forge.GenshinInstrumentForge;
+import com.cstav.genshinstrument.neoforge.GenshinInstrumentNeoForge;
 
 /**
- * Forge client init. Runs during mod construction - see {@link GenshinInstrumentForge}.
+ * NeoForge client init. Runs during mod construction - see {@link GenshinInstrumentNeoForge}.
  */
-public class ForgeClientInit {
+public final class NeoForgeClientInit {
+    private NeoForgeClientInit() {}
+
 
     public static void init() {
         ClientInitiator.initClient();

@@ -1,30 +1,21 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.neoforged.moddev.legacyforge'
+    id 'net.neoforged.moddev'
 }
 
-// No mixin block: this module has zero mixins, by design. The plan keeps Forge
-// mixin-free - every seam Fabric solves with a mixin has a Forge event equivalent.
-// Declaring one anyway makes reobfJar demand a refmap the annotation processor
-// never produces, since there are no mixin classes to process.
+// No mixin block: this module has zero mixins, by design. Every seam Fabric solves with a
+// mixin has a NeoForge event or extension equivalent.
 
-legacyForge {
-    version = "${minecraft_version}-${forge_version}"
+neoForge {
+    version = neoforge_version
 
-    // Off deliberately. Supplying our own AT makes moddev merge it with Forge's and
-    // validate the whole set against the *decompiled sources*, where Forge's own
-    // entry for NoiseGeneratorSettings lambda$static$0 cannot resolve - synthetic
-    // lambdas exist in bytecode but not in sources. The failing entry is Forge's,
-    // not ours, so there is nothing to fix on our side.
-    validateAccessTransformers = false
-
-    // The AT lives in common so that both modules pick it up. The path must be
-    // resolved against common, not this project - the template checked common's
-    // copy but then passed a path relative to here, which does not exist.
+    // The AT lives in common so that both modules pick it up, so its path is resolved
+    // against common, not this project.
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
-        accessTransformers = [at.absolutePath]
+        accessTransformers.from(at.absolutePath)
     }
+    validateAccessTransformers = true
     parchment {
         minecraftVersion = parchment_minecraft
         mappingsVersion = parchment_version
@@ -51,23 +42,18 @@ legacyForge {
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
-// 1.20.1 Forge has no client source set, so common's client code joins main.
+// NeoForge has no client source set, so common's client code joins main.
 tasks.named('compileJava', JavaCompile) {
     dependsOn(configurations.commonClientJava)
     source(configurations.commonClientJava)
 }
 
 dependencies {
-    modImplementation "dev.architectury:architectury-forge:${architectury_version}"
+    implementation "dev.architectury:architectury-neoforge:${architectury_version}"
 
     // common keeps its @Environment annotations, and this module recompiles common's
     // sources under source inclusion - so the annotation has to resolve here too.
     // compileOnly, so fabric-loader never reaches the jar; @Environment is
-    // class-retention and is simply ignored by the JVM on Forge.
+    // class-retention and is simply ignored by the JVM on NeoForge.
     compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    compileOnly "org.jetbrains:annotations:24.1.0"
-}
-
-jar {
-    finalizedBy('reobfJar')
 }

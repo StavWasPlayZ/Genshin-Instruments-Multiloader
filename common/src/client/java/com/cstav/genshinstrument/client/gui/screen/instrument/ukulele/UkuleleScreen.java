@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class UkuleleScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(GInstrumentMod.MODID, "ukulele");
+    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("ukulele");
 
     private static final String[] NOTE_LAYOUT = {
         "C", "Dm", "Em", "F", "G", "Am", "G7",

@@ -3,6 +3,7 @@ package com.cstav.genshinstrument.networking;
 import com.cstav.genshinstrument.GInstrumentMod;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 import java.lang.reflect.InvocationTargetException;
@@ -10,6 +11,7 @@ import java.lang.reflect.InvocationTargetException;
 /**
  * A packet registered and sent through a {@link ModPacketHandler}, which also gives it its channel id.
  * All its implementers must have a constructor that takes a {@link FriendlyByteBuf}.
+ * On the network, the buffer is a {@link RegistryFriendlyByteBuf}.
  */
 public interface IModPacket {
 

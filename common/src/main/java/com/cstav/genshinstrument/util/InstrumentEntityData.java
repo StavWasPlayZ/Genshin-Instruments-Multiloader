@@ -9,6 +9,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
+
 public final class InstrumentEntityData {
     private InstrumentEntityData() {}
 
@@ -44,8 +46,20 @@ public final class InstrumentEntityData {
      * Present only for when {@link InstrumentEntityData#isItem is an item}.
      */
     public static @Nullable BlockPos getBlockPos(final Player player) {
-        final CompoundTag posTag = getModTag(player).getCompound(BLOCK_POS_TAG);
-        return posTag.isEmpty() ? null : NbtUtils.readBlockPos(posTag);
+        final CompoundTag modTag = getModTag(player);
+
+        return NbtUtils.readBlockPos(modTag, BLOCK_POS_TAG)
+            .or(() -> readLegacyBlockPos(modTag.getCompound(BLOCK_POS_TAG)))
+            .orElse(null);
+    }
+    /**
+     * Saves before 1.20.5 wrote the position as an {@code {X, Y, Z}} compound
+     */
+    private static Optional<BlockPos> readLegacyBlockPos(final CompoundTag posTag) {
+        if (posTag.isEmpty())
+            return Optional.empty();
+
+        return Optional.of(new BlockPos(posTag.getInt("X"), posTag.getInt("Y"), posTag.getInt("Z")));
     }
 
 

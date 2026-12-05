@@ -35,9 +35,9 @@ class NoteSoundRegistrarTest {
     @Test
     void chainParamsApplyToTheirOwnNoteOnly() {
         final ResourceLocation
-            base = new ResourceLocation("genshinstrument_test", "chained"),
-            first = new ResourceLocation("genshinstrument_test", "chained_first"),
-            second = new ResourceLocation("genshinstrument_test", "chained_second");
+            base = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "chained"),
+            first = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "chained_first"),
+            second = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "chained_second");
 
         final RecordingRegistrar registrar = new RecordingRegistrar(base);
 
@@ -53,7 +53,7 @@ class NoteSoundRegistrarTest {
 
     @Test
     void registrarParamsApplyToRegistrarNotes() {
-        final ResourceLocation base = new ResourceLocation("genshinstrument_test", "stereo_registrar");
+        final ResourceLocation base = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "stereo_registrar");
         final RecordingRegistrar registrar = new RecordingRegistrar(base);
 
         registrar.stereo().registerNote();

@@ -3,7 +3,7 @@
 
     "display": {
         "icon": {
-            "item": "genshinstrument:djem_djem_drum"
+            "id": "genshinstrument:djem_djem_drum"
         },
 
         "title": {
@@ -16,11 +16,11 @@
 
     "criteria": {
         "instrument_played": {
-            "trigger": "genshinstrument_instrument_played",
+            "trigger": "genshinstrument:instrument_played",
 
             "conditions": {
                 "instrument": {
-                    "tag": "genshinstrument:genshin/people_of_the_springs"
+                    "items": "#genshinstrument:genshin/people_of_the_springs"
                 }
             }
         }

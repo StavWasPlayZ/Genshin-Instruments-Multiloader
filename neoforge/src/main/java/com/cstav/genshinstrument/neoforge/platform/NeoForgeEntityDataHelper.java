@@ -1,20 +1,20 @@
-package com.cstav.genshinstrument.forge.platform;
+package com.cstav.genshinstrument.neoforge.platform;
 
+import com.cstav.genshinstrument.neoforge.attachment.ModDataAttachment;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
-import com.cstav.genshinstrument.forge.capability.ModDataCapability;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
-public class ForgeEntityDataHelper implements IEntityDataHelper {
+public class NeoForgeEntityDataHelper implements IEntityDataHelper {
 
     @Override
     public CompoundTag getModTag(final Entity entity) {
-        return entity.getCapability(ModDataCapability.CAPABILITY)
-            .map(ModDataCapability.ModData::tag)
-            // Entities we never attached to (non-players) have no capability. An empty
-            // throwaway tag keeps callers from having to null-check.
-            .orElseGet(CompoundTag::new);
+        // Only players carry the data. An empty throwaway tag keeps callers from
+        // having to null-check, without saving a tag on every entity asked about.
+        return (entity instanceof Player)
+            ? entity.getData(ModDataAttachment.MOD_DATA)
+            : new CompoundTag();
     }
 
 }

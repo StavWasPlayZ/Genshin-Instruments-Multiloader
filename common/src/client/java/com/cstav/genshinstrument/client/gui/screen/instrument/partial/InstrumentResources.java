@@ -42,7 +42,7 @@ public record InstrumentResources(ResourceLocation instrumentId, ResourceLocatio
     }
 
     public static ResourceLocation getInternalResourceFromGlob(final String path) {
-        return new ResourceLocation(GInstrumentMod.MODID, getGlobalRootPath() + path);
+        return GInstrumentMod.loc(getGlobalRootPath() + path);
     }
 
     public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {

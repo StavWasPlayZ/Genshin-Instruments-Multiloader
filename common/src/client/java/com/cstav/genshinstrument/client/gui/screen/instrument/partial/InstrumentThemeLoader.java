@@ -51,9 +51,9 @@ public class InstrumentThemeLoader {
      * Subscribes this loader to client resource reloads.
      * <p>
      * Must be called during client initialization, and deliberately <i>not</i> from a
-     * static initializer: Forge only accepts reload listeners inside a single event
-     * fired from Minecraft's constructor, so registering off the back of whenever this
-     * class happens to be loaded is a silent no-op if that moment has passed.
+     * static initializer: reload listeners must be registered while the game starts up,
+     * so registering off the back of whenever this class happens to be loaded could
+     * come too late.
      */
     public static void load() {
         subscribeResourcesReloadEvent();
@@ -239,7 +239,7 @@ public class InstrumentThemeLoader {
 
 
     private static void subscribeResourcesReloadEvent() {
-        final ResourceLocation id = new ResourceLocation(GInstrumentMod.MODID, "instrument_theme_loaders");
+        final ResourceLocation id = GInstrumentMod.loc("instrument_theme_loaders");
 
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, new ResourceManagerReloadListener() {
             @Override
@@ -248,7 +248,7 @@ public class InstrumentThemeLoader {
             }
 
             /**
-             * Forge ignores the registry ID, so the listener names itself for the
+             * NeoForge ignores the registry ID, so the listener names itself for the
              * reload profiler and log. An anonymous class's default name is empty.
              */
             @Override

@@ -11,6 +11,10 @@ import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrume
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import dev.architectury.impl.NetworkAggregator.BufCustomPacketPayload;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -18,14 +22,17 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.network.PlayerChunkSender;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +43,6 @@ import net.minecraft.world.phys.Vec3;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,10 +77,35 @@ public class InstrumentOpenStateTests implements FabricGameTest {
 
     //#region Helpers
 
+    @SuppressWarnings("removal") // Vanilla offers no replacement that spawns the player in the level
     private static ServerPlayer player(final GameTestHelper helper, final double x, final double z) {
         final ServerPlayer player = helper.makeMockServerPlayerInLevel();
         moveTo(helper, player, x, z);
+        sendChunks(helper, player);
         return player;
+    }
+
+    /**
+     * Players only track entities in chunks they were sent. Sending runs on the connection's
+     * tick, which mock players' connections never get, and tracking is only rechecked as players
+     * move, which mock players never do.
+     * <p>
+     * Sends the nearest chunks right away, acknowledging each batch like a client would,
+     * then rechecks tracking as a client's movement would.
+     */
+    private static void sendChunks(final GameTestHelper helper, final ServerPlayer player) {
+        final ServerChunkCache chunkSource = helper.getLevel().getChunkSource();
+        final PlayerChunkSender chunkSender = player.connection.chunkSender;
+
+        // Picks up the chunks around the player's new position
+        chunkSource.move(player);
+
+        for (int i = 0; i < 4; i++) {
+            chunkSender.onChunkBatchReceivedByClient(PlayerChunkSender.MAX_CHUNKS_PER_TICK);
+            chunkSender.sendNextChunks(player);
+        }
+
+        chunkSource.move(player);
     }
 
     private static void moveTo(final GameTestHelper helper, final ServerPlayer player, final double x, final double z) {
@@ -97,8 +128,8 @@ public class InstrumentOpenStateTests implements FabricGameTest {
     }
 
     private static void openBlock(final GameTestHelper helper, final ServerPlayer player, final BlockPos absolutePos) {
-        helper.getLevel().getBlockState(absolutePos).use(
-            helper.getLevel(), player, InteractionHand.MAIN_HAND,
+        helper.getLevel().getBlockState(absolutePos).useWithoutItem(
+            helper.getLevel(), player,
             new BlockHitResult(Vec3.atCenterOf(absolutePos), Direction.UP, absolutePos, false)
         );
     }
@@ -110,7 +141,7 @@ public class InstrumentOpenStateTests implements FabricGameTest {
     }
 
     private static void logout(final ServerPlayer player) {
-        player.connection.onDisconnect(Component.literal("gametest done"));
+        player.connection.onDisconnect(new DisconnectionDetails(Component.literal("gametest done")));
     }
 
     private static void check(final boolean condition, final String message) {
@@ -120,17 +151,20 @@ public class InstrumentOpenStateTests implements FabricGameTest {
     }
 
     /**
-     * 1.20.1's mock players have a {@link Connection} without a channel, so everything sent to
-     * them waits in its packet queue. Drains and returns that queue's packets.
+     * Mock players' {@link Connection} sits on an {@link EmbeddedChannel} with no encoder,
+     * so everything sent to them waits, unencoded, in its outbound buffer.
+     * Drains and returns that buffer's packets.
      */
     private static List<Packet<?>> drainSentPackets(final ServerPlayer player) {
-        final Connection connection = fieldOfType(ServerGamePacketListenerImpl.class, Connection.class, player.connection);
-        final Queue<?> queue = fieldOfType(Connection.class, Queue.class, connection);
+        final Connection connection = fieldOfType(ServerCommonPacketListenerImpl.class, Connection.class, player.connection);
+        final EmbeddedChannel channel = (EmbeddedChannel) fieldOfType(Connection.class, Channel.class, connection);
 
         final List<Packet<?>> packets = new ArrayList<>();
-        Object holder;
-        while ((holder = queue.poll()) != null) {
-            packets.add(fieldOfType(holder.getClass(), Packet.class, holder));
+        Object message;
+        while ((message = channel.readOutbound()) != null) {
+            if (message instanceof Packet<?> packet) {
+                packets.add(packet);
+            }
         }
         return packets;
     }
@@ -179,11 +213,12 @@ public class InstrumentOpenStateTests implements FabricGameTest {
      */
     private static boolean isOpenNotify(final Packet<?> packet, final UUID subject, final boolean isOpen) {
         // GI's channel id scheme: <namespace>:<packet class simple name, lowercased>
-        final ResourceLocation id = new ResourceLocation("genshinstrument", "notifyinstrumentopenpacket");
-        if (!(packet instanceof ClientboundCustomPayloadPacket payload) || !payload.getIdentifier().equals(id))
+        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath("genshinstrument", "notifyinstrumentopenpacket");
+        // Architectury sends payloads already encoded, in its own wrapper
+        if (!(packet instanceof ClientboundCustomPayloadPacket(BufCustomPacketPayload payload)) || !payload.type().id().equals(id))
             return false;
 
-        final FriendlyByteBuf buf = new FriendlyByteBuf(payload.getData().copy());
+        final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(payload.payload()));
         return buf.readUUID().equals(subject) && (buf.readBoolean() == isOpen);
     }
 

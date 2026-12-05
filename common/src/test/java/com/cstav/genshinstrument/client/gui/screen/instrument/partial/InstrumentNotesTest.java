@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
 import static org.junit.jupiter.api.Assertions.*;
 
 class InstrumentNotesTest {
-    private static final ResourceLocation LOCATION = new ResourceLocation("genshinstrument_test", "instrument_notes");
+    private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "instrument_notes");
 
     private static final NoteSound[] SOUNDS = sounds(0, 4), OTHER_SOUNDS = sounds(10, 4);
     private static final HeldNoteSound[] HELD_SOUNDS = heldSounds(20, 2), OTHER_HELD_SOUNDS = heldSounds(30, 2);

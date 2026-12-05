@@ -10,7 +10,7 @@
         },
 
         "icon": {
-            "item": "genshinstrument:windsong_lyre"
+            "id": "genshinstrument:windsong_lyre"
         },
 
         "hidden": true

@@ -1,35 +1,25 @@
-package com.cstav.genshinstrument.forge;
+package com.cstav.genshinstrument.neoforge;
 
 import com.cstav.genshinstrument.GInstrumentMod;
-import com.cstav.genshinstrument.forge.client.ForgeClientInit;
-import com.cstav.genshinstrument.networking.GIPacketHandler;
-
-import dev.architectury.platform.forge.EventBuses;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.network.NetworkRegistry;
+import com.cstav.genshinstrument.neoforge.attachment.ModDataAttachment;
+import com.cstav.genshinstrument.neoforge.client.NeoForgeClientInit;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 @Mod(GInstrumentMod.MODID)
-public class GenshinInstrumentForge {
+public class GenshinInstrumentNeoForge {
 
-    public GenshinInstrumentForge() {
-        EventBuses.registerModEventBus(GInstrumentMod.MODID, FMLJavaModLoadingContext.get().getModEventBus());
-
-        // Empty channel.
-        // Exists only to keep Forge's handshake refusing mismatched GI versions.
-        NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(GInstrumentMod.MODID, "main"),
-            () -> GIPacketHandler.PROTOCOL_VERSION,
-            GIPacketHandler.PROTOCOL_VERSION::equals,
-            GIPacketHandler.PROTOCOL_VERSION::equals
-        );
+    public GenshinInstrumentNeoForge(final IEventBus modBus) {
+        ModDataAttachment.register(modBus);
+        modBus.addListener(ProtocolPayload::register);
 
         GInstrumentMod.init();
 
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ForgeClientInit::init);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            NeoForgeClientInit.init();
+        }
     }
 
 }
