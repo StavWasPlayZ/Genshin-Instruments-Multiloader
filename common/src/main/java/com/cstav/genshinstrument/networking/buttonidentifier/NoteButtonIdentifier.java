@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.networking.buttonidentifier;
 
-import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.networking.IgnoredPacketException;
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.function.Function;
@@ -33,13 +33,21 @@ public abstract class NoteButtonIdentifier {
         );
     }
 
+    /**
+     * @throws IgnoredPacketException If the identifier's class is not registered in {@link NoteButtonIdentifiers}
+     */
     public static NoteButtonIdentifier readFromNetwork(FriendlyByteBuf buf) {
+        final Class<? extends NoteButtonIdentifier> identifierType;
         try {
-            return NoteButtonIdentifiers.getIdentifier(buf.readUtf())
-                .getDeclaredConstructor(FriendlyByteBuf.class).newInstance(buf);
-        } catch (Exception e) {
-            GInstrumentMod.LOGGER.error("Error initializing button identifier", e);
-            return null;
+            identifierType = NoteButtonIdentifiers.getIdentifier(buf.readUtf());
+        } catch (ClassNotFoundException e) {
+            throw new IgnoredPacketException(e.getMessage());
+        }
+
+        try {
+            return identifierType.getDeclaredConstructor(FriendlyByteBuf.class).newInstance(buf);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Error initializing button identifier " + identifierType.getName(), e);
         }
     }
 

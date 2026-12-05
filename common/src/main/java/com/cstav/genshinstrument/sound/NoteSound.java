@@ -1,8 +1,8 @@
 package com.cstav.genshinstrument.sound;
 
 import java.util.Optional;
-import java.util.UUID;
 
+import com.cstav.genshinstrument.networking.IgnoredPacketException;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
 import com.cstav.genshinstrument.util.ClientBridge;
@@ -208,8 +208,18 @@ public class NoteSound {
         buf.writeResourceLocation(baseSoundLocation);
         buf.writeInt(index);
     }
+    /**
+     * @throws IgnoredPacketException If no such sound is registered
+     */
     public static NoteSound readFromNetwork(final FriendlyByteBuf buf) {
-        return NoteSoundRegistrar.getSounds(buf.readResourceLocation())[buf.readInt()];
+        final ResourceLocation location = buf.readResourceLocation();
+        final int index = buf.readInt();
+
+        final NoteSound[] sounds = NoteSoundRegistrar.getSounds(location);
+        if ((sounds == null) || (index < 0) || (index >= sounds.length))
+            throw new IgnoredPacketException("Unknown note sound " + location + " #" + index);
+
+        return sounds[index];
     }
 
 

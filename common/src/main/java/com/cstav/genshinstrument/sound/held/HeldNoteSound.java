@@ -1,5 +1,6 @@
 package com.cstav.genshinstrument.sound.held;
 
+import com.cstav.genshinstrument.networking.IgnoredPacketException;
 import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.util.HeldSoundPhase;
 import com.cstav.genshinstrument.sound.NoteSound;
@@ -112,8 +113,18 @@ public record HeldNoteSound(
         buf.writeResourceLocation(baseSoundLocation);
         buf.writeInt(index);
     }
+    /**
+     * @throws IgnoredPacketException If no such sound is registered
+     */
     public static HeldNoteSound readFromNetwork(final FriendlyByteBuf buf) {
-        return HeldNoteSoundRegistrar.getSounds(buf.readResourceLocation())[buf.readInt()];
+        final ResourceLocation location = buf.readResourceLocation();
+        final int index = buf.readInt();
+
+        final HeldNoteSound[] sounds = HeldNoteSoundRegistrar.getSounds(location);
+        if ((sounds == null) || (index < 0) || (index >= sounds.length))
+            throw new IgnoredPacketException("Unknown held note sound " + location + " #" + index);
+
+        return sounds[index];
     }
 
 

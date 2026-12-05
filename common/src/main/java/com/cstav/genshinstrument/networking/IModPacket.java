@@ -5,6 +5,8 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
+import java.lang.reflect.InvocationTargetException;
+
 /**
  * A packet registered and sent through a {@link ModPacketHandler}, which also gives it its channel id.
  * All its implementers must have a constructor that takes a {@link FriendlyByteBuf}.
@@ -25,10 +27,18 @@ public interface IModPacket {
     /**
      * Reconstructs a packet from its buffer, via the required
      * {@code (FriendlyByteBuf)} constructor.
+     * @return The packet, or null if it couldn't be read or was ignored (see {@link IgnoredPacketException})
      */
     static <T extends IModPacket> T decode(final Class<T> packetType, final FriendlyByteBuf buf) {
         try {
             return packetType.getDeclaredConstructor(FriendlyByteBuf.class).newInstance(buf);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof IgnoredPacketException ignored) {
+                GInstrumentMod.LOGGER.warn("Ignoring packet {}: {}", packetType.getSimpleName(), ignored.getMessage());
+            } else {
+                GInstrumentMod.LOGGER.error("Failed to decode packet {}", packetType.getSimpleName(), e.getCause());
+            }
+            return null;
         } catch (Exception e) {
             GInstrumentMod.LOGGER.error("Failed to decode packet {}", packetType.getSimpleName(), e);
             return null;
