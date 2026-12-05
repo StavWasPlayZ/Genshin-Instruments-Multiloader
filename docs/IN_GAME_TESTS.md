@@ -660,7 +660,7 @@ Fixes ported from the 1.21.1 donors, or found while porting, to verify in game:
 | Change | Where | Check |
 |---|---|---|
 | Instrument screens draw no menu background or blur (1.20.2+ `Screen.render` draws them) | `InstrumentScreen.renderBackground` is a no-op | Playing over the world looks as on 1.20.1: no blur, no dark overlay |
-| Options screens no longer draw their own background; the blur pass enables blending (donor Fabric's `GameRendererMixin`, as a `Screen` override instead of a mixin) | `AbstractInstrumentOptionsScreen` | Options over an instrument: blurred, instrument visible beneath, no black background |
+| Options screens no longer draw their own background; the blur pass runs with blending off (it was on, see Finding 16) | `AbstractInstrumentOptionsScreen` | Options over an instrument: blurred, instrument visible beneath, no black background |
 | Drum and options button rows: 1.20.1's `LinearLayout` is 1.21's `EqualSpacingLayout` (same algorithm), so the donors' hand-tuned `spacing(...)` values were not needed | `DjemDjemDrumLayout`, `GloriousDrumLayout`, `InstrumentOptionsScreen` | Drum buttons and option rows placed as on 1.20.1 |
 | Genshin consent screen laid out by `WarningScreen` (title, message, then the button), as in the donors | `GenshinConsentScreen` | Readable, button reachable at small GUI scales |
 | Two advancements used ItemPredicate `"tag"`, which 1.20.5+ ignores, so any instrument (or any item) granted them. Also wrong in both 1.21.1 donors | `root.json`, `people_of_the_springs.json` | People of the Springs needs a Liyue instrument, not any |
@@ -688,7 +688,7 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
 | Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
 | Resource-pack theme (red lyre), F3+T reload | PASS | theme PASS, F3+T not sent |
 | Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
-| Options over an instrument: blurred, instrument visible | PASS, but clefs and staff lines turn black (Finding 16) | same |
+| Options over an instrument: blurred, instrument visible | PASS, but clefs and staff lines turn black (Finding 16, fixed) | same |
 | Consent screen: layout, Acknowledge returns to the instrument and saves | - | PASS |
 | Shared screen taps, foreign held horn notes, sound on the other client | PASS | PASS |
 | Start-tracking: out of range and back while playing / after closing; Nether and back | PASS | PASS |
@@ -705,11 +705,16 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
 
 #### Findings
 
-16. **Options screens over an instrument draw the clefs and staff lines black** (both loaders). Over the blurred
+16. **FIXED in 4f0b8a7 - Options screens over an instrument draw the clefs and staff lines black** (both loaders). Over the blurred
     background the instrument is visible but its translucent white clefs/staff become solid black; on the
     instrument screen itself they are light. New with the 1.21 blur (`AbstractInstrumentOptionsScreen.renderBlurredBackground`).
-17. Fabric logs "Removed resource pack genshinstrument from options because it is no longer compatible" on a fresh
+    Cause: blending was on during the six blur passes (`BlendMode` skips state it thinks it applied, and vanilla's
+    tinted blits leave blending on), so each pass multiplied the colour by the clefs' ~0.54 alpha. The fix turns
+    blending off before the blur; checked on both loaders (light clefs, blur intact).
+17. **FIXED in 7d2187d** - Fabric logs "Removed resource pack genshinstrument from options because it is no longer compatible" on a fresh
     game dir: `common/src/main/resources/pack.mcmeta` still has `pack_format: 8`. No visible effect.
+    Now `pack_format` 34 with `supported_formats` [34, 48] (resource and data pack); no pack warning on a fresh
+    Fabric game dir or on NeoForge. 1.20.1's `pack.mcmeta` also says 8 (1.20.1 is 15/15).
 
 Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge creative tab
 and F3+T (unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
