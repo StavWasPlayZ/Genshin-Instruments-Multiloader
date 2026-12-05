@@ -1,76 +1,60 @@
 ---
 name: port-version
-description: Coordinate unattended ports of Genshin Instruments (multiloader) to new Minecraft versions - a porting subagent per version in the main checkout, background builds and a testing subagent per finished version, reporting to a master session that syncs with the Even More Instruments porter. Use when Stav asks to port GI to a Minecraft version, e.g. "/port-version 1.21.1", or to port to all pending versions.
-argument-hint: "[target MC versions, default: every pending one]"
+description: Port Genshin Instruments (multiloader) to one new Minecraft version, unattended - coordinate a porting subagent and a testing subagent in the main checkout, fix what they find, and report to the port-master session, which builds the version and starts the Even More Instruments port. Use when Stav or port-master asks to port GI to a Minecraft version, e.g. "/port-version 1.21.1", or to fix a ported version ("/port-version fix 1.21.1: <failure>").
+argument-hint: "[MC version | fix <version>: <failure>]"
 ---
 
-# Port GI to new Minecraft versions
+# Port GI to a new Minecraft version
 
-Targets: `$ARGUMENTS`. This repo is porting-only: no features, no unrelated fixes while porting.
+Target: `$ARGUMENTS`. This repo is porting-only: no features, no unrelated fixes while porting.
 
 ## How this runs
 
-- **Unattended.** Stav starts this, goes to sleep, and reviews every ported version in the morning.
-  Nobody answers questions during the run: decide, write the decision down, and keep going. Stav
-  reviews the result, not the work in progress.
-- **You are the coordinator, not the porter.** You don't edit code yourself. You run:
-  - a **porting subagent** per version, one at a time, in the main checkout;
-  - a **background build** per finished version, in a snapshot outside the checkout;
-  - a **testing subagent** per finished version, on that snapshot.
-  While version N builds and is tested, the porter is already on version N+1.
-- **Master peer.** Usually a master Claude session runs alongside you and also coordinates an Even
-  More Instruments (EMI) porter. If one is there (it messages you, or `ListAgents` shows it), report to
-  it at each milestone (below) with `SendMessage`, and answer its questions. Don't end the session
-  yourself when done: report and wait; the master ends it and starts the next porting instance. With
-  no master, write the final report for Stav and stop.
+- **Unattended.** Stav starts the run, goes to sleep, and reviews every ported version in the
+  morning. Nobody answers questions during the run: decide, write the decision down, and keep going.
+- **You are the coordinator, not the porter.** You don't edit code yourself. For one version N you
+  run a **porting subagent** (section 3), then a **testing subagent** (section 4), then fix
+  subagents for what they find, one at a time, all in the main checkout.
+- **Master.** Usually the `port-master` session started you (see its skill). It builds the version
+  (production and sources jars, GameTests, server boot, Maven local) and starts the Even More
+  Instruments port against it; you don't build. Report to it with `SendMessage` (name `port-master`,
+  or the name it gives you): when N is committed, when tests are done, and when you're **done**,
+  with the final report (section 5). Answer its questions, and treat failures it sends as fix
+  requests. Don't end the session yourself: after reporting done, wait; the master stops you. With no
+  master (`ListAgents` shows none), give the final report to Stav and stop.
 - Spawn subagents with the `Agent` tool (`general-purpose`, `run_in_background: true`), never with
   `isolation: "worktree"`. Give each a self-contained brief: point it to this file's brief section,
   the version pair, the branch, and the rules below. You're re-invoked when they finish; don't poll.
+- **Main checkout only** (`~/IdeaProjects/Genshin-Instruments-Multiloader`), never a worktree: the
+  machine is unattended, and IntelliJ needs a human to confirm opening a new project, so only the
+  main checkout has an IDE. One subagent at a time uses it.
 
-## 1. Targets
+## 1. Target
 
-- Read the `port-targets` memory: its order is the source of truth (as of 2026-12-05: 1.21.1, then
-  the latest release line).
-- With `$ARGUMENTS`: port those versions, in version order. Without: every target in the memory with
-  no version branch yet (`git branch -a`), then the latest Minecraft release if it has no branch. Read
-  `latest.release` from Mojang's manifest
-  (`https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`), not from articles.
-- If arguments skip a target the memory lists first, port what was asked and note the skip in the
-  report. If nothing is left to port, say so and stop.
-- Each port starts from the previous version's branch (the one just ported, or the newest existing
-  one; `1.20.1` is the default branch).
+- `fix <version>: <failure>` → skip to section 2 step 4 for that version and failure.
+- A version → port to it. No arguments (Stav ran it by hand) → the next target in the `port-targets`
+  memory without a version branch (`git branch -a`), else the latest Minecraft release from
+  Mojang's manifest (`https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`), not from
+  articles. If that already has a branch, say there is nothing to port and stop.
+- If the version skips a target the memory lists first, port it anyway and note the skip in the
+  report.
+- The source version S is the newest version branch below N (`1.20.1` is the default branch).
 - **Loaders:** from 1.21 on, **Fabric + NeoForge, no Forge** (Stav's decision, 2026-12-05; 1.20.1
   keeps Forge). Architectury's last Forge line is 1.20.4, and modpacks and big mods dropped Forge on
-  1.21+ (all `port-targets` memory). The `forge` module becomes a `neoforge` module.
+  1.21+ (all in the `port-targets` memory). The `forge` module becomes a `neoforge` module.
 
-## 2. Pipeline per version N
+## 2. Steps
 
-1. **Port.** Start the porting subagent for N (brief in section 3). It works in the main checkout
-   (`~/IdeaProjects/Genshin-Instruments-Multiloader`): never a worktree. The machine is unattended,
-   and IntelliJ needs a human to confirm opening a new project, so only the main checkout has an IDE.
-   Only one subagent may use the main checkout at a time.
-2. **Snapshot.** When the porter reports N committed with `./gradlew build` green, export the
-   branch: `git archive N | tar -x -C <scratchpad>/gi-N` (a plain copy, not a worktree). Everything
-   below runs there, so the checkout is free for the next port.
-3. **Background build** (Bash, `run_in_background`, target JDK) in the snapshot:
-   - `./gradlew build` → production jars and `-sources` jars per loader; check both exist in each
-     loader's `build/libs`.
-   - `./gradlew :fabric:runGametest`.
-   - Boot each loader's production server jar with `nogui` against a temp world and stop it once it
-     says `Done`.
-   - `./gradlew publishToMavenLocal` (artifacts are `com.cstav:genshinstrument-<loader>-<mc>`): EMI
-     builds against these.
-4. **Next port.** Start the porting subagent for N+1 right away; don't wait for steps 3 and 5.
-5. **Test.** When the build is green, start the testing subagent on the snapshot (brief in section
-   4). Only one testing subagent at a time: they share Hyprland workspace 8 and the `gi_test` sink.
-6. **Fixes.** Failures from the build or tests go to a fix subagent, which runs in the main checkout
-   once no porter is using it: switch to branch N, fix, commit, then carry the fix onto every later
-   version branch (cherry-pick, adapting it where the APIs differ), then switch back. Re-run the build
-   and the failed tests on a fresh snapshot.
-
-**Milestones to report to the master:** N ported (branch, commits, API breaks); N published to Maven
-local (artifacts, what EMI will need to change); N tested (results, HUMAN items); fixes carried
-forward; all done.
+1. **Port.** Start the porting subagent for S → N. When it's done, `./gradlew build` passes and N is
+   committed locally; tell the master.
+2. **Test.** Start the testing subagent on branch N.
+3. **Record.** Have the testing subagent's doc text committed on branch N, and update the
+   `pending-ingame-tests` memory with what Stav must still check by hand.
+4. **Fix.** Each failure (from tests, or sent by the master) goes to a fix subagent: on branch N,
+   fix, rebuild, re-run the failed checks, commit; then carry the fix onto every later version branch
+   that exists (cherry-pick, adapting it where the APIs differ), building each. Leave the checkout on
+   the branch it was on.
+5. **Done.** Report to the master and wait (or report to Stav and stop).
 
 ## 3. Porting subagent brief
 
@@ -130,27 +114,26 @@ the section 3 rows and anything left undone.
 
 ## 4. Testing subagent brief
 
-Test version N from the snapshot `<scratchpad>/gi-N` (never the main checkout), with the target JDK.
-The build, unit tests and Fabric GameTests already ran; run only the in-game tests that are relevant,
-as `docs/PORT_TESTING.md` defines them:
+Test version N on branch N in the main checkout, with the target JDK. Don't change code: report
+failures. The build and unit tests already passed, and the master runs the Fabric GameTests and the
+production server boot; run only the in-game tests that are relevant, as `docs/PORT_TESTING.md`
+defines them:
 
 - Section 2 smoke test on every loader N ships for (mandatory every port).
 - The section 3 rows the porter listed, re-running the matching `IN_GAME_TESTS.md` sections.
 - Not section 1 (automated) and not section 4 (human only: list those).
 
 Driving: `tools/test-driver` (README), clients on Hyprland workspace 8 in dwindle, servers with
-`nogui`, audio on the `gi_test` sink, root steps through `pkexec`. Results and generated files stay in
-the snapshot or the scratchpad, no environment dumps. Report results per check (PASS / FAIL with
+`nogui`, audio on the `gi_test` sink, root steps through `pkexec`. Results and generated files go to
+the scratchpad or gitignored folders, no environment dumps, driver jars removed from `run/mods`
+afterwards, and a clean `git status`. Report results per check (PASS / FAIL with
 evidence / HUMAN / BLOCKED), plus the text to add to the docs:
 - a new section for N in `docs/IN_GAME_TESTS.md`;
 - in `docs/PORT_TESTING.md`, which section 3 rows applied to N and why, and new version notes.
 
-The coordinator has those doc changes committed on branch N (by the next subagent to use the main
-checkout) and updates the `pending-ingame-tests` memory with what Stav must still check by hand.
-
 ## 5. Final report
 
-For Stav's morning review (and the master): per version, the branch and its commits, loaders and
-dependency versions, what the donors contributed, section 3 rows applied, results of build,
-GameTests, server boot and in-game tests (with HUMAN / BLOCKED items), fixes and where they were
-carried, API breaks for the changelog and EMI, and anything unfinished. Nothing is pushed.
+To the master (and so to Stav's morning review): the branch and its commits, loaders and
+dependency versions, what the donors contributed, section 3 rows applied, build and in-game test
+results (with HUMAN / BLOCKED items), fixes and where they were carried, API breaks for the changelog
+and what EMI will need to change, and anything unfinished. Nothing is pushed.
