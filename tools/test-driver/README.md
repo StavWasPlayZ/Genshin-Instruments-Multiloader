@@ -50,7 +50,8 @@ To launch a client without Gradle, capture its argv once from a Gradle launch
 (`tr '\0' '\n' < /proc/<pid>/cmdline > tools/test-driver/build/fabric-client.argv`), then:
 
 ```sh
-pactl load-module module-null-sink sink_name=gi_test   # keep game audio off the speakers
+# keep game audio off the speakers; load the sink only if it isn't there yet
+pactl list short sinks | grep -q gi_test || pactl load-module module-null-sink sink_name=gi_test
 tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.argv fabric/run /tmp/client.log
 ```
 
@@ -80,6 +81,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `cfg <key> <value>`, `cfgget <key>`, `cfgsave`, `opts` | Client config and the options screen |
 | `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
 | `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
+| `creative`, `tabs [id]`, `seltab <id>` | Open the creative inventory; list creative tabs (item counts, or one tab's items); select a tab |
 
 See `Driver.java` for the full list.
 
@@ -90,4 +92,6 @@ See `Driver.java` for the full list.
 - MIDI on Fabric: run `aseqdump -p 14:0`, select the bridge device, and play files from `mkmid.py` with
   `aplaymidi -p 14:0`.
 - Afterwards, remove the jars from `fabric/run/mods` and `neoforge/run/mods` so normal dev runs don't load the
-  driver, and unload the `gi_test` sink.
+  driver.
+- Never unload the `gi_test` sink, during a run or after it: other clients (another session's, too) may still
+  play into it, and unloading it moves their audio to the speakers.

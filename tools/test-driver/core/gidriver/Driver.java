@@ -14,11 +14,16 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.lwjgl.glfw.GLFW;
 
@@ -26,6 +31,7 @@ import javax.sound.midi.MidiDevice;
 import javax.sound.midi.ShortMessage;
 import java.io.*;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -206,6 +212,32 @@ public final class Driver {
                 new net.minecraft.client.multiplayer.ServerData("test", rest, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
             case "quit" -> MC.stop();
             case "eval" -> log("ok");
+            case "creative" -> MC.setScreen(new CreativeModeInventoryScreen(
+                MC.player, MC.player.connection.enabledFeatures(), MC.options.operatorItemsTab().get()
+            ));
+            case "tabs" -> { // tabs [id]: item counts of every creative tab, or the items of one
+                for (var e : BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) {
+                    final ResourceLocation id = e.getKey().location();
+                    if (a.length > 1 && !id.toString().equals(a[1])) continue;
+                    final CreativeModeTab tab = e.getValue();
+                    final StringBuilder sb = new StringBuilder();
+                    if (a.length > 1) {
+                        for (ItemStack st : tab.getDisplayItems()) {
+                            sb.append(' ').append(BuiltInRegistries.ITEM.getKey(st.getItem()));
+                        }
+                    } else {
+                        sb.append(" n=").append(tab.getDisplayItems().size());
+                    }
+                    log("tab " + id + " '" + tab.getDisplayName().getString() + "' visible=" + tab.shouldDisplay() + " items:" + sb);
+                }
+            }
+            case "seltab" -> { // seltab <id> on an open creative inventory
+                final CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(ResourceLocation.parse(a[1]));
+                final Method select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(screen, tab);
+                log("seltab " + a[1]);
+            }
             default -> log("unknown command " + a[0]);
         }
     }
