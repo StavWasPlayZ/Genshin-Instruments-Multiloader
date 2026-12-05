@@ -179,9 +179,11 @@ public final class GICreativeModeTabs {
      * @param tab The desired tab
      * @param item A supplier of the desired item
      * @param appearsBefore This item should appear before the given item. May be null.
+     * @implNote Synchronized because Forge constructs mods in parallel, and plugin mods queue their items from
+     * their own construction.
      */
     @SuppressWarnings("UnstableApiUsage") // Architectury 9.x (1.20.1) has no stable way to fill a tab
-    public static void addToTab(int priority, ResourceKey<CreativeModeTab> tab, Supplier<Item> item, Supplier<Item> appearsBefore) {
+    public static synchronized void addToTab(int priority, ResourceKey<CreativeModeTab> tab, Supplier<Item> item, Supplier<Item> appearsBefore) {
         if (!TAB_MAP.containsKey(tab)) {
             CreativeTabRegistry.modify(CreativeTabRegistry.defer(tab), (flags, output, canUseGameMasterBlocks) ->
                 TAB_MAP.get(tab).values().forEach((entries) ->
