@@ -1,6 +1,6 @@
 ---
 name: port-version
-description: Port Genshin Instruments (multiloader) to one new Minecraft version, unattended - coordinate a porting subagent and a testing subagent in the main checkout, fix what they find, and report to the port-master session, which builds the version and starts the Even More Instruments port. Use when Stav or port-master asks to port GI to a Minecraft version, e.g. "/port-version 1.21.1", or to fix a ported version ("/port-version fix 1.21.1: <failure>").
+description: 'Port Genshin Instruments (multiloader) to one new Minecraft version, unattended - coordinate a porting subagent and a testing subagent in the main checkout, fix what they find, and report to the port-master session, which builds the version and starts the Even More Instruments port. Use when Stav or port-master asks to port GI to a Minecraft version, e.g. "/port-version 1.21.1", or to fix a ported version ("/port-version fix 1.21.1: <failure>").'
 argument-hint: "[MC version | fix <version>: <failure> | resume <version>]"
 ---
 
