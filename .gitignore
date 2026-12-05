@@ -25,3 +25,6 @@ run
 # extra dev run dirs (test runs)
 run-*
 run[0-9]*
+
+# claude code (local settings, agent worktrees)
+.claude/
