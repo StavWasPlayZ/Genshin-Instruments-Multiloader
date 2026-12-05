@@ -239,6 +239,9 @@ public abstract class InstrumentScreen extends Screen {
 
     public final InstrumentOptionsScreen optionsScreen = createOptionsScreen();
 
+    private boolean isConsentScreenActive;
+
+
     /**
      * @param instrumentId The ID of this instrument
      */
@@ -266,6 +269,9 @@ public abstract class InstrumentScreen extends Screen {
 
     @Override
     protected void init() {
+        // Potentially back from the consent screen
+        isConsentScreenActive = false;
+
         final int optionsButtonY = layout().arrange(this);
         notes().forEach((note) -> {
             addRenderableWidget(note);
@@ -291,6 +297,7 @@ public abstract class InstrumentScreen extends Screen {
         }
 
         if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get()) {
+            isConsentScreenActive = true;
             Minecraft.getInstance().setScreen(new GenshinConsentScreen(this));
         }
     }
@@ -505,7 +512,7 @@ public abstract class InstrumentScreen extends Screen {
     public void removed() {
         // For when the screen was forcibly replaced
         // This is not true for if it is replacing the instrument screen.
-        if (isOptionsScreenActive)
+        if (isOptionsScreenActive || isConsentScreenActive)
             return;
 
         if (!closed) {
