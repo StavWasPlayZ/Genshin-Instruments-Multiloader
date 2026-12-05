@@ -12,7 +12,8 @@ fi
 # Hyprland runs the command from its own working directory, so relative paths must be resolved here
 ARGV=$(realpath -m "$1"); RUN=$(realpath -m "$2"); LOG=$(realpath -m "$3")
 
-if command -v omarchy >/dev/null && [ "$(omarchy hyprland workspace layout current "$WS")" != dwindle ]; then
+# Set every time: Omarchy reports a workspace that doesn't exist yet as dwindle, then opens it in the default layout
+if command -v omarchy >/dev/null; then
     hyprctl eval "o.workspace_mode({ workspace = \"$WS\", mode = \"dwindle\" })" >/dev/null
 fi
 
@@ -20,8 +21,11 @@ fi
 # ignores the workspace rule, so Forge clients start without it
 if grep -q -- '-Dfml\.' "$ARGV"; then
     FML="$RUN/config/fml.toml"
-    if [ -f "$FML" ]; then
+    if grep -q '^earlyWindowControl' "$FML" 2>/dev/null; then
         sed -i 's/^earlyWindowControl = .*/earlyWindowControl = false/' "$FML"
+    elif [ -f "$FML" ]; then
+        # A top-level key, so it must come before the first [table]
+        sed -i '1i earlyWindowControl = false' "$FML"
     else
         mkdir -p "$RUN/config" && echo 'earlyWindowControl = false' > "$FML"
     fi
