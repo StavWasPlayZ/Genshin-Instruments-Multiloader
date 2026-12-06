@@ -753,7 +753,7 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
 | Horn model: flat in GUI/item frame/shelf/ground, 3D in hand, played model when open (`instrument_open`) | PASS | PASS (ground checked on Fabric only) |
 | Arm poses seen by the other player (lyre, horn, drum, ukulele, zither, djem djem) | PASS | PASS (render-state modifier, hook poses) |
 | Creative tab, 7 in order; lyre also in Tools & Utilities | PASS | **FAIL**: opening the creative inventory crashes the client (Finding 19, fixed: PASS on re-run) |
-| Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
+| Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS, but the pitch slider only reaches its maximum (Finding 21, found later, fixed) | same |
 | Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
 | Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
 | Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
@@ -798,6 +798,13 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
     **FIXED** in 2b4df57 (26.3 only: NeoForge 21.1 reads only `logoFile`, and 1.21.1's run showed no warning): the square
     logo is `bannerFile` (as `logoFile` was) and `iconFile` (`iconBlur` on). Re-run: both NeoForge 26.3 clients open on
     the accessibility onboarding screen with no warning screen and no `logoFile` warning in the log. The mod list itself wasn't looked at.
+21. **Pitch and MIDI octave-shift sliders always jump to their maximum** (both loaders; found in the 1.21.11 run, which
+    has the same number, and confirmed on 26.3). Any click on the Pitch slider sets +12; Octave Shift goes to +5, and MIDI
+    Channel uses the same method. `SliderButton.getValueClamped()` calls `Mth.clampedLerp(min, max, value)`, but from
+    1.21.11 on (26.3 too, checked in the bytecode) it is `clampedLerp(delta, start, end)`, so `delta = min` ≤ 0 returns
+    `max`. **FIXED** in 7da1f88 (1.21.11 a66becf): `Mth.clampedLerp(value, min, max)`. The other `Mth` calls
+    (`clampedMap`, `clamp`, `square`) keep their order on 26.3. Unit test `SliderButtonTest` checks sliders over the
+    pitch, octave, channel and volume ranges. Not re-checked in game.
 
 Not tested: crafting in a table, block instruments (GI has none; EMI 26.3), a real MIDI device on NeoForge, F3+T on
 NeoForge, reading 1.21.1 NeoForge player data.
