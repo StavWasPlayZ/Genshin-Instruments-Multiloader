@@ -1,19 +1,35 @@
 package com.cstav.genshinstrument.util;
 
+import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-
+/**
+ * Reads and writes the {@link InstrumentOpenState} of players.
+ * <p>
+ * The server's copy is the source of truth; clients get theirs through {@code NotifyInstrumentOpenPacket}.
+ */
 public final class InstrumentEntityData {
     private InstrumentEntityData() {}
 
+    /**
+     * The id of the player attachment holding the {@link InstrumentOpenState}, on both loaders.
+     * Kept from the Forge capability it replaces.
+     */
+    public static final ResourceLocation ATTACHMENT_ID = GInstrumentMod.loc("instrument_caps");
+
+    /**
+     * Keys of the untyped tag GI stored before 5.2.
+     * @deprecated The open state is now an {@link InstrumentOpenState}
+     */
+    @Deprecated(forRemoval = true)
     public static final String
         OPEN_TAG = "InstrumentOpen",
         IS_ITEM_TAG = "IsItem",
@@ -22,64 +38,64 @@ public final class InstrumentEntityData {
     ;
 
 
+    public static InstrumentOpenState getOpenState(final Player player) {
+        return Services.entityData().getOpenState(player);
+    }
+    public static void setOpenState(final Player player, final InstrumentOpenState state) {
+        Services.entityData().setOpenState(player, state);
+    }
+
+    /**
+     * @return A snapshot of the entity's {@link InstrumentOpenState}, encoded with {@link InstrumentOpenState#CODEC}.
+     * Empty for entities other than players.
+     * @deprecated The open state is no longer kept as a tag, so changing this one does nothing.
+     * Use {@link #getOpenState} and {@link #setOpenState}.
+     */
+    @Deprecated(forRemoval = true)
     public static CompoundTag getModTag(final Entity entity) {
-        return Services.entityData().getModTag(entity);
+        if (!(entity instanceof Player player))
+            return new CompoundTag();
+
+        return (CompoundTag) InstrumentOpenState.CODEC.encodeStart(NbtOps.INSTANCE, getOpenState(player))
+            .getOrThrow();
     }
 
 
     public static boolean isOpen(final Player player) {
-        return getModTag(player).getBoolean(OPEN_TAG);
+        return getOpenState(player).isOpen();
     }
+    /**
+     * @return Whether the player has an item instrument open
+     */
     public static boolean isItem(final Player player) {
-        return getModTag(player).getBoolean(IS_ITEM_TAG);
+        return getOpenState(player).isItem();
     }
 
     /**
      * The hand holding the instrument.
-     * Present only for when {@link InstrumentEntityData#isItem not an item}.
+     * Present only when an {@link InstrumentEntityData#isItem item instrument} is open.
      */
-    public static InteractionHand getHand(final Player player) {
-        return getModTag(player).getBoolean(HAND_TAG) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+    public static @Nullable InteractionHand getHand(final Player player) {
+        return getOpenState(player).hand().orElse(null);
     }
     /**
      * The position of the instrument block.
-     * Present only for when {@link InstrumentEntityData#isItem is an item}.
+     * Present only when a block instrument is open.
      */
     public static @Nullable BlockPos getBlockPos(final Player player) {
-        final CompoundTag modTag = getModTag(player);
-
-        return NbtUtils.readBlockPos(modTag, BLOCK_POS_TAG)
-            .or(() -> readLegacyBlockPos(modTag.getCompound(BLOCK_POS_TAG)))
-            .orElse(null);
-    }
-    /**
-     * Saves before 1.20.5 wrote the position as an {@code {X, Y, Z}} compound
-     */
-    private static Optional<BlockPos> readLegacyBlockPos(final CompoundTag posTag) {
-        if (posTag.isEmpty())
-            return Optional.empty();
-
-        return Optional.of(new BlockPos(posTag.getInt("X"), posTag.getInt("Y"), posTag.getInt("Z")));
+        return getOpenState(player).blockPos().orElse(null);
     }
 
 
     public static void setOpen(final Player player, final BlockPos pos) {
-        final CompoundTag modTag = getModTag(player);
-        modTag.putBoolean(OPEN_TAG, true);
-
-        modTag.put(BLOCK_POS_TAG, NbtUtils.writeBlockPos(pos));
-        modTag.putBoolean(IS_ITEM_TAG, false);
+        setOpenState(player, InstrumentOpenState.block(pos));
     }
     public static void setOpen(final Player player, final InteractionHand hand) {
-        final CompoundTag modTag = getModTag(player);
-        modTag.putBoolean(OPEN_TAG, true);
-
-        modTag.putBoolean(IS_ITEM_TAG, true);
-        modTag.putBoolean(HAND_TAG, hand == InteractionHand.OFF_HAND);
+        setOpenState(player, InstrumentOpenState.item(hand));
     }
 
     public static void setClosed(final Player player) {
-        getModTag(player).putBoolean(OPEN_TAG, false);
+        setOpenState(player, InstrumentOpenState.CLOSED);
     }
 
 }

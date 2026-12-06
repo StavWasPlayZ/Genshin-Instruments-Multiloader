@@ -10,6 +10,7 @@ import com.cstav.genshinstrument.networking.packet.instrument.s2c.OpenInstrument
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CNotePacket;
 import com.cstav.genshinstrument.util.CommonUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -176,11 +177,12 @@ public class InstrumentPacketUtil {
 
     @SuppressWarnings("resource")
     public static void setInstrumentClosed(final ServerPlayer player) {
+        final InstrumentOpenState state = InstrumentEntityData.getOpenState(player);
         // No need to go through the hassle if it's already closed
-        if (!InstrumentEntityData.isOpen(player))
+        if (!state.isOpen())
             return;
 
-        // Update the capability on server
+        // Update the state on server
         InstrumentEntityData.setClosed(player);
 
         // And clients
@@ -191,18 +193,9 @@ public class InstrumentPacketUtil {
             )
         );
 
-        final boolean isItem = InstrumentEntityData.isItem(player);
-
         // Fire server event
         InstrumentOpenStateChangedEvent.EVENT.invoker().onOpenStateChanged(new InstrumentOpenStateChangedEventArgs(
-            false,
-            player,
-            isItem
-                ? Optional.empty()
-                : Optional.ofNullable(InstrumentEntityData.getBlockPos(player)),
-            isItem
-                ? Optional.ofNullable(InstrumentEntityData.getHand(player))
-                : Optional.empty()
+            false, player, state.blockPos(), state.hand()
         ));
     }
 

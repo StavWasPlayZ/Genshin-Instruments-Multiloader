@@ -6,7 +6,6 @@ import com.cstav.genshinstrument.event.StartTrackingEntityEvent;
 import com.cstav.genshinstrument.gametest.content.GameTestContent;
 import com.cstav.genshinstrument.gametest.content.TestInstrumentBlock;
 import com.cstav.genshinstrument.item.GIItems;
-import com.cstav.genshinstrument.mixin.util.MixinConstants;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
@@ -466,21 +465,6 @@ public class InstrumentOpenStateTests implements FabricGameTest {
             GameTestContent.TEST_INSTRUMENT.defaultBlockState().setValue(TestInstrumentBlock.POWERED, true));
 
         check(InstrumentEntityData.isOpen(player), "closed by a state change of the same block");
-
-        logout(player);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void savedDataIsACopy(final GameTestHelper helper) {
-        final ServerPlayer player = player(helper, 1, 1);
-        openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.MAIN_HAND);
-
-        final CompoundTag saved = player.saveWithoutId(new CompoundTag()).getCompound(MixinConstants.ROOT_CAP);
-        final CompoundTag snapshot = saved.copy();
-        InstrumentPacketUtil.setInstrumentClosed(player);
-
-        check(saved.equals(snapshot), "closing the instrument changed already saved data");
 
         logout(player);
         helper.succeed();
