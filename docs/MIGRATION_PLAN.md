@@ -527,11 +527,14 @@ Current sites:
 - `ForgeArmPoseBridge` - `ArmPose.create("genshinstrument_pose_hook...", ...)`. Forge's
   extensible-enum names are plain strings on 1.20.1. NeoForge's enum extensions are
   namespaced, so the `neoforge/` module should register them under the mod id.
+  **Done on 1.21.1:** `GENSHINSTRUMENT_POSE_HOOK` / `_TWO_HANDED` in `enumextensions.json`.
 - `InstrumentPlayedTrigger.ID` - `new ResourceLocation("genshinstrument_instrument_played")`,
   i.e. `minecraft:genshinstrument_instrument_played`. This one already *could* be namespaced;
   it is a donor-era leftover. **Changing it is a data break:** the 7 advancement JSONs under
   `data/genshinstrument/advancements/genshin_instruments/` name the trigger by that id, and so
   may addon or datapack advancements. Move it together with those files, on a major version.
+  **Done on 1.21.1:** `genshinstrument:instrument_played`, the id both 1.21.1 donors already used,
+  so 1.21.1 data packs written for the donors keep working.
 
 ## Phase 1.5 complete - client source sets
 
@@ -741,3 +744,83 @@ push instead of that request packet; NeoForge has `PlayerEvent.StartTracking` to
 - **#9 reload listener** - Same listener and same order. Only the listener name differs, and it
   now reads `genshinstrument:instrument_theme_loaders`. Fixed: the key and reload queues are now
   concurrent, since addons register into them from parallel mod construction.
+
+## 1.21.1 port (2026-12-05)
+
+Branch `1.21.1`, from `1.20.1`. Loaders: **NeoForge + Fabric**; the `forge/` module moved to
+`neoforge/` as a pure-rename commit first. Java 21.
+
+### Versions (each from its own Maven metadata or meta API)
+
+| Dependency | Version | Source |
+|---|---|---|
+| Minecraft | 1.21.1 (range `[1.21, 1.21.1]`) | - |
+| NeoForge | 21.1.268 to build; depends on `[21.1.194,)` | maven.neoforged.net (latest 21.1); the floor is the NeoForge donor's version, untested here |
+| NeoForm (common) | 1.21.1-20240808.144430 | maven.neoforged.net |
+| FancyModLoader (common, compile-only) | 4.0.45 | NeoForge 21.1.268's POM |
+| Parchment | 1.21.1 / 2024.11.17 | maven.parchmentmc.org |
+| Fabric Loader | 0.20.1 | meta.fabricmc.net (latest stable) |
+| Fabric API | 0.116.19+1.21.1 | maven.fabricmc.net |
+| Architectury API | 13.0.12 | maven.architectury.dev |
+| Forge Config API Port | 21.1.6 | Fuzs' modresources Maven |
+| Mod Menu (dev only) | 11.0.5 | maven.terraformersmc.com |
+| Loom / ModDevGradle / Gradle | 1.9-SNAPSHOT / 2.0.77 / 8.11 | kept from 1.20.1 |
+
+### Seams on NeoForge, against the NeoForge donor
+
+| Seam | 1.20.1 Forge | 1.21.1 NeoForge | Donor |
+|---|---|---|---|
+| Entrypoint | `EventBuses.registerModEventBus` | `IEventBus` constructor injection; Architectury 13 needs no `EventBuses` | same |
+| Networking | Architectury + empty `SimpleChannel` for the handshake | Architectury payloads (`ModPacketHandler.ModPayload`) + `ProtocolPayload`, a required payload registered under `PROTOCOL_VERSION` | own `PayloadRegistrar`; dropped, see below |
+| Entity data | Capability `genshinstrument:instrument_caps` | Attachment with the same id, `CompoundTag` codec, players only | attachment `instrument_caps`, typed |
+| Start tracking | `PlayerEvent.StartTracking` | same event (still fires after the spawn bundle) | `ReqInstrumentOpenStatePacket` - not ported, as planned above |
+| Arm pose | `ArmPose.create` | `enumextensions.json` + `EnumProxy` with `IArmPoseTransformer` | enum extensions, one per pose |
+| Key context | `IKeyConflictContext` | same, NeoForge package | same |
+| Config | `ModLoadingContext.registerConfig` | `ModContainer.registerConfig` | same |
+| Horn model | `forge:separate_transforms` | `neoforge:separate_transforms` | re-registered as `genshinstrument:separate_transforms` |
+
+Networking: GI keeps Architectury's networking on both loaders, so plugin mods' `IModPacket`s work
+unchanged. Each packet class gets its own payload type, `<namespace>:<class name>`, and travels
+inside a `ModPayload`; a packet that fails to decode is dropped by its receiver, as before.
+Architectury's channels carry no version, hence `ProtocolPayload`.
+
+### Other decisions
+
+- **Config:** common now compiles against NeoForge's config API (`ModConfigSpec`,
+  `net.neoforged.fml.config.ModConfig`), from Forge Config API Port's `common-neoforgeapi` artifact
+  plus FML's loader jar (compile-only). Fabric registers through FCAP's `NeoForgeConfigRegistry`.
+  Same TOML file and keys, so client configs carry over.
+- **Blocks:** `use` became `useWithoutItem` (1.20.5). `BaseEntityBlock` now requires `codec()`,
+  so every concrete instrument block must provide one.
+- **Block position in player data:** 1.20.5's `NbtUtils` writes an int array instead of an
+  `{X, Y, Z}` compound. `InstrumentEntityData.getBlockPos` reads both.
+- **Blur:** the donors' Fabric `GameRendererMixin` (blend around `processBlurEffect`) became an
+  override of `Screen.renderBlurredBackground` in `AbstractInstrumentOptionsScreen`. No mixin, both
+  loaders, and only GI's screens are touched.
+- **Advancement predicates:** 1.20.5 removed ItemPredicate's `tag` field; `root.json` and
+  `people_of_the_springs.json` now use `"items": "#..."`. Both 1.21.1 donors shipped the broken form.
+
+### Save compatibility (1.20.1 world → 1.21.1)
+
+- GI items carry no NBT, so the data-component migration has nothing to convert.
+- Fabric player data keeps its NBT root `genshinstrument:instrument_caps`.
+- NeoForge does not read Forge's `ForgeCaps` data. Only the instrument-open state lives there, and
+  it is closed on logout, so nothing is lost in practice.
+- The block position format change is read both ways (above).
+- Client config: same file, same keys.
+
+### Plugin mod API breaks (changelog)
+
+- Config types: `ForgeConfigSpec` → `ModConfigSpec` (NeoForge's), so `ModClientConfigs` fields,
+  `IConfigHelper.register(ModConfig.Type, ModConfigSpec)` and `ModConfig` (now
+  `net.neoforged.fml.config`) change type.
+- `ModCriteria.INSTRUMENT_PLAYED_TRIGGER` is a `RegistrySupplier<InstrumentPlayedTrigger>`;
+  `InstrumentPlayedTrigger.TriggerInstance` is a codec record. Trigger id
+  `genshinstrument:instrument_played`.
+- `ModPacketHandler` gains `type(Class)` and the `ModPayload` record; `IModPacket` is unchanged
+  (the buffer handed to it is a `RegistryFriendlyByteBuf` on the network).
+- `AbstractInstrumentBlock`: overrides `useWithoutItem` instead of `use`; subclasses need `codec()`.
+- Loader module package `.forge` → `.neoforge` (`InstrumentKeyConflictContext` moved).
+- `GInstrumentMod.loc(String)` added.
+- Vanilla's own 1.20.2-1.21 changes reach plugin mods too (payloads, `ResourceLocation`
+  factories, data-pack folder names, GUI render signatures).

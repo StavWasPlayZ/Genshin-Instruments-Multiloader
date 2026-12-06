@@ -21,7 +21,7 @@ public class InstrumentKeyMappings {
     public static void load() {}
 
     /**
-     * Only read while an instrument screen is open. The Forge module scopes their
+     * Only read while an instrument screen is open. The NeoForge module scopes their
      * conflict context to that.
      */
     public static final KeyMapping

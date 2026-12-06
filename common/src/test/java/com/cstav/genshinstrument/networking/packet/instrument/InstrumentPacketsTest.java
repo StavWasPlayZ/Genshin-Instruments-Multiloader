@@ -39,9 +39,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class InstrumentPacketsTest {
     private static final ResourceLocation
-        NOTES = new ResourceLocation("genshinstrument_test", "packet_notes"),
-        HELD = new ResourceLocation("genshinstrument_test", "packet_held"),
-        INSTRUMENT = new ResourceLocation("genshinstrument_test", "packet_instrument");
+        NOTES = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_notes"),
+        HELD = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_held"),
+        INSTRUMENT = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_instrument");
 
     private static NoteSound[] notes;
     private static HeldNoteSound[] held;
@@ -109,7 +109,7 @@ class InstrumentPacketsTest {
 
     @Test
     void unknownSoundsAreIgnored() {
-        final ResourceLocation unknown = new ResourceLocation("genshinstrument_test", "packet_unknown");
+        final ResourceLocation unknown = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_unknown");
 
         final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         new NoteSound(0, unknown).writeToNetwork(buf);
@@ -124,7 +124,7 @@ class InstrumentPacketsTest {
 
     @Test
     void packetsWithUnknownSoundsAreDropped() {
-        final ResourceLocation unknown = new ResourceLocation("genshinstrument_test", "packet_unknown");
+        final ResourceLocation unknown = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_unknown");
 
         final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         new C2SNoteSoundPacket(new NoteSound(0, unknown), META).write(buf);
@@ -238,7 +238,7 @@ class InstrumentPacketsTest {
         final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeUUID(player);
         buf.writeBoolean(isOpen);
-        buf.writeOptional(pos, FriendlyByteBuf::writeBlockPos);
+        buf.writeOptional(pos, (b, p) -> b.writeBlockPos(p));
         buf.writeOptional(hand, FriendlyByteBuf::writeEnum);
         return ByteBufUtil.hexDump(buf);
     }

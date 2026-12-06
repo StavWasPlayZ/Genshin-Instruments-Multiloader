@@ -30,7 +30,7 @@ public class TransposeButton extends SquareIconButton {
     }
 
     private static ResourceLocation sprite(final String name) {
-        return new ResourceLocation(GInstrumentMod.MODID, SPRITE_LOC + name + ".png");
+        return GInstrumentMod.loc(SPRITE_LOC + name + ".png");
     }
 
     private static Component transpositionHint() {

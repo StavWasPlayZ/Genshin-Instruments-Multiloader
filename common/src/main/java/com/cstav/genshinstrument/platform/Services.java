@@ -2,6 +2,7 @@ package com.cstav.genshinstrument.platform;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.services.IConfigHelper;
+import com.cstav.genshinstrument.platform.services.ICreativeTabHelper;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
 
 import java.util.ServiceLoader;
@@ -14,7 +15,7 @@ import java.util.function.Supplier;
  * Every such capability is an accessor on this class, so that call sites read as
  * {@code Services.config().register(...)} and never touch {@link ServiceLoader}
  * themselves. Implementations live in the loader modules under
- * {@code com.cstav.genshinstrument.fabric} / {@code .forge} and are bound through
+ * {@code com.cstav.genshinstrument.fabric} / {@code .neoforge} and are bound through
  * {@code META-INF/services}.
  * <p>
  * Services resolve <i>lazily</i>, on first use.
@@ -25,12 +26,16 @@ public class Services {
 
     private static final Supplier<IConfigHelper> CONFIG = lazy(IConfigHelper.class);
     private static final Supplier<IEntityDataHelper> ENTITY_DATA = lazy(IEntityDataHelper.class);
+    private static final Supplier<ICreativeTabHelper> CREATIVE_TABS = lazy(ICreativeTabHelper.class);
 
     public static IConfigHelper config() {
         return CONFIG.get();
     }
     public static IEntityDataHelper entityData() {
         return ENTITY_DATA.get();
+    }
+    public static ICreativeTabHelper creativeTabs() {
+        return CREATIVE_TABS.get();
     }
 
 

@@ -16,7 +16,11 @@ PASS / FAIL / PASS* (passes, with a note) / - (not run). Evidence paths are unde
 `fabric/src/gametest/` is a test-only mod (`genshinstrument_gametest`, not shipped, not on the
 `runClient`/`runServer` classpath). It uses real `ServerPlayer` mock players
 (`GameTestHelper.makeMockServerPlayerInLevel`); packets sent to them are read back from their
-connection's queue.
+connection. On 1.20.1 that was the connection's queue. From 1.20.2 on, mock connections sit on an
+`EmbeddedChannel`, so packets are read from its outbound buffer, and GI's payloads arrive already
+encoded in Architectury's `NetworkAggregator.BufCustomPacketPayload`. Mock players also never tick
+their connection or move, so on 1.20.2+ the tests send each player's chunks themselves and recheck
+tracking (`sendChunks`), or no player ever starts tracking another.
 
 Run headless (no window, ~25 s):
 
@@ -24,7 +28,7 @@ Run headless (no window, ~25 s):
 JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew :fabric:runGametest
 ```
 
-Exit code 0 and `All 10 required tests passed :)` in the log; JUnit report at
+Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
 `fabric/build/gametest/report.xml`. World is created in `fabric/build/gametest/`.
 
 | Test | Covers | Result |
@@ -39,6 +43,8 @@ Exit code 0 and `All 10 required tests passed :)` in the log; JUnit report at
 | `startTrackingEventFires` | Fabric `StartTrackingMixin` fires `StartTrackingEntityEvent` both ways | PASS |
 | `startTrackingPushesOpenState` | B joins after A opened: B is sent `NotifyInstrumentOpenPacket(A, open)` | PASS |
 | `startTrackingSkipsClosedPlayers` | no open packet for a closed player | PASS |
+| `instrumentsTabHoldsEveryInstrumentInOrder` | GI's creative tab lists the 7 instruments, in order | PASS |
+| `toolsTabEndsWithEveryInstrumentInOrder` | Tools & Utilities ends with the 7 instruments, in order | PASS |
 
 Not covered (needs Forge GameTest wiring or a client): the Forge `PlayerEvent.StartTracking` bridge,
 client-side packet handling, rendering. The `common` JUnit tests (`./gradlew :common:test`) are separate.
@@ -642,3 +648,95 @@ doesn't concern GI's jar, but a server on loader 0.16.9 needs Fabric API ≤ 0.9
 
 Also seen: the refactor's oddity 1 (two foreign NoteRings per held press) is still there on both loaders. Finding 2
 is dev-only.
+
+## 1.21.1 port (2026-12-05)
+
+### Porter's notes
+
+Fabric GameTests: 15/15 PASS on 1.21.1 after the test fixes in section 0. Both dev dedicated servers
+(`:fabric:runServer`, `:neoforge:runServer`) reach `Done`, with no recipe or advancement
+loading errors. Everything below still needs an in-game check.
+
+Fixes ported from the 1.21.1 donors, or found while porting, to verify in game:
+
+| Change | Where | Check |
+|---|---|---|
+| Instrument screens draw no menu background or blur (1.20.2+ `Screen.render` draws them) | `InstrumentScreen.renderBackground` is a no-op | Playing over the world looks as on 1.20.1: no blur, no dark overlay |
+| Options screens no longer draw their own background; the blur pass runs with blending off (it was on, see Finding 16) | `AbstractInstrumentOptionsScreen` | Options over an instrument: blurred, instrument visible beneath, no black background |
+| Drum and options button rows: 1.20.1's `LinearLayout` is 1.21's `EqualSpacingLayout` (same algorithm), so the donors' hand-tuned `spacing(...)` values were not needed | `DjemDjemDrumLayout`, `GloriousDrumLayout`, `InstrumentOptionsScreen` | Drum buttons and option rows placed as on 1.20.1 |
+| Genshin consent screen laid out by `WarningScreen` (title, message, then the button), as in the donors | `GenshinConsentScreen` | Readable, button reachable at small GUI scales |
+| Two advancements used ItemPredicate `"tag"`, which 1.20.5+ ignores, so any instrument (or any item) granted them. Also wrong in both 1.21.1 donors | `root.json`, `people_of_the_springs.json` | People of the Springs needs a Liyue instrument, not any |
+| Trigger id is now `genshinstrument:instrument_played` (was `minecraft:genshinstrument_instrument_played`), as in the 1.21.1 donors | `InstrumentPlayedTrigger` and all advancement JSONs | Every instrument advancement triggers |
+| Horn model loader is NeoForge's built-in `neoforge:separate_transforms` (the NeoForge donor re-registered it as `genshinstrument:separate_transforms`) | `nightwind_horn*.json` | NeoForge: horn flat in GUI, ground and item frame; 3D in hand |
+| Fabric item-render mixin: 1.21 moved `ItemRenderer.render`'s model argument to the end | `ItemRendererMixin` | Fabric: same horn check |
+| NeoForge arm poses through `enumextensions.json` (`GENSHINSTRUMENT_POSE_HOOK*`) | `NeoForgeArmPoseBridge` | NeoForge: arm poses for every instrument, held and block, third person |
+| NeoForge player data in an attachment instead of a capability | `ModDataAttachment` | NeoForge: open state survives relog as before (closed on logout) |
+| NeoForge protocol refusal: a required, versioned payload instead of Forge's empty channel | `ProtocolPayload` | NeoForge: client without GI, or with another protocol, is refused |
+
+### In-game test run
+
+Automated run on `1.21.1` @ c3baacb (Fabric 0.20.1 + API 0.116.19, NeoForge 21.1.268, Architectury 13.0.12), dev
+clients and dev dedicated servers, no human input. Evidence (screenshots, logs, a WAV) in
+`/tmp/claude-1000/s/548437067394/scratchpad/port-1.21.1/tests/` (temporary). The test world was a copy of a 1.20.1
+Fabric world (DataVersion 3465 → 3955), opened on both loaders.
+
+| Check | Fabric | NeoForge |
+|---|---|---|
+| Client, dev server, two clients join | PASS | PASS (update-check parse error only: `updates.json` 404) |
+| All 7 instruments open, notes, sound, ring | PASS | PASS; audio captured on `gi_test` (-5.6 dBFS) |
+| Horn: hold/release sound, HeldNoteRings, flat in GUI/frame/ground, 3D in hand, played model | PASS | PASS; hotbar stays flat while the horn is open (Finding 14 gone) |
+| Arm poses seen by the other player (lyre, horn, drum, ukulele) | PASS | PASS (`enumextensions.json` poses) |
+| Creative tab, 7 in order | PASS | BLOCKED (inventory can't be opened by the driver on an unfocused NeoForge window); after Finding 19's fix PASS |
+| Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
+| Resource-pack theme (red lyre), F3+T reload | PASS | theme PASS, F3+T not sent |
+| Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
+| Options over an instrument: blurred, instrument visible | PASS, but clefs and staff lines turn black (Finding 16, fixed) | same |
+| Consent screen: layout, Acknowledge returns to the instrument and saves | - | PASS |
+| Shared screen taps, foreign held horn notes, sound on the other client | PASS | PASS |
+| Start-tracking: out of range and back while playing / after closing; Nether and back | PASS | PASS |
+| Advancements: root not granted for non-instruments; People of the Springs only for ukulele/djem djem; every instrument trigger fires | PASS | triggers PASS |
+| Recipes load and unlock (`/recipe give`) | PASS (crafting itself not driven) | PASS |
+| Transpose keys | PASS | PASS, also with Sprint on Left Alt |
+| Controls screen with Sprint on Left Alt | n/a | marked red (as Finding 3 on Forge) |
+| MIDI device note → button | PASS (aseqdump bridge) | BLOCKED for a device (no rawmidi port without root); injected events PASS |
+| NeoForge player attachment: open/closed state | n/a | PASS (`neoforge:attachments` → `genshinstrument:instrument_caps`) |
+| 1.20.1 world on 1.21.1: instruments kept, player data | PASS | PASS (Fabric-format data ignored, as planned) |
+| NeoForge protocol: client protocol 5.9 vs server 6.0 | n/a | PASS, refused at configuration naming `genshinstrument:protocol` |
+| NeoForge client without GI | n/a | PASS, refused (`genshinstrument:protocol` missing on the client) |
+| Fabric GI client → NeoForge server | refused by NeoForge ("not running NeoForge") | - |
+
+#### Findings
+
+16. **FIXED in 4f0b8a7 - Options screens over an instrument draw the clefs and staff lines black** (both loaders). Over the blurred
+    background the instrument is visible but its translucent white clefs/staff become solid black; on the
+    instrument screen itself they are light. New with the 1.21 blur (`AbstractInstrumentOptionsScreen.renderBlurredBackground`).
+    Cause: blending was on during the six blur passes (`BlendMode` skips state it thinks it applied, and vanilla's
+    tinted blits leave blending on), so each pass multiplied the colour by the clefs' ~0.54 alpha. The fix turns
+    blending off before the blur; checked on both loaders (light clefs, blur intact).
+17. **FIXED in 7d2187d** - Fabric logs "Removed resource pack genshinstrument from options because it is no longer compatible" on a fresh
+    game dir: `common/src/main/resources/pack.mcmeta` still has `pack_format: 8`. No visible effect.
+    Now `pack_format` 34 with `supported_formats` [34, 48] (resource and data pack); no pack warning on a fresh
+    Fabric game dir or on NeoForge. 1.20.1's `pack.mcmeta` also says 8 (1.20.1 is 15/15).
+19. **FIXED - NeoForge: the creative tabs after GI's are empty and hidden** (found by Even More Instruments'
+    tests; numbered as on 26.3, where it crashes the client). Building a tab's contents threw `IllegalArgumentException:
+    Itemstack 0 minecraft:air does not exist in tab's list`: Architectury's `CreativeTabOutput.accept` inserts after
+    `ItemStack.EMPTY`, which NeoForge's `BuildCreativeModeTabContentsEvent.insertAfter` rejects, and the exception
+    aborted the event for every later listener and tab. `GICreativeModeTabs` now appends through the
+    `ICreativeTabHelper` platform service, which uses each loader's own tab event (NeoForge `event.accept`, Fabric
+    `ItemGroupEvents.modifyEntriesEvent`). Checked in a NeoForge dev client, the creative screen opened by the driver
+    with `setScreen`: every vanilla tab has items, Instruments lists the 7 in order, Tools & Utilities ends with them,
+    no exception in the log. New Fabric GameTests `CreativeTabTests` check the order.
+
+Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge F3+T
+(unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
+
+Block instrument poses, NeoForge (2026-12-06, after 1.21.11's Finding 22): PASS. EMI 1.21.1's koto placed and opened in a
+NeoForge 21.1.268 dev client, with a scratchpad copy of the driver given `useon`, `camera`, `yaw` and `newworld`. With the
+body turned 70° from a front camera the arms are forward while the koto is open and down once it is closed. A straight
+front view hides the block pose (it only tilts the arms forward), which is what 1.21.11's report misread. Evidence in
+`/tmp/claude-1000/s/768937067390/scratchpad/res/screenshots-1.21.1/` (temporary). Fabric not re-run.
+
+How it was driven: dev servers through a console FIFO **outside** the project (IntelliJ opens FIFOs in the project tree and
+steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
+mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
+GI-less client used the captured argv with GI removed from `-cp`/`fml.modFolders` and `--quickPlayMultiplayer`.

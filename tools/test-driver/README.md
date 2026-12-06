@@ -28,11 +28,11 @@ On another Linux desktop, launch clients with `launch-java.sh` directly instead 
 | Path | What it is |
 |---|---|
 | `core/gidriver/Driver.java` | The driver: reads commands, runs them on the client thread, logs results |
-| `fabric/`, `forge/`, `res-fabric/`, `res-forge/` | Loader entrypoints and mod metadata |
-| `forgestub/` | Compile-only stub of Forge's `@Mod` |
+| `fabric/`, `neoforge/`, `res-fabric/`, `res-neoforge/` | Loader entrypoints and mod metadata |
+| `neoforgestub/` | Compile-only stub of NeoForge's `@Mod` |
 | `midi/`, `res-midi/` | `BridgeProvider`: exposes an ALSA sequencer port as a Java Sound MIDI device (Fabric jar) |
 | `dump.init.gradle` | Gradle init script adding `giDump`, which writes the compile classpaths and run commands to `build/dump/` |
-| `build.sh` | Compiles the jars into `build/` and installs them into `fabric/run/mods` and `forge/run/mods` |
+| `build.sh` | Compiles the jars into `build/` and installs them into `fabric/run/mods` and `neoforge/run/mods` |
 | `launch-gradle.sh`, `launch-java.sh`, `start-client.sh`, `start-server.sh` | Launch clients (without focus, on workspace 8 or `-w <workspace>`, switched to dwindle on Omarchy) and a dedicated server, with game audio on the `gi_test` sink |
 | `send.sh` | Sends commands to a running client and prints its output |
 | `mkmid.py` | Writes small MIDI files for `aplaymidi` |
@@ -42,7 +42,7 @@ On another Linux desktop, launch clients with `launch-java.sh` directly instead 
 From the repo root:
 
 ```sh
-JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :forge:giDump
+JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
 tools/test-driver/build.sh
 ```
 
@@ -50,14 +50,15 @@ To launch a client without Gradle, capture its argv once from a Gradle launch
 (`tr '\0' '\n' < /proc/<pid>/cmdline > tools/test-driver/build/fabric-client.argv`), then:
 
 ```sh
-pactl load-module module-null-sink sink_name=gi_test   # keep game audio off the speakers
+# keep game audio off the speakers; load the sink only if it isn't there yet
+pactl list short sinks | grep -q gi_test || pactl load-module module-null-sink sink_name=gi_test
 tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.argv fabric/run /tmp/client.log
 ```
 
 `-w <workspace>` is optional; without it the game opens on workspace 8 (Even More Instruments' driver uses 9), still without focus. On Omarchy the script first switches that workspace to the dwindle layout, so the clients tile side by side.
 
-Forge clients also need `-Dorg.lwjgl.openal.libname=/usr/lib/libopenal.so.1` in their argv, or they lose
-the audio device.
+On 1.20.1, Forge clients also needed `-Dorg.lwjgl.openal.libname=/usr/lib/libopenal.so.1` in their argv,
+or they lost the audio device. Add it to NeoForge clients' argv if they do too.
 
 ## Sending commands
 
@@ -80,6 +81,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `cfg <key> <value>`, `cfgget <key>`, `cfgsave`, `opts` | Client config and the options screen |
 | `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
 | `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
+| `creative`, `tabs [id]`, `seltab <id>` | Open the creative inventory; list creative tabs (item counts, or one tab's items); select a tab |
 
 See `Driver.java` for the full list.
 
@@ -89,5 +91,7 @@ See `Driver.java` for the full list.
   whole config file.
 - MIDI on Fabric: run `aseqdump -p 14:0`, select the bridge device, and play files from `mkmid.py` with
   `aplaymidi -p 14:0`.
-- Afterwards, remove the jars from `fabric/run/mods` and `forge/run/mods` so normal dev runs don't load the
-  driver, and unload the `gi_test` sink.
+- Afterwards, remove the jars from `fabric/run/mods` and `neoforge/run/mods` so normal dev runs don't load the
+  driver.
+- Never unload the `gi_test` sink, during a run or after it: other clients (another session's, too) may still
+  play into it, and unloading it moves their audio to the speakers.

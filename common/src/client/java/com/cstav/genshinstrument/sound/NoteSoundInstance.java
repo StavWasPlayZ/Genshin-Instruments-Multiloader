@@ -51,7 +51,7 @@ public class NoteSoundInstance extends SimpleSoundInstance {
             return sound;
 
         return new Sound(
-            sound.getLocation().toString(),
+            sound.getLocation(),
             sound.getVolume(), sound.getPitch(), sound.getWeight(),
             sound.getType(), sound.shouldStream(), sound.shouldPreload(),
             InstrumentPacketUtil.PLAY_DISTANCE

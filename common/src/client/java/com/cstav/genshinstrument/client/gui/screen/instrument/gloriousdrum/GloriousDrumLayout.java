@@ -4,14 +4,14 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.IInstrumen
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.layouts.LinearLayout.Orientation;
+import net.minecraft.client.gui.layouts.EqualSpacingLayout;
+import net.minecraft.client.gui.layouts.EqualSpacingLayout.Orientation;
 
 @Environment(EnvType.CLIENT)
 public class GloriousDrumLayout implements IInstrumentLayout {
     @Override
     public int arrange(final InstrumentScreen screen) {
-        final LinearLayout layout1 = createRow(screen, GloriousDrumButtonType.DON, 2),
+        final EqualSpacingLayout layout1 = createRow(screen, GloriousDrumButtonType.DON, 2),
             layout2 = createRow(screen, GloriousDrumButtonType.KA, 1.3f);
 
         // Make layout magic
@@ -27,9 +27,9 @@ public class GloriousDrumLayout implements IInstrumentLayout {
         return screen.height/2 + 25;
     }
 
-    private static LinearLayout createRow(final InstrumentScreen screen, final GloriousDrumButtonType type,
+    private static EqualSpacingLayout createRow(final InstrumentScreen screen, final GloriousDrumButtonType type,
                                           final float widthPercent) {
-        final LinearLayout layout = new LinearLayout(
+        final EqualSpacingLayout layout = new EqualSpacingLayout(
             0, 0,
             (int)(screen.width/widthPercent), screen.getNoteSize(),
             Orientation.HORIZONTAL

@@ -82,7 +82,7 @@ repositories {
 }
 
 // Declare capabilities on the outgoing configurations. No bare "$group:${project.name}" one: every
-// MultiLoader project is named common/forge/fabric, so it would collide with consumers in the same group.
+// MultiLoader project is named common/neoforge/fabric, so it would collide with consumers in the same group.
 // Read more about capabilities here: https://docs.gradle.org/current/userguide/component_capabilities.html#sec:declaring-additional-capabilities-for-a-local-component
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
     configurations."$variant".outgoing {
@@ -145,9 +145,9 @@ processResources {
             'mod_id'                       : mod_id,
             'license'                      : license,
             'description'                  : project.description,
-            "forge_version": forge_version,
-            "forge_loader_version_range": forge_loader_version_range,
-            "forge_version_range": forge_version_range,
+            'neoforge_version'             : neoforge_version,
+            'neoforge_version_range'       : neoforge_version_range,
+            'neoforge_loader_version_range': neoforge_loader_version_range,
             'credits'                      : credits,
             'java_version'                 : java_version,
             'forgeconfigapiport_version'   : forgeconfigapiport_version,
@@ -158,7 +158,7 @@ processResources {
         key, value -> [(key): value instanceof String ? value.replace("\n", "\\n") : value]
     }
 
-    filesMatching(['META-INF/mods.toml']) {
+    filesMatching(['META-INF/neoforge.mods.toml']) {
         expand expandProps
     }
 

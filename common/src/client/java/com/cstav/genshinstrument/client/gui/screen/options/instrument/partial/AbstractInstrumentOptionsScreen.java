@@ -4,6 +4,8 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.util.ClientUtil;
+import com.mojang.blaze3d.shaders.BlendMode;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -72,10 +74,21 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
             gui.pose().translate(0, 0, 1);
         });
 
-        renderBackground(gui);
         super.render(gui, pMouseX, pMouseY, pPartialTick);
 
         gui.drawCenteredString(font, title, width/2, 15, Color.WHITE.getRGB());
+    }
+
+    /**
+     * The blur passes are meant to replace the main target, but {@link BlendMode} skips turning blending
+     * off when it thinks it already did, and drawing the instrument beneath leaves it on (vanilla's tinted
+     * blits do). Blending then multiplies the colour by the target's alpha on every pass, so the
+     * instrument's translucent clefs and staff lines turn black.
+     */
+    @Override
+    protected void renderBlurredBackground(float pPartialTick) {
+        RenderSystem.disableBlend();
+        super.renderBlurredBackground(pPartialTick);
     }
 
 

@@ -29,8 +29,8 @@ class ModPacketHandlerTest {
 
     @Test
     void idsLiveUnderTheHandlersNamespace() {
-        assertEquals(new ResourceLocation("some_addon", "toclientpacket"), handler.id(ToClientPacket.class));
-        assertEquals(new ResourceLocation("some_addon", "toserverpacket"), handler.id(ToServerPacket.class));
+        assertEquals(ResourceLocation.fromNamespaceAndPath("some_addon", "toclientpacket"), handler.id(ToClientPacket.class));
+        assertEquals(ResourceLocation.fromNamespaceAndPath("some_addon", "toserverpacket"), handler.id(ToServerPacket.class));
     }
 
     @Test

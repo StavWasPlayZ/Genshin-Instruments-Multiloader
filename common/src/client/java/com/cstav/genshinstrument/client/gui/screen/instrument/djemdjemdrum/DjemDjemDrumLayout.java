@@ -4,8 +4,8 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.IInstrumen
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.layouts.LinearLayout.Orientation;
+import net.minecraft.client.gui.layouts.EqualSpacingLayout;
+import net.minecraft.client.gui.layouts.EqualSpacingLayout.Orientation;
 
 /**
  * Two rows of two pad pairs each
@@ -14,7 +14,7 @@ import net.minecraft.client.gui.layouts.LinearLayout.Orientation;
 public class DjemDjemDrumLayout implements IInstrumentLayout {
     @Override
     public int arrange(final InstrumentScreen screen) {
-        final LinearLayout layout1 = createRow(screen, 0),
+        final EqualSpacingLayout layout1 = createRow(screen, 0),
             layout2 = createRow(screen, 1);
 
         // Make layout magic
@@ -30,22 +30,22 @@ public class DjemDjemDrumLayout implements IInstrumentLayout {
         return screen.height/2 + 25;
     }
 
-    private static LinearLayout createRow(final InstrumentScreen screen, final int row) {
+    private static EqualSpacingLayout createRow(final InstrumentScreen screen, final int row) {
         final int noteSize = screen.getNoteSize();
 
-        final LinearLayout generalLayout = new LinearLayout(
+        final EqualSpacingLayout generalLayout = new EqualSpacingLayout(
             0, 0,
             (int)(screen.width/2f), noteSize,
             Orientation.HORIZONTAL
         );
 
-        final LinearLayout leftLayout = new LinearLayout(
+        final EqualSpacingLayout leftLayout = new EqualSpacingLayout(
             0, 0,
             -40, noteSize,
             Orientation.HORIZONTAL
         );
 
-        final LinearLayout rightLayout = new LinearLayout(
+        final EqualSpacingLayout rightLayout = new EqualSpacingLayout(
             0, 0,
             -40, noteSize,
             Orientation.HORIZONTAL

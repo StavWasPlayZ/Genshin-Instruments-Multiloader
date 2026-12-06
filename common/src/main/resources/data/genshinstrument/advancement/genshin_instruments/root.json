@@ -1,0 +1,34 @@
+{
+    "display": {
+        "icon": {
+            "id": "genshinstrument:floral_zither"
+        },
+
+        "title": {
+            "translate": "genshinstrument.advancements.main.root.title"
+        },
+        "description": {
+            "translate": "genshinstrument.advancements.main.root.description"
+        },
+
+        "background": "minecraft:textures/block/note_block.png"
+    },
+
+    "criteria": {
+        "has_instruments": {
+            "trigger": "inventory_changed",
+
+            "conditions": {
+                "items": [
+                    {
+                        "items": "#genshinstrument:instruments"
+                    }
+                ]
+            }
+        }
+    },
+
+    "requirements": [
+        ["has_instruments"]
+    ]
+}

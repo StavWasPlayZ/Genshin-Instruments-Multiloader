@@ -23,7 +23,7 @@ public abstract class ItemRendererMixin {
     private ItemModelShaper itemModelShaper;
 
     @ModifyVariable(at = @At("HEAD"), method = "render", argsOnly = true)
-    private BakedModel injectRender(BakedModel model, ItemStack itemStack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    private BakedModel injectRender(BakedModel model, ItemStack itemStack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay, BakedModel originalModel) {
         final ModifyItemRendersModelEventArgs args = new ModifyItemRendersModelEventArgs(
             model, itemStack, displayContext, itemModelShaper
         );

@@ -63,10 +63,10 @@ public class GISounds {
 
 
     /**
-     * Shorthand for {@code new ResourceLocation(GInstrumentMod.MODID, name)}
+     * Shorthand for {@code GInstrumentMod.loc(name)}
      */
     private static ResourceLocation loc(final String name) {
-        return new ResourceLocation(GInstrumentMod.MODID, name);
+        return GInstrumentMod.loc(name);
     }
 
     /**

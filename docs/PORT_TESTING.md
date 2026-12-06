@@ -23,6 +23,8 @@ covered:
 | Registrar params (stereo, already-registered, chains), held registrar lengths | `NoteSoundRegistrarTest`, `HeldNoteSoundRegistrarTest` |
 | MIDI device selection logic: index/name lookup, built-ins hidden, off/on reopen, failed open, None | `MidiControllerTest` |
 | Instrument open state on the server: item held/removed, off-hand, block distance, logout, start-tracking sync | Fabric GameTests |
+| Every instrument recipe loads (data-pack folder and format) and crafts its instrument | `RecipeTests` (Fabric GameTest) |
+| Creative tabs: GI's tab lists the 7 instruments in order; Tools & Utilities ends with them | `CreativeTabTests` (Fabric GameTest; NeoForge's tab event is still smoke-test item 5) |
 
 Java's MIDI API (`javax.sound.midi`) is part of the JDK, not Minecraft, so MIDI device handling only needs
 re-testing if the JDK version changes.
@@ -41,13 +43,14 @@ version ships for.
 3. One note-ring and held note (Nightwind Horn) look and sound right; the Horn's flat GUI model and 3D
    in-hand model are right.
 4. Third-person arm pose while playing, item and block instrument.
-5. Creative tab lists the instruments, in order.
+5. Creative tab lists the instruments, in order (Fabric: `CreativeTabTests`). On NeoForge, also check that every
+   vanilla tab still has items: a failing tab event empties all later tabs (Finding 19).
 6. Options screen opens; one option of each kind (label type, pitch, volume) applies; config persists
    after a restart; the loader's config button (Mod Menu / mod list) opens it.
 7. Theme reload (F3+T) with one resource pack theme.
 8. Multiplayer, two clients: the other player sees you playing and hears your notes; walk out of
    range and back.
-9. A recipe crafts the instrument; an advancement triggers.
+9. An advancement triggers (recipes are covered by `RecipeTests`).
 10. MIDI: one note from a device presses a button.
 
 ## 3. Full re-test - only when the port changed that area
@@ -58,7 +61,7 @@ Re-run the matching `IN_GAME_TESTS.md` section when the version diff hits it:
 |---|---|
 | Networking (e.g. 1.20.2 configuration phase, 1.20.5 `CustomPacketPayload`/`StreamCodec`) | All multiplayer sections, protocol refusal, held notes remotely |
 | Item NBT → data components (1.20.5) | Instrument items, open state from items, save compat (EMI records especially) |
-| Data-pack folder renames (1.21: `advancements`→`advancement`, `tags/items`→`tags/item`, `recipes`→`recipe`) | Recipes, tags, advancements, recipe viewers |
+| Data-pack folder renames (1.21: `advancements`→`advancement`, `tags/items`→`tags/item`, `recipes`→`recipe`) | Tags, advancements, recipe viewers (recipes themselves: `RecipeTests`) |
 | `ResourceLocation` construction (1.21: `fromNamespaceAndPath`) | Sounds registering per namespace, themes, packets (build catches most) |
 | GUI rendering (1.21.2 blit/render types, 1.21.6 GUI render rewrite) | All screens, note rings, accidentals tint, blend state, background, scaling |
 | Entity render states (1.21.2+: models pose from render state, not the entity) | Arm poses on both loaders; the Fabric pose mixin and the Forge/NeoForge bridge |
@@ -77,7 +80,37 @@ Write down per port which rows applied, so the next port starts from that list.
 - Compatibility with other mods on that version (performance mods, recipe viewers, EMI).
 - Save compatibility between the previous and new release on the same version.
 
+## Ports so far
+
+Which section 3 rows applied per port (results in `IN_GAME_TESTS.md`).
+
+### 1.20.1 → 1.21.1 (2026-12-05)
+
+Section 3 rows that applied:
+
+| Row | Why |
+|---|---|
+| Networking | 1.20.2 configuration phase, 1.20.5 `CustomPacketPayload`/`StreamCodec`; GI packets in `ModPayload`; new NeoForge `ProtocolPayload` |
+| Item NBT → data components | 1.20.5; GI items carry no NBT, only save compat; player-data block pos now an int array |
+| Data-pack folder renames | 1.21 `recipe`/`advancement`/`tags/item`; recipe results and icons use `id`; trigger id moved to `genshinstrument:`; two `"tag"` item predicates fixed |
+| `ResourceLocation` construction | 1.21 factories (sounds, themes, packet ids) |
+| GUI rendering | 1.20.2 menu background/blur, 1.21 blur blending, `LinearLayout` → `EqualSpacingLayout`, consent screen |
+| Item models | `neoforge:separate_transforms`; Fabric `ItemRendererMixin` signature |
+| Keybinds | key conflict context moved to NeoForge |
+| Creative tab API | Architectury 13 `CreativeTabRegistry` |
+| A new loader | NeoForge replaces Forge: entrypoint, attachment, start-tracking, enum-extension poses, config, protocol |
+
+Not applied: entity render states (1.21.2+), 1.21.2+ GUI render types, item model definitions (1.21.4), sound API.
+Section 4 for this port: MIDI hardware applies (game JDK 17 → 21).
+
 ## Version notes
 
 Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after this page's sources, so
 check its changelogs for the areas in section 3 before porting.
+
+- **1.21.1:** NeoForge clients ignore keys sent to an unfocused window, so the driver can't open the inventory there
+  (creative tab, F3+T): judge those by hand or on Fabric. The creative screen opens without keys through
+  `Minecraft.setScreen(new CreativeModeInventoryScreen(...))` (driver `creative`; how Finding 19's fix was checked). Java Sound doesn't find the driver's MIDI bridge on NeoForge's
+  classpath; a real MIDI port needs `snd-virmidi` (root). A version mismatch is testable without old jars: patch
+  `GIPacketHandler.PROTOCOL_VERSION`'s inlined constant in a copy of `ProtocolPayload.class`.
+- Keep dev-server console FIFOs outside the project tree while IntelliJ is open.

@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class NightwindHornScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(GInstrumentMod.MODID, "nightwind_horn");
+    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("nightwind_horn");
 
     public NightwindHornScreen() {
         super(INSTRUMENT_ID);

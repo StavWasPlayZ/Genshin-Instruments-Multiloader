@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
  * <p>
  * The seam is deliberately just the tag: everything this mod stores about an entity
  * is plain NBT, so only <i>getting somewhere to put it</i> is loader-specific. Fabric
- * backs it with an entity mixin, Forge with a capability, and the interpretation of
+ * backs it with an entity mixin, NeoForge with an attachment, and the interpretation of
  * the tag stays in common with {@code InstrumentEntityData}.
  *
  * @author StavWasPlayZ

@@ -329,8 +329,8 @@ public abstract class InstrumentScreen extends Screen {
     protected IconToggleButton initVisibilityButton() {
         return new IconToggleButton(
             VISIBILITY_BUTTON_MARGIN, VISIBILITY_BUTTON_MARGIN,
-            new ResourceLocation(GInstrumentMod.MODID, VISIBILITY_SPRITE_LOC + "enabled.png"),
-            new ResourceLocation(GInstrumentMod.MODID, VISIBILITY_SPRITE_LOC + "disabled.png"),
+            GInstrumentMod.loc(VISIBILITY_SPRITE_LOC + "enabled.png"),
+            GInstrumentMod.loc(VISIBILITY_SPRITE_LOC + "disabled.png"),
             (btn) -> onInstrumentRenderStateChanged(instrumentRenders())
         );
     }
@@ -397,6 +397,12 @@ public abstract class InstrumentScreen extends Screen {
 
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
+
+    /**
+     * Instruments are played over the world, so no menu background or blur
+     */
+    @Override
+    public void renderBackground(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {}
 
 
     @Override

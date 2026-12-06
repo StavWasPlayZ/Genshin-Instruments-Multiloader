@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class DjemDjemDrumScreen extends InstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(GInstrumentMod.MODID, "djem_djem_drum");
+    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("djem_djem_drum");
 
     public static final String[] NOTE_LAYOUT = {
         "C#", "C#", "F", "Bb",

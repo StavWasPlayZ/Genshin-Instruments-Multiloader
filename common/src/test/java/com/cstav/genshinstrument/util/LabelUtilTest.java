@@ -4,6 +4,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.junit.jupiter.api.Test;
 
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class LabelUtilTest {
@@ -76,7 +78,10 @@ class LabelUtilTest {
         final TranslatableContents contents = assertInstanceOf(TranslatableContents.class, component.getContents());
         assertEquals(LabelUtil.TRANSLATABLE_PATH + solfege, contents.getKey());
 
-        assertEquals(1, component.getSiblings().size());
-        assertEquals(accidental, component.getSiblings().get(0).getString());
+        // Since 1.21, appending an empty string adds no sibling
+        final String suffix = component.getSiblings().stream()
+            .map(Component::getString)
+            .collect(Collectors.joining());
+        assertEquals(accidental, suffix);
     }
 }

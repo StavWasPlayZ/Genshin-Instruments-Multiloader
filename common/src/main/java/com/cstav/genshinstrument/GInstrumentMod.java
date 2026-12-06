@@ -11,6 +11,7 @@ import com.cstav.genshinstrument.networking.buttonidentifier.GloriousDrumNoteIde
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifiers;
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
 import com.cstav.genshinstrument.sound.GISounds;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +23,13 @@ import org.slf4j.LoggerFactory;
 public class GInstrumentMod {
 	public static final String MODID = "genshinstrument";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
+
+	/**
+	 * @return A resource location under GI's namespace
+	 */
+	public static ResourceLocation loc(final String path) {
+		return ResourceLocation.fromNamespaceAndPath(MODID, path);
+	}
 
 	public static void init() {
 		GIPacketHandler.register();
