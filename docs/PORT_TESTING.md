@@ -123,6 +123,8 @@ Section 3 rows that applied:
 Not applied: networking (payloads unchanged). Section 4: MIDI hardware doesn't apply (game JDK stays 21).
 The code comes from the tested 26.3 port, walked back to 1.21.11's APIs (`MIGRATION_PLAN.md`); the parts that
 differ from 26.3 (NeoForge arm pose registration, GLFW keys, `codec()`, `logoFile`, `pack.mcmeta`) were never run.
+Result: one failure, Finding 21 (`Mth.clampedLerp` parameter order: pitch / MIDI octave-shift sliders pinned to max), not
+caught by the build because the signature kept its types. Block removal and block poses wait for EMI 1.21.11.
 
 ## Version notes
 
@@ -137,4 +139,9 @@ check its changelogs for the areas in section 3 before porting.
 - **1.21.11:** Fabric's Loom 1.13 keeps its launch config in `fabric/.gradle/loom-cache/launch.cfg`, as on 1.21.1.
   The driver's key and mouse commands send GLFW codes (mouse left is 0); it has both `creative` and `keyclick`.
   NeoForge 21.11 still reads `logoFile`, not 26.3's `bannerFile`/`iconFile`.
+  `Mth.clampedLerp` is `(delta, start, end)` from 1.21.11 on (1.21.1: `(start, end, delta)`): same types, so only
+  behaviour breaks; check every `Mth` lerp call on a port. Gamerule ids are snake_case (`advance_time`). On NeoForge, a
+  test resource pack listed alone in `options.txt` (`["file/x"]`) loads below `mod_resources`, so GI's own styles win:
+  list it as `["vanilla","mod_resources","file/x"]`. NeoForge clients need ~20 s after a long teleport before a screenshot
+  shows the loaded chunks.
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.
