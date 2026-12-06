@@ -125,7 +125,7 @@ The code comes from the tested 26.3 port, walked back to 1.21.11's APIs (`MIGRAT
 differ from 26.3 (NeoForge arm pose registration, GLFW keys, `codec()`, `logoFile`, `pack.mcmeta`) were never run.
 Result: one failure, Finding 21 (`Mth.clampedLerp` parameter order: pitch / MIDI octave-shift sliders pinned to max), not
 caught by the build because the signature kept its types (fixed, now covered by `SliderButtonTest`). Block removal
-and block poses wait for EMI 1.21.11.
+and block poses passed with EMI 1.21.11 (a NeoForge pose report, Finding 22, was a front-view misread).
 
 ## Version notes
 

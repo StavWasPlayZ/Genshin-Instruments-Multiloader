@@ -773,7 +773,7 @@ keys on K/J). Evidence in `/tmp/claude-1000/s/203355374858/scratchpad/res/` (tem
 | Mod list: GI entry shows its logo (`logoFile`) | - | PASS |
 | `pack.mcmeta` 34-94: no pack warning in either log | PASS | PASS |
 | MIDI device note → button | PASS (aseqdump bridge, after resetting the octave shift Finding 21 had set to +5) | injected events PASS; device BLOCKED (as on 1.21.1) |
-| Block instruments (poses, break while playing, `preRemoveSideEffects`) | BLOCKED (needs EMI) | BLOCKED |
+| Block instruments (poses, break while playing, `preRemoveSideEffects`) | PASS (EMI 1.21.11's run) | PASS (poses: Finding 22; removal: EMI 1.21.11's run) |
 
 #### Findings
 
@@ -786,9 +786,20 @@ keys on K/J). Evidence in `/tmp/claude-1000/s/203355374858/scratchpad/res/` (tem
     (`clampedMap`, `clamp`, `square`) were checked against the 1.21.11 bytecode and keep their order. New unit test
     `SliderButtonTest` builds sliders over the pitch, octave, channel and volume ranges and gets each value back (it fails
     on the old call). Not re-checked in game. Also fixed on 26.3.
+22. **Block instruments don't pose the arms on NeoForge** (reported by EMI 1.21.11's run: keyboard stand and koto,
+    front third-person view, arms looked down while Fabric's looked forward). **Not a bug.** Re-checked on NeoForge
+    21.11.48 with EMI 1.21.11's jar and its driver (`useon`), with temporary logging: the client gets the block position
+    (`{BlockPos:[I;0,-60,-4],InstrumentOpen:1b,IsItem:0b}`), `NeoForgeArmPoseBridge` hooks both arms, and
+    `ClientEvents.poseForBlockInstrument` sets `xRot = -0.9` on both (a render layer read the posed model back:
+    L -0.85, R -0.95). The block pose only rotates the arms forward, so from straight in front they are foreshortened and
+    the hands just end higher; the item poses also turn the arms inwards (`zRot`), which a front view shows. Fabric's
+    screenshot was taken with the camera much closer. Seen at an angle (body turned 70° from the camera) the arms are
+    forward with the koto or keyboard open and down once closed, on both 1.21.1 and 1.21.11. Nothing changed; the
+    block-position sync stays covered by `InstrumentPacketsTest` (`NotifyInstrumentOpenPacket` round trip) and the
+    GameTest `InstrumentOpenStateTests` (server-side position).
 
-Not tested: block instruments (GI has none; EMI 1.21.11), a real MIDI device on NeoForge, section 1.9's channel-type
-and distance measurements, crafting in a table.
+Not tested: a real MIDI device on NeoForge, section 1.9's channel-type and distance measurements, crafting in a table.
+Evidence for Finding 22 in `/tmp/claude-1000/s/768937067390/scratchpad/res/` (temporary).
 
 How it was driven: `tools/test-driver` as committed. The second client of each loader got its own run dir (`--gameDir .`,
 `--username Bob`); the NeoForge server argv is the client's with the `serverRun*` arg files plus `nogui`. Dev servers
