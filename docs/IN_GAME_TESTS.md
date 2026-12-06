@@ -809,6 +809,12 @@ Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys
 Not tested: crafting in a table, block instruments (GI has none; EMI 26.3), a real MIDI device on NeoForge, F3+T on
 NeoForge, reading 1.21.1 NeoForge player data.
 
+Block instrument poses, NeoForge (2026-12-06, after 1.21.11's Finding 22, which was a front-view misread): BLOCKED in
+game, since EMI has no 26.3 build. From reading the code, the block path matches 1.21.11's, which passed on NeoForge:
+`ClientEvents`, `ModArmPose`, `PosePlayerArmEvent` and the open-state sync are unchanged, and `NeoForgeArmPoseBridge`
+only registers through `registerAvatarEntityModifier`. That same hook already poses the item instruments here.
+Check from an angle, not straight in front: the block pose only tilts the arms forward.
+
 How it was driven: `tools/test-driver` with three local fixes, since committed (8e794f4):
 - left mouse button is `MouseButtonInfo` 1 under SDL;
 - the driver waits for `Minecraft.getInstance()` on NeoForge;
