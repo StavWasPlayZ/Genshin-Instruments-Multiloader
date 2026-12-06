@@ -824,3 +824,17 @@ How it was driven: `tools/test-driver` with three local fixes, since committed (
 The NeoForge dev server needs `nogui` added: `:neoforge:runServer --args=nogui` passes it before the main class, so it
 was launched from the client argv with the `serverRun*` arg files plus `nogui`. Fixed in e5111fa (1.21.1 fa4a745):
 the server run passes `nogui` as a program argument; `:neoforge:runServer` starts with no window on both branches.
+
+## Typed open state (2026-12-06)
+
+`InstrumentOpenState` in a player attachment on both loaders, instead of the untyped tag. Two Fabric dev clients on a
+`nogui` dev server, checked with the driver's new `openstate` command (NeoForge not run on 26.3; it was on 1.21.1):
+
+| Check | Fabric |
+|---|---|
+| Open an item instrument (main hand, off hand): the state is set on both clients, the other client sees the pose | PASS |
+| Close with Escape: closed on both clients | PASS |
+| `save-all` while open: `fabric:attachments` → `genshinstrument:instrument_caps` holds `{hand: "main_hand"}` | PASS |
+| Disconnect while open: closed for the other client, nothing saved; rejoin: closed on both | PASS |
+
+The dev server needed `whitelist off`: 26.3's dedicated server turns the whitelist on by default.
