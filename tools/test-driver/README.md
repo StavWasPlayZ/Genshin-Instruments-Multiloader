@@ -13,7 +13,7 @@ Linux only, as a whole:
 
 | Part | Needs | Runs on |
 |---|---|---|
-| Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input | Linux, macOS (not Windows) |
+| Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input; the driver runs `mkfifo` itself | Linux, macOS (not Windows) |
 | `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-25` | Linux, macOS |
 | Capturing client argv | `/proc/<pid>/cmdline` | Linux |
 | `start-client.sh` | Hyprland (`hyprctl`) to open the game without focus, optionally on a given workspace | Linux + Hyprland |
