@@ -18,7 +18,6 @@ import com.cstav.genshinstrument.networking.packet.instrument.c2s.CloseInstrumen
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,9 +25,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -57,7 +58,7 @@ public abstract class InstrumentScreen extends Screen {
     }
     
 
-    private final ResourceLocation instrumentId;
+    private final Identifier instrumentId;
     private final IInstrumentDefaults defaults;
 
     private InstrumentResources resources;
@@ -169,7 +170,7 @@ public abstract class InstrumentScreen extends Screen {
     }
 
 
-    public ResourceLocation getInstrumentId() {
+    public Identifier getInstrumentId() {
         return instrumentId;
     }
 
@@ -245,13 +246,13 @@ public abstract class InstrumentScreen extends Screen {
     /**
      * @param instrumentId The ID of this instrument
      */
-    protected InstrumentScreen(final ResourceLocation instrumentId) {
+    protected InstrumentScreen(final Identifier instrumentId) {
         this(instrumentId, IInstrumentDefaults.CONFIGS);
     }
     /**
      * @param defaults The values this instrument starts with
      */
-    protected InstrumentScreen(final ResourceLocation instrumentId, final IInstrumentDefaults defaults) {
+    protected InstrumentScreen(final Identifier instrumentId, final IInstrumentDefaults defaults) {
         super(CommonComponents.EMPTY);
         this.instrumentId = instrumentId;
         this.defaults = defaults;
@@ -280,7 +281,7 @@ public abstract class InstrumentScreen extends Screen {
         initOptionsButton(optionsButtonY);
 
         transposition.resetPitch();
-        optionsScreen.init(Minecraft.getInstance(), width, height);
+        optionsScreen.init(width, height);
 
         boolean wasEnabled = false;
         // Could be not null on screen refresh event
@@ -386,13 +387,7 @@ public abstract class InstrumentScreen extends Screen {
     }
     public void renderInstrument(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (ModClientConfigs.RENDER_BACKGROUND.get()) {
-            RenderSystem.enableBlend();
-
-            ClientUtil.setShaderColor(Color.WHITE, .6f);
-            layout().renderBackground(this, pGuiGraphics);
-            ClientUtil.resetShaderColor();
-
-            RenderSystem.disableBlend();
+            layout().renderBackground(this, pGuiGraphics, ClientUtil.argb(Color.WHITE, .6f));
         }
 
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
@@ -406,21 +401,21 @@ public abstract class InstrumentScreen extends Screen {
 
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (transposition.keyPressed(pKeyCode, pScanCode))
+    public boolean keyPressed(@NotNull KeyEvent event) {
+        if (transposition.keyPressed(event))
             return true;
 
-        final Optional<NoteButton> note = notes().byKey(pKeyCode);
+        final Optional<NoteButton> note = notes().byKey(event.key());
         if (note.isPresent()) {
             note.get().play();
             return true;
         }
 
-        return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        return super.keyPressed(event);
     }
     @Override
-    public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
-        if (transposition.keyReleased(pKeyCode, pScanCode))
+    public boolean keyReleased(@NotNull KeyEvent event) {
+        if (transposition.keyReleased(event))
             return true;
 
         // Release a focused note (in case pressed Enter)
@@ -429,13 +424,13 @@ public abstract class InstrumentScreen extends Screen {
         }
 
         // Filter non-instrument keys
-        if (!isKeyConsumed(pKeyCode, pScanCode))
+        if (!isKeyConsumed(event))
             return false;
 
         unlockFocused();
-        notes().byKey(pKeyCode).ifPresent(NoteButton::release);
+        notes().byKey(event.key()).ifPresent(NoteButton::release);
 
-        return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+        return super.keyReleased(event);
     }
 
 
@@ -443,15 +438,15 @@ public abstract class InstrumentScreen extends Screen {
      * @return {@code true} if the given key is being used by this instrument.
      * Otherwise, {@code false}.
      */
-    public boolean isKeyConsumed(final int keyCode, final int scanCode) {
-        return notes().byKey(keyCode).isPresent() || transposition.isTransposeKey(keyCode, scanCode);
+    public boolean isKeyConsumed(final KeyEvent event) {
+        return notes().byKey(event.key()).isPresent() || transposition.isTransposeKey(event);
     }
 
 
     @Override
-    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
+    public boolean mouseReleased(@NotNull MouseButtonEvent event) {
         unlockFocused();
-        return super.mouseReleased(pMouseX, pMouseY, pButton);
+        return super.mouseReleased(event);
     }
 
     /**
@@ -669,7 +664,7 @@ public abstract class InstrumentScreen extends Screen {
      * @deprecated Use {@link InstrumentResources#getResourceFromGlob(String)} of {@link #resources()}
      */
     @Deprecated
-    public ResourceLocation getResourceFromGlob(final String path) {
+    public Identifier getResourceFromGlob(final String path) {
         return resources().getResourceFromGlob(path);
     }
 
@@ -677,15 +672,15 @@ public abstract class InstrumentScreen extends Screen {
      * @deprecated Use {@link InstrumentResources#getInternalResourceFromGlob(String)}
      */
     @Deprecated
-    public static ResourceLocation getInternalResourceFromGlob(final String path) {
+    public static Identifier getInternalResourceFromGlob(final String path) {
         return InstrumentResources.getInternalResourceFromGlob(path);
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(ResourceLocation)}
+     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(Identifier)}
      */
     @Deprecated
-    public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {
+    public static Identifier getInstrumentRootPath(final Identifier instrumentId) {
         return InstrumentResources.getInstrumentRootPath(instrumentId);
     }
 
@@ -695,7 +690,7 @@ public abstract class InstrumentScreen extends Screen {
      */
     @Deprecated
     @SuppressWarnings("DeprecatedIsStillUsed")
-    public ResourceLocation getSourcePath() {
+    public Identifier getSourcePath() {
         return (resources != null)
             ? resources.sourceId()
             : getThemeLoader().subjectInstrumentId;
@@ -705,7 +700,7 @@ public abstract class InstrumentScreen extends Screen {
      * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String, boolean)} of {@link #resources()}
      */
     @Deprecated
-    public ResourceLocation getResourceFromRoot(final String path, final boolean considerGlobal) {
+    public Identifier getResourceFromRoot(final String path, final boolean considerGlobal) {
         return resources().getResourceFromRoot(path, considerGlobal);
     }
 
@@ -713,12 +708,12 @@ public abstract class InstrumentScreen extends Screen {
      * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String)} of {@link #resources()}
      */
     @Deprecated
-    public ResourceLocation getResourceFromRoot(final String path) {
+    public Identifier getResourceFromRoot(final String path) {
         return resources().getResourceFromRoot(path);
     }
 
     /**
-     * @deprecated Pass the instrument ID to {@link #InstrumentScreen(ResourceLocation)}
+     * @deprecated Pass the instrument ID to {@link #InstrumentScreen(Identifier)}
      * instead of overriding {@link #getInstrumentId()}
      */
     @Deprecated

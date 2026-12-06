@@ -8,7 +8,7 @@ import com.mojang.logging.LogUtils;
 import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.slf4j.Logger;
 
@@ -41,13 +41,13 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      */
     private static final Map<String, DeferredRegister<SoundEvent>> SOUND_EVENTS = new ConcurrentHashMap<>();
 
-    private static final HashMap<ResourceLocation, NoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
-    public static NoteSound[] getSounds(final ResourceLocation baseSoundName) {
+    private static final HashMap<Identifier, NoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
+    public static NoteSound[] getSounds(final Identifier baseSoundName) {
         return SOUNDS_REGISTRY.get(baseSoundName);
     }
 
 
-    public NoteSoundRegistrar(ResourceLocation baseSoundLocation) {
+    public NoteSoundRegistrar(Identifier baseSoundLocation) {
         super(baseSoundLocation);
     }
 
@@ -103,7 +103,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
         return registerGrid(DEF_ROWS, DEF_COLUMNS);
     }
 
-    protected NoteSound createNote(ResourceLocation soundLocation, int index, Map<RegistrarParam, Object> paramMap) {
+    protected NoteSound createNote(Identifier soundLocation, int index, Map<RegistrarParam, Object> paramMap) {
         final NoteSound sound = new NoteSound(index, baseSoundLocation);
 
         setSoundField((soundEvent) -> sound.mono = soundEvent, soundLocation, paramMap);
@@ -113,7 +113,7 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
 
         return sound;
     }
-    protected NoteSound createNote(ResourceLocation soundLocation, int index) {
+    protected NoteSound createNote(Identifier soundLocation, int index) {
         return createNote(soundLocation, index, paramsMap);
     }
     /**
@@ -121,10 +121,10 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      * and passes it to the consumer upon its registration.
      * @param paramMap The params of the note being created
      */
-    protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, ResourceLocation soundLocation,
+    protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, Identifier soundLocation,
                                  Map<RegistrarParam, Object> paramMap) {
         if (getBool(paramMap, Param.ALREADY_REGISTERED)) {
-            fieldConsumer.apply(BuiltInRegistries.SOUND_EVENT.get(soundLocation));
+            fieldConsumer.apply(BuiltInRegistries.SOUND_EVENT.getValue(soundLocation));
         } else {
             SOUND_EVENTS.computeIfAbsent(soundLocation.getNamespace(), (namespace) -> {
                 final DeferredRegister<SoundEvent> register = DeferredRegister.create(namespace, Registries.SOUND_EVENT);
@@ -146,16 +146,16 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
      * <p>Call {@link NoteSoundRegistrar#registerAll()} after all registrations
      * are complete.</p>
      */
-    public Chained chain(ResourceLocation soundLocation) {
+    public Chained chain(Identifier soundLocation) {
         return new Chained(soundLocation);
     }
     public final class Chained extends ChainedNoteSoundRegistrar<NoteSound, NoteSoundRegistrar> {
-        private final ResourceLocation soundLocation;
+        private final Identifier soundLocation;
         /**
          * This chained note's own params, so they don't carry over to the registrar or later chains
          */
         private final Map<RegistrarParam, Object> chainParams = new HashMap<>();
-        public Chained(ResourceLocation soundLocation) {
+        public Chained(Identifier soundLocation) {
             super(NoteSoundRegistrar.this.getThis());
             this.soundLocation = soundLocation;
         }

@@ -3,7 +3,7 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.partial;
 import com.cstav.genshinstrument.GInstrumentMod;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Locates the textures and the theme of an instrument.
@@ -13,19 +13,19 @@ import net.minecraft.resources.ResourceLocation;
  * @param themeLoader  The theme of the instrument
  */
 @Environment(EnvType.CLIENT)
-public record InstrumentResources(ResourceLocation instrumentId, ResourceLocation sourceId,
+public record InstrumentResources(Identifier instrumentId, Identifier sourceId,
                                   InstrumentThemeLoader themeLoader) {
     /**
      * Uses the resource directory of the instrument the theme loader is styling
      */
-    public InstrumentResources(ResourceLocation instrumentId, InstrumentThemeLoader themeLoader) {
+    public InstrumentResources(Identifier instrumentId, InstrumentThemeLoader themeLoader) {
         this(instrumentId, themeLoader.subjectInstrumentId, themeLoader);
     }
 
     /**
      * @return The resources of the given instrument, taken from its own directory
      */
-    public static InstrumentResources of(final ResourceLocation instrumentId) {
+    public static InstrumentResources of(final Identifier instrumentId) {
         return new InstrumentResources(instrumentId, InstrumentThemeLoader.of(instrumentId));
     }
 
@@ -41,18 +41,18 @@ public record InstrumentResources(ResourceLocation instrumentId, ResourceLocatio
         return "textures/gui/genshinstrument/";
     }
 
-    public static ResourceLocation getInternalResourceFromGlob(final String path) {
+    public static Identifier getInternalResourceFromGlob(final String path) {
         return GInstrumentMod.loc(getGlobalRootPath() + path);
     }
 
-    public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {
+    public static Identifier getInstrumentRootPath(final Identifier instrumentId) {
         return instrumentId.withPath(getGlobalRootPath() + "instrument/" + instrumentId.getPath());
     }
 
     /**
      * @return The resource laid inside the instruments' directory
      */
-    public ResourceLocation getResourceFromGlob(final String path) {
+    public Identifier getResourceFromGlob(final String path) {
         return sourceId.withPath(getGlobalRootPath() + "instrument/" + path);
     }
 
@@ -70,7 +70,7 @@ public record InstrumentResources(ResourceLocation instrumentId, ResourceLocatio
      * @param considerGlobal If {@link InstrumentThemeLoader#isGlobalThemed() a global resource pack is enabled}, take the resource from there
      * @return The resource contained in this instrument's root directory
      */
-    public ResourceLocation getResourceFromRoot(final String path, final boolean considerGlobal) {
+    public Identifier getResourceFromRoot(final String path, final boolean considerGlobal) {
         return (considerGlobal && InstrumentThemeLoader.isGlobalThemed())
                 ? InstrumentThemeLoader.GLOBAL_LOC.withSuffix("/" + path)
                 : sourceId.withPath(getPath() + path);
@@ -82,7 +82,7 @@ public record InstrumentResources(ResourceLocation instrumentId, ResourceLocatio
      *
      * @return The resource contained in this instrument's root directory
      */
-    public ResourceLocation getResourceFromRoot(final String path) {
+    public Identifier getResourceFromRoot(final String path) {
         return getResourceFromRoot(path, true);
     }
 }

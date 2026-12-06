@@ -7,7 +7,7 @@ import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CHeldNoteSou
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -28,7 +28,7 @@ public class HeldNoteSoundPacketUtil {
      * @param phase The phase for the packet to report
      */
     public static void sendPlayerPlayNotePackets(Entity initiator, HeldNoteSound sound,
-                                                 ResourceLocation instrumentId, int pitch, int volume,
+                                                 Identifier instrumentId, int pitch, int volume,
                                                  HeldSoundPhase phase) {
         fireEntityEvent(initiator,
             InstrumentPacketUtil.sendPlayerPlayNotePackets(
@@ -63,7 +63,7 @@ public class HeldNoteSoundPacketUtil {
      * @param pitch The pitch of the sound to initiate
      * @param phase The phase for the packet to report
      */
-    public static void sendPlayNotePackets(Level level, BlockPos pos, HeldNoteSound sound, ResourceLocation instrumentId,
+    public static void sendPlayNotePackets(Level level, BlockPos pos, HeldNoteSound sound, Identifier instrumentId,
                                            int pitch, int volume, HeldSoundPhase phase,
                                            InitiatorID initiatorID) {
         fireGenericEvent(level,

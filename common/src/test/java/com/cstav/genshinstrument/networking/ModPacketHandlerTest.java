@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.networking;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.junit.jupiter.api.Test;
 
@@ -29,8 +29,8 @@ class ModPacketHandlerTest {
 
     @Test
     void idsLiveUnderTheHandlersNamespace() {
-        assertEquals(ResourceLocation.fromNamespaceAndPath("some_addon", "toclientpacket"), handler.id(ToClientPacket.class));
-        assertEquals(ResourceLocation.fromNamespaceAndPath("some_addon", "toserverpacket"), handler.id(ToServerPacket.class));
+        assertEquals(Identifier.fromNamespaceAndPath("some_addon", "toclientpacket"), handler.id(ToClientPacket.class));
+        assertEquals(Identifier.fromNamespaceAndPath("some_addon", "toserverpacket"), handler.id(ToServerPacket.class));
     }
 
     @Test

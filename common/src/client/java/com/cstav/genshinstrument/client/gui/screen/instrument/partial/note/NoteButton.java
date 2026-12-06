@@ -21,12 +21,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
@@ -207,7 +209,7 @@ public abstract class NoteButton extends AbstractButton {
 
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
+    protected void renderContents(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.resources().themeLoader());
     }
     private boolean locked = false;
@@ -246,7 +248,7 @@ public abstract class NoteButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(@NotNull InputWithModifiers input) {
         play();
     }
 
@@ -289,7 +291,7 @@ public abstract class NoteButton extends AbstractButton {
      * @return The index position of this note relative to the note {@code C}
      */
     public int getABCOffset() {
-        final ResourceLocation instrumentId = instrumentScreen.getInstrumentId();
+        final Identifier instrumentId = instrumentScreen.getInstrumentId();
         final String noteName = getNoteName();
 
         if (noteName.isEmpty()) {
@@ -310,9 +312,9 @@ public abstract class NoteButton extends AbstractButton {
 
 
     @Override
-    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
+    public boolean mouseReleased(@NotNull MouseButtonEvent event) {
         setFocused(false);
-        return super.mouseReleased(pMouseX, pMouseY, pButton);
+        return super.mouseReleased(event);
     }
 
 
@@ -345,10 +347,4 @@ public abstract class NoteButton extends AbstractButton {
             && identifier.matches(otherIdentifier);
     }
 
-
-
-    // Doesn't exist for some reason
-    public void setHeight(final int height) {
-        this.height = height;
-    }
 }

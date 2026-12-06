@@ -5,16 +5,18 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Transposit
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A button cycling an instrument's transposition between up, down and none.
  */
 public class TransposeButton extends SquareIconButton {
     private static final String SPRITE_LOC = "textures/gui/sprites/icon/transpose/";
-    private static final ResourceLocation
+    private static final Identifier
         ICON_0 = sprite("0"),
         ICON_UP = sprite("up"),
         ICON_DOWN = sprite("down")
@@ -29,7 +31,7 @@ public class TransposeButton extends SquareIconButton {
         setTooltip(Tooltip.create(transpositionHint()));
     }
 
-    private static ResourceLocation sprite(final String name) {
+    private static Identifier sprite(final String name) {
         return GInstrumentMod.loc(SPRITE_LOC + name + ".png");
     }
 
@@ -44,7 +46,7 @@ public class TransposeButton extends SquareIconButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(@NotNull InputWithModifiers input) {
         final int nextOffset = getNextTransposeOffset();
 
         transposition.resetTransposition();
@@ -54,7 +56,7 @@ public class TransposeButton extends SquareIconButton {
             transposition.transposeDown();
         }
 
-        super.onPress();
+        super.onPress(input);
     }
 
     private int getNextTransposeOffset() {
@@ -66,7 +68,7 @@ public class TransposeButton extends SquareIconButton {
     }
 
     @Override
-    protected ResourceLocation getIcon() {
+    protected Identifier getIcon() {
         return switch (transposition.getTransposeOffset()) {
             case 1 -> ICON_UP;
             case -1 -> ICON_DOWN;

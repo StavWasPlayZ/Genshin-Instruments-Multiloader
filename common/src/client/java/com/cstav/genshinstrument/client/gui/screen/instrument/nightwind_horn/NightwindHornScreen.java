@@ -6,11 +6,11 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridI
 import com.cstav.genshinstrument.sound.GISounds;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class NightwindHornScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("nightwind_horn");
+    public static final Identifier INSTRUMENT_ID = GInstrumentMod.loc("nightwind_horn");
 
     public NightwindHornScreen() {
         super(INSTRUMENT_ID);

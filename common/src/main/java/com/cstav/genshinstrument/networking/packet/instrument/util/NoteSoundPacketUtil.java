@@ -6,7 +6,7 @@ import com.cstav.genshinstrument.networking.packet.instrument.NoteSoundMetadata;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CNoteSoundPacket;
 import com.cstav.genshinstrument.sound.NoteSound;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -25,7 +25,7 @@ public class NoteSoundPacketUtil {
      * @param volume The volume of the sound to initiate
      */
     public static void sendPlayerPlayNotePackets(Entity initiator,
-                                                 NoteSound sound, ResourceLocation instrumentId, int pitch, int volume) {
+                                                 NoteSound sound, Identifier instrumentId, int pitch, int volume) {
         firePlayerEvent(initiator,
             InstrumentPacketUtil.sendPlayerPlayNotePackets(
                 initiator, sound, instrumentId, pitch, volume, INIT
@@ -55,7 +55,7 @@ public class NoteSoundPacketUtil {
      * @param instrumentId The ID of the instrument initiating the sound
      * @param pitch The pitch of the sound to initiate
      */
-    public static void sendPlayNotePackets(Level level, BlockPos pos, NoteSound sound, ResourceLocation instrumentId,
+    public static void sendPlayNotePackets(Level level, BlockPos pos, NoteSound sound, Identifier instrumentId,
                                            int pitch, int volume) {
         fireGenericEvent(level,
             InstrumentPacketUtil.sendPlayNotePackets(

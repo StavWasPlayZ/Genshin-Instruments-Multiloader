@@ -10,7 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +24,7 @@ import java.util.Optional;
  * sound is held and repeated until released.</p>
  */
 public record HeldNoteSound(
-    ResourceLocation baseSoundLocation, int index,
+    Identifier baseSoundLocation, int index,
     NoteSound attack,
     NoteSound hold,
     @Nullable NoteSound release,
@@ -57,7 +57,7 @@ public record HeldNoteSound(
      */
     @Environment(EnvType.CLIENT)
     public void startPlaying(int notePitch, float volume, Entity initiator, BlockPos pos,
-                             InitiatorID initiatorId, ResourceLocation instrumentId) {
+                             InitiatorID initiatorId, Identifier instrumentId) {
         ClientBridge.get().startPlaying(this, notePitch, volume, initiator, pos, initiatorId, instrumentId);
     }
     /**
@@ -65,14 +65,14 @@ public record HeldNoteSound(
      */
     @Environment(EnvType.CLIENT)
     public void startPlaying(int notePitch, float volume, Entity initiator,
-                             InitiatorID initiatorId, ResourceLocation instrumentId) {
+                             InitiatorID initiatorId, Identifier instrumentId) {
         startPlaying(notePitch, volume, initiator, null, initiatorId, instrumentId);
     }
     /**
      * A held note sound instance for 3rd party trigger
      */
     @Environment(EnvType.CLIENT)
-    public void startPlaying(int notePitch, float volume, Entity initiator, ResourceLocation instrumentId) {
+    public void startPlaying(int notePitch, float volume, Entity initiator, Identifier instrumentId) {
         startPlaying(notePitch, volume, initiator, InitiatorID.fromEntity(initiator), instrumentId);
     }
     /**
@@ -80,14 +80,14 @@ public record HeldNoteSound(
      */
     @Environment(EnvType.CLIENT)
     public void startPlaying(int notePitch, float volume, BlockPos pos,
-                             InitiatorID initiatorId, ResourceLocation instrumentId) {
+                             InitiatorID initiatorId, Identifier instrumentId) {
         startPlaying(notePitch, volume, null, pos, initiatorId, instrumentId);
     }
     /**
      * A held note sound instance for local playing
      */
     @Environment(EnvType.CLIENT)
-    public void startPlaying(int notePitch, float volume, ResourceLocation instrumentId) {
+    public void startPlaying(int notePitch, float volume, Identifier instrumentId) {
         startPlaying(notePitch, volume, ClientBridge.get().player(), instrumentId);
     }
 
@@ -110,14 +110,14 @@ public record HeldNoteSound(
     //#endregion
 
     public void writeToNetwork(final FriendlyByteBuf buf) {
-        buf.writeResourceLocation(baseSoundLocation);
+        buf.writeIdentifier(baseSoundLocation);
         buf.writeInt(index);
     }
     /**
      * @throws IgnoredPacketException If no such sound is registered
      */
     public static HeldNoteSound readFromNetwork(final FriendlyByteBuf buf) {
-        final ResourceLocation location = buf.readResourceLocation();
+        final Identifier location = buf.readIdentifier();
         final int index = buf.readInt();
 
         final HeldNoteSound[] sounds = HeldNoteSoundRegistrar.getSounds(location);

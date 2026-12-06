@@ -6,7 +6,6 @@ import java.awt.Point;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +14,7 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -83,19 +83,17 @@ public class ClientUtil {
         );
     }
 
-    public static void setShaderColor(final Color color, final float alpha) {
-        RenderSystem.setShaderColor(
-            color.getRed() / 255f,
-            color.getGreen() / 255f,
-            color.getBlue() / 255f,
-            alpha
-        );
+    /**
+     * @return {@code color} as the ARGB int GUI draw calls take to tint what they draw
+     */
+    public static int argb(final Color color, final float alpha) {
+        return ARGB.color(ARGB.as8BitChannel(alpha), color.getRed(), color.getGreen(), color.getBlue());
     }
-    public static void setShaderColor(final Color color) {
-        setShaderColor(color, 1);
-    }
-    public static void resetShaderColor() {
-        setShaderColor(Color.WHITE);
+    /**
+     * @return {@code color}, opaque, as the ARGB int GUI draw calls take to tint what they draw
+     */
+    public static int argb(final Color color) {
+        return argb(color, 1);
     }
 
 

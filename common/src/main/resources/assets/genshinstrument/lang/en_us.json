@@ -1,5 +1,5 @@
 {
-    "genshinstrument.keymaps": "Instruments GUI",
+    "key.category.genshinstrument.keymaps": "Instruments GUI",
     "genshinstrument.keymaps.transpose_up_modifier": "Transpose Instrument Up",
     "genshinstrument.keymaps.transpose_down_modifier": "Transpose Instrument Down",
     "genshinstrument.hint.transpose_up": "%s: Transpose up",

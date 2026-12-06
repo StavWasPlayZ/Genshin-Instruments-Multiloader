@@ -12,11 +12,11 @@ import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 import com.cstav.genshinstrument.sound.GISounds;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class UkuleleScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("ukulele");
+    public static final Identifier INSTRUMENT_ID = GInstrumentMod.loc("ukulele");
 
     private static final String[] NOTE_LAYOUT = {
         "C", "Dm", "Em", "F", "G", "Am", "G7",
@@ -78,7 +78,7 @@ public class UkuleleScreen extends GridInstrumentScreen {
     protected NoteGrid createLayout() {
         return new NoteGrid(this) {
             @Override
-            protected ResourceLocation getClef(final int index) {
+            protected Identifier getClef(final int index) {
                 if (isTopRegular())
                     return super.getClef(index);
 

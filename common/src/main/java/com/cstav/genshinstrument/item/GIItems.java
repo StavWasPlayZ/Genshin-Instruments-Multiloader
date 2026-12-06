@@ -4,10 +4,12 @@ import com.cstav.genshinstrument.GICreativeModeTabs;
 import com.cstav.genshinstrument.GInstrumentMod;
 import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil.sendOpenPacket;
@@ -18,49 +20,60 @@ public class GIItems {
         DeferredRegister.create(GInstrumentMod.MODID, Registries.ITEM);
 
     public static final Supplier<Item>
-        WINDSONG_LYRE = register("windsong_lyre", () ->
+        WINDSONG_LYRE = register("windsong_lyre", (properties) ->
             new InstrumentItem(
-                (player) -> sendOpenPacket(player, loc("windsong_lyre"))
+                (player) -> sendOpenPacket(player, loc("windsong_lyre")),
+                properties
             )
         ),
-        VINTAGE_LYRE = register("vintage_lyre", () ->
+        VINTAGE_LYRE = register("vintage_lyre", (properties) ->
             new InstrumentItem(
-                (player) -> sendOpenPacket(player, loc("vintage_lyre"))
+                (player) -> sendOpenPacket(player, loc("vintage_lyre")),
+                properties
             )
         ),
-        FLORAL_ZITHER = register("floral_zither", () ->
+        FLORAL_ZITHER = register("floral_zither", (properties) ->
             new InstrumentItem(
-                (player) -> sendOpenPacket(player, loc("floral_zither"))
+                (player) -> sendOpenPacket(player, loc("floral_zither")),
+                properties
             )
         ),
-        GLORIOUS_DRUM = register("glorious_drum", () ->
+        GLORIOUS_DRUM = register("glorious_drum", (properties) ->
             new InstrumentItem(
-                (player) -> sendOpenPacket(player, loc("glorious_drum"))
+                (player) -> sendOpenPacket(player, loc("glorious_drum")),
+                properties
             )
         ),
 
-        NIGHTWIND_HORN = register("nightwind_horn", () ->
+        NIGHTWIND_HORN = register("nightwind_horn", (properties) ->
             new NightwindHornItem(
-                (player) -> sendOpenPacket(player, loc("nightwind_horn"))
+                (player) -> sendOpenPacket(player, loc("nightwind_horn")),
+                properties
             )
         ),
 
-        UKULELE = register("ukulele", () ->
+        UKULELE = register("ukulele", (properties) ->
             new InstrumentItem(
-                (player) -> sendOpenPacket(player, loc("ukulele"))
+                (player) -> sendOpenPacket(player, loc("ukulele")),
+                properties
             )
         ),
 
-        DJEM_DJEM_DRUM = register("djem_djem_drum", () ->
+        DJEM_DJEM_DRUM = register("djem_djem_drum", (properties) ->
             new InstrumentItem(
-                (player) -> sendOpenPacket(player, loc("djem_djem_drum"))
+                (player) -> sendOpenPacket(player, loc("djem_djem_drum")),
+                properties
             )
         )
     ;
 
 
-    private static Supplier<Item> register(final String id, final Supplier<Item> item) {
-        final Supplier<Item> registered = ITEMS.register(id, item);
+    /**
+     * @param item Creates the item from its properties, which already carry its id
+     */
+    private static Supplier<Item> register(final String id, final Function<Item.Properties, Item> item) {
+        final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, loc(id));
+        final Supplier<Item> registered = ITEMS.register(id, () -> item.apply(new Item.Properties().setId(key)));
         addToItemGroups(registered);
 
         return registered;
@@ -74,7 +87,7 @@ public class GIItems {
     }
 
 
-    private static ResourceLocation loc(final String path) {
+    private static Identifier loc(final String path) {
         return GInstrumentMod.loc(path);
     }
 

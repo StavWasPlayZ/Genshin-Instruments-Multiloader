@@ -1,0 +1,27 @@
+{
+    "model": {
+        "type": "minecraft:select",
+        "property": "minecraft:display_context",
+        "cases": [
+            {
+                "when": ["gui", "ground", "fixed", "on_shelf"],
+                "model": {
+                    "type": "minecraft:model",
+                    "model": "genshinstrument:item/nightwind_horn_item"
+                }
+            }
+        ],
+        "fallback": {
+            "type": "minecraft:condition",
+            "property": "genshinstrument:instrument_open",
+            "on_true": {
+                "type": "minecraft:model",
+                "model": "genshinstrument:item/nightwind_horn_played"
+            },
+            "on_false": {
+                "type": "minecraft:model",
+                "model": "genshinstrument:item/nightwind_horn"
+            }
+        }
+    }
+}

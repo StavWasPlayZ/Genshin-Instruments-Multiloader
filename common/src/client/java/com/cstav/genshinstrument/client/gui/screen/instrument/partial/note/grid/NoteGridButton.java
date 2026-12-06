@@ -15,11 +15,11 @@ import com.mojang.blaze3d.platform.InputConstants.Key;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class NoteGridButton extends NoteButton {
-    private static final ResourceLocation[] GRID_LABELS = new ResourceLocation[LabelUtil.ABC.length];
+    private static final Identifier[] GRID_LABELS = new Identifier[LabelUtil.ABC.length];
     static {
         for (int i = 0; i < LabelUtil.ABC.length; i++) {
             GRID_LABELS[i] = InstrumentResources.getInternalResourceFromGlob(
@@ -85,10 +85,10 @@ public class NoteGridButton extends NoteButton {
         return ModClientConfigs.ACCURATE_NOTES.get() ? getABCOffset() : (row % GRID_LABELS.length);
     }
 
-    protected ResourceLocation getLabelTextureAt(final int row) {
+    protected Identifier getLabelTextureAt(final int row) {
         return GRID_LABELS[row];
     }
-    protected ResourceLocation getLabelTexture() {
+    protected Identifier getLabelTexture() {
         return getLabelTextureAt(getLabelTextureRow());
     }
 

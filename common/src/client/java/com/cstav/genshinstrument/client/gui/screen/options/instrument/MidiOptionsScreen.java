@@ -74,8 +74,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
 
     protected void initDeviceSection(final GridLayout grid, final RowHelper rowHelper) {
         final CycleButton<Boolean> midiEnabled = CycleButton.booleanBuilder(CommonComponents.OPTION_ON,
-                        CommonComponents.OPTION_OFF)
-            .withInitialValue(ModClientConfigs.MIDI_ENABLED.get())
+                        CommonComponents.OPTION_OFF, ModClientConfigs.MIDI_ENABLED.get())
             .create(0, 0,
                 getBigButtonWidth(), getButtonHeight(),
                 Component.translatable("button.genshinstrument.midiEnabled"), this::onMidiEnabledChanged
@@ -100,8 +99,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             }
         };
 
-        final CycleButton<Boolean> fixedTouch = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
-            .withInitialValue(ModClientConfigs.FIXED_TOUCH.get())
+        final CycleButton<Boolean> fixedTouch = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, ModClientConfigs.FIXED_TOUCH.get())
             .withTooltip((value) -> Tooltip.create(Component.translatable("button.genshinstrument.fixedTouch.tooltip")))
             .create(0, 0,
                 getSmallButtonWidth(), getButtonHeight(),
@@ -128,9 +126,8 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
                     return Component.translatable("button.none");
 
                 return Component.literal(MidiController.infoAsString(devices.get(value)));
-            })
+            }, deviceIndex)
                 .withValues(getMidiDevicesRange())
-                .withInitialValue(deviceIndex)
                 .create(0, 0,
                     getBigButtonWidth(), getButtonHeight(),
                     Component.translatable("button.genshinstrument.midiDevice"), this::onMidiDeviceChanged
@@ -143,8 +140,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             .orElse(false);
 
         if (canInstrumentOverflow) {
-            final CycleButton<Boolean> extendOctaves = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
-                .withInitialValue(ModClientConfigs.EXTEND_OCTAVES.get())
+            final CycleButton<Boolean> extendOctaves = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, ModClientConfigs.EXTEND_OCTAVES.get())
                 .withTooltip((value) -> Tooltip.create(Component.translatable("button.genshinstrument.extendOctaves.tooltip")))
                 .create(0, 0,
                     getSmallButtonWidth(), getButtonHeight(),
@@ -188,8 +184,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
                 }
         };
 
-        final CycleButton<Boolean> acceptAllChannels = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
-            .withInitialValue(ModClientConfigs.ACCEPT_ALL_CHANNELS.get())
+        final CycleButton<Boolean> acceptAllChannels = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, ModClientConfigs.ACCEPT_ALL_CHANNELS.get())
             .create(0, 0,
                 getSmallButtonWidth(), getButtonHeight(),
                 Component.translatable("button.genshinstrument.acceptAllChannels"), (btn, val) -> {

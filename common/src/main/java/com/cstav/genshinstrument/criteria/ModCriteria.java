@@ -28,13 +28,13 @@ public class ModCriteria {
         TRIGGERS.register();
 
         InstrumentPlayedEvent.EVENT.register((args) -> {
-            if (args.level().isClientSide)
+            if (args.level().isClientSide())
                 return EventResult.pass();
             // Only get player events
             if (!args.isByPlayer())
                 return EventResult.pass();
 
-            final Item instrument = BuiltInRegistries.ITEM.get(args.soundMeta().instrumentId());
+            final Item instrument = BuiltInRegistries.ITEM.getValue(args.soundMeta().instrumentId());
             // Perhaps troll packets
             if (instrument == Items.AIR)
                 return EventResult.pass();

@@ -30,11 +30,11 @@ public class GloriousDrumMidiOptionsScreen extends MidiOptionsScreen {
         rowHelper.addChild(SpacerElement.height(15), 2);
 
         final CycleButton<DominantGloriousDrumType> dominantDrumType = CycleButton.<DominantGloriousDrumType>builder((type) ->
-            Component.translatable(type.getKey())
+            Component.translatable(type.getKey()),
+            ModClientConfigs.DOMINANT_DRUM_TYPE.get()
         )
             .withValues(DominantGloriousDrumType.values())
             .withTooltip((type) -> Tooltip.create(Component.translatable(type.getDescKey())))
-            .withInitialValue(ModClientConfigs.DOMINANT_DRUM_TYPE.get())
             .create(0, 0,
                 getBigButtonWidth(), getButtonHeight(),
                 Component.translatable(DominantGloriousDrumType.DDT_KEY), this::onDominantDrumTypeChanged

@@ -16,7 +16,6 @@ import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
 import com.mojang.blaze3d.platform.InputConstants.Key;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,7 +24,8 @@ import net.minecraft.client.gui.layouts.AbstractLayout;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.GridLayout.RowHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,7 +41,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
         CLEFS_3 = {"treble", "alto", "bass"},
         CLEFS_2 = {"treble", "bass"}
     ;
-    private static final ResourceLocation STAFF_LOCATION = InstrumentResources.getInternalResourceFromGlob(
+    private static final Identifier STAFF_LOCATION = InstrumentResources.getInternalResourceFromGlob(
         "background/staff.png"
     );
 
@@ -206,25 +206,25 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
      * Renders a clef and a staff for every column
      */
     @Override
-    public void renderBackground(final InstrumentScreen screen, final GuiGraphics gui) {
+    public void renderBackground(final InstrumentScreen screen, final GuiGraphics gui, final int color) {
         final int clefX = layout.getX() - screen.getNoteSize() + 8;
 
         for (int i = 0; i < columns; i++) {
-            final ResourceLocation clef = getClef(i);
+            final Identifier clef = getClef(i);
             if (clef != null) {
-                renderClef(gui, i, clefX, clef);
+                renderClef(gui, i, clefX, clef, color);
             }
         }
 
         for (int i = 0; i < columns; i++) {
-            renderStaff(gui, i);
+            renderStaff(gui, i, color);
         }
     }
 
     /**
      * @return The clef of the given column, from the top. Null for none.
      */
-    protected @Nullable ResourceLocation getClef(final int index) {
+    protected @Nullable Identifier getClef(final int index) {
         final String[] clefs = switch (columns) {
             case 3 -> CLEFS_3;
             case 2 -> CLEFS_2;
@@ -236,36 +236,31 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
     /**
      * @return A built-in clef texture, such as {@code treble}
      */
-    public static ResourceLocation getClefLocation(final String clefName) {
+    public static Identifier getClefLocation(final String clefName) {
         return InstrumentResources.getInternalResourceFromGlob("background/clef/" + clefName + ".png");
     }
 
-    protected void renderClef(final GuiGraphics gui, final int index, final int x, final ResourceLocation clef) {
-        RenderSystem.enableBlend();
-
-        gui.blit(clef,
+    protected void renderClef(final GuiGraphics gui, final int index, final int x, final Identifier clef, final int color) {
+        gui.blit(RenderPipelines.GUI_TEXTURED, clef,
             x, layout.getY() + getPaddingVert() + getLayerAddition(index) - 5,
             0, 0,
 
             GridInstrumentScreen.CLEF_WIDTH, GridInstrumentScreen.CLEF_HEIGHT,
-            GridInstrumentScreen.CLEF_WIDTH, GridInstrumentScreen.CLEF_HEIGHT
+            GridInstrumentScreen.CLEF_WIDTH, GridInstrumentScreen.CLEF_HEIGHT,
+            color
         );
-
-        RenderSystem.disableBlend();
     }
-    protected void renderStaff(final GuiGraphics gui, final int index) {
+    protected void renderStaff(final GuiGraphics gui, final int index, final int color) {
         final int noteSize = instrumentScreen.getNoteSize();
-        RenderSystem.enableBlend();
 
-        gui.blit(STAFF_LOCATION,
+        gui.blit(RenderPipelines.GUI_TEXTURED, STAFF_LOCATION,
             layout.getX() + 2, layout.getY() + getPaddingVert() + getLayerAddition(index),
             0, 0,
 
             layout.getWidth() - 5, noteSize,
-            layout.getWidth() - 5, noteSize
+            layout.getWidth() - 5, noteSize,
+            color
         );
-
-        RenderSystem.disableBlend();
     }
 
     /**

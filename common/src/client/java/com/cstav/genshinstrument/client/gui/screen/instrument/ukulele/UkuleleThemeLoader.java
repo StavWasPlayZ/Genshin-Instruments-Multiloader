@@ -5,7 +5,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteB
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 
 import java.awt.*;
@@ -19,7 +19,7 @@ public class UkuleleThemeLoader extends InstrumentThemeLoader {
         topColumnLabelPressedColor = Color.BLACK
     ;
 
-    public UkuleleThemeLoader(ResourceLocation instrumentId) {
+    public UkuleleThemeLoader(Identifier instrumentId) {
         super(instrumentId);
         addListener(this::loadColorTheme);
     }

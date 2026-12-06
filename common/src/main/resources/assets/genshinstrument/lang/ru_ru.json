@@ -1,5 +1,5 @@
 {
-    "genshinstrument.keymaps": "инструменты",
+    "key.category.genshinstrument.keymaps": "инструменты",
     "genshinstrument.keymaps.transpose_up_modifier": "Повышение высоты инструмента",
     "genshinstrument.keymaps.transpose_down_modifier": "Уменьшение высоты инструмента",
 

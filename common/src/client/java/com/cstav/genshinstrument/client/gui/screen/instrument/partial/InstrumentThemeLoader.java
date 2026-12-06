@@ -25,7 +25,7 @@ import dev.architectury.registry.ReloadListenerRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 
@@ -42,7 +42,7 @@ public class InstrumentThemeLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String JSON_STYLER_NAME = "instrument_style.json";
 
-    public static final ResourceLocation
+    public static final Identifier
         INSTRUMENTS_META_LOC = InstrumentResources.getInternalResourceFromGlob("instruments.meta.json"),
         GLOBAL_LOC = InstrumentResources.getInternalResourceFromGlob("instrument/global")
     ;
@@ -65,24 +65,24 @@ public class InstrumentThemeLoader {
     }
         
 
-    private static final HashMap<ResourceLocation, JsonObject> CACHES = new HashMap<>();
+    private static final HashMap<Identifier, JsonObject> CACHES = new HashMap<>();
 
 
     private static final ArrayList<InstrumentThemeLoader> LOADERS = new ArrayList<>();
-    private static final HashMap<ResourceLocation, InstrumentThemeLoader> BY_INSTRUMENT = new HashMap<>();
+    private static final HashMap<Identifier, InstrumentThemeLoader> BY_INSTRUMENT = new HashMap<>();
     private static boolean resourcesLoaded = false;
     private static final Color DEF_PRESSED_THEME = new Color(255, 249, 239);
 
-    public final ResourceLocation resourcesRootDir;
+    public final Identifier resourcesRootDir;
     /**
      * The ID of the instrument using the resources.
      * Used for logging purposes.
      */
-    public final ResourceLocation instrumentId;
+    public final Identifier instrumentId;
     /**
      * The ID of the used instrument's resources
      */
-    public final ResourceLocation subjectInstrumentId;
+    public final Identifier subjectInstrumentId;
     private final boolean ignoreGlobal;
 
     private Color
@@ -100,9 +100,9 @@ public class InstrumentThemeLoader {
      * @param subjectInstrumentId The ID of the used instrument's resources
      * @param ignoreGlobal When a global resource pack is enabled, defines whether this theme loader ignores it
      */
-    public InstrumentThemeLoader(ResourceLocation resourceRootDir,
-                                 ResourceLocation instrumentId,
-                                 ResourceLocation subjectInstrumentId,
+    public InstrumentThemeLoader(Identifier resourceRootDir,
+                                 Identifier instrumentId,
+                                 Identifier subjectInstrumentId,
                                  boolean ignoreGlobal) {
         this.resourcesRootDir = resourceRootDir;
         this.instrumentId = instrumentId;
@@ -119,8 +119,8 @@ public class InstrumentThemeLoader {
      * @param instrumentId The instrument ID
      * @param ignoreGlobal When a global resource pack is enabled, defines whether this theme loader ignores it
      */
-    public InstrumentThemeLoader(ResourceLocation resourceRootDir,
-                                 ResourceLocation instrumentId,
+    public InstrumentThemeLoader(Identifier resourceRootDir,
+                                 Identifier instrumentId,
                                  boolean ignoreGlobal) {
         this(resourceRootDir, instrumentId, instrumentId, ignoreGlobal);
     }
@@ -129,7 +129,7 @@ public class InstrumentThemeLoader {
      * Initializes a new Instrument Theme Loader and subscribes it to the resource load event.
      * @param resourceRootDir The location of the root resources folder to derive styles from
      */
-    public InstrumentThemeLoader(ResourceLocation resourceRootDir, ResourceLocation instrumentId) {
+    public InstrumentThemeLoader(Identifier resourceRootDir, Identifier instrumentId) {
         this(resourceRootDir, instrumentId, false);
     }
     /**
@@ -137,7 +137,7 @@ public class InstrumentThemeLoader {
      * @param instrumentId The ID of the instrument in question,
      * as well as the location of the root resources directory to derive styles from
      */
-    public InstrumentThemeLoader(ResourceLocation instrumentId) {
+    public InstrumentThemeLoader(Identifier instrumentId) {
         this(InstrumentResources.getInstrumentRootPath(instrumentId), instrumentId);
     }
 
@@ -145,7 +145,7 @@ public class InstrumentThemeLoader {
      * @return The shared theme loader of the given instrument, styled from its own directory.
      * A loader first requested after resources loaded is loaded on the spot.
      */
-    public static InstrumentThemeLoader of(final ResourceLocation instrumentId) {
+    public static InstrumentThemeLoader of(final Identifier instrumentId) {
         return BY_INSTRUMENT.computeIfAbsent(instrumentId, (id) -> {
             final InstrumentThemeLoader loader = new InstrumentThemeLoader(id);
             if (resourcesLoaded) {
@@ -156,7 +156,7 @@ public class InstrumentThemeLoader {
         });
     }
 
-    public static InstrumentThemeLoader fromOther(InstrumentThemeLoader other, ResourceLocation instrumentId) {
+    public static InstrumentThemeLoader fromOther(InstrumentThemeLoader other, Identifier instrumentId) {
         return new InstrumentThemeLoader(
             other.resourcesRootDir,
             instrumentId,
@@ -239,7 +239,7 @@ public class InstrumentThemeLoader {
 
 
     private static void subscribeResourcesReloadEvent() {
-        final ResourceLocation id = GInstrumentMod.loc("instrument_theme_loaders");
+        final Identifier id = GInstrumentMod.loc("instrument_theme_loaders");
 
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, new ResourceManagerReloadListener() {
             @Override
@@ -300,7 +300,7 @@ public class InstrumentThemeLoader {
     private void performReload(final ResourceManager resourceManager) {
         final String logSuffix = " for "+instrumentId;
 
-        final ResourceLocation styleLocation = getStylerLocation();
+        final Identifier styleLocation = getStylerLocation();
         JsonObject styleInfo;
 
         try {
@@ -344,11 +344,11 @@ public class InstrumentThemeLoader {
     }
 
 
-    public ResourceLocation getResourcesRootDir() {
+    public Identifier getResourcesRootDir() {
         return resourcesRootDir;
     }
 
-    public ResourceLocation getStylerLocation() {
+    public Identifier getStylerLocation() {
         return ((!ignoreGlobal && isGlobalThemed) ? GLOBAL_LOC : getResourcesRootDir())
             .withSuffix("/"+JSON_STYLER_NAME);
     }

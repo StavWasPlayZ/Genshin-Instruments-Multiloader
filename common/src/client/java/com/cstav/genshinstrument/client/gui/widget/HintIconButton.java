@@ -3,7 +3,7 @@ package com.cstav.genshinstrument.client.gui.widget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
  * so it is not left highlighted after a click.
  */
 public class HintIconButton extends SquareIconButton {
-    public HintIconButton(int x, int y, ResourceLocation icon, Component hint) {
+    public HintIconButton(int x, int y, Identifier icon, Component hint) {
         super(x, y, icon, (btn) -> {});
     }
 

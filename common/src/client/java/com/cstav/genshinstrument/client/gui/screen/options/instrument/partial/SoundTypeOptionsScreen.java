@@ -66,10 +66,10 @@ public abstract class SoundTypeOptionsScreen<T extends SoundType> extends Single
     @Override
     protected AbstractButton constructButton() {
         return CycleButton.<T>builder((soundType) ->
-            Component.translatable(soundTypeButtonKey()+"."+soundType.getName())
+            Component.translatable(soundTypeButtonKey()+"."+soundType.getName()),
+            getPreferredSoundType()
         )
             .withValues(values())
-            .withInitialValue(getPreferredSoundType())
             .create(0, 0,
                 getBigButtonWidth(), getButtonHeight(),
                 Component.translatable(soundTypeButtonKey()),

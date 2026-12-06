@@ -3,14 +3,14 @@ package com.cstav.genshinstrument.sound.registrar;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class HeldNoteSoundRegistrarTest {
 
-    private static NoteSound[] sounds(final ResourceLocation location, final int count) {
+    private static NoteSound[] sounds(final Identifier location, final int count) {
         final NoteSound[] sounds = new NoteSound[count];
 
         for (int i = 0; i < count; i++) {
@@ -20,14 +20,14 @@ class HeldNoteSoundRegistrarTest {
         return sounds;
     }
 
-    private static ResourceLocation location(final String path) {
-        return ResourceLocation.fromNamespaceAndPath("genshinstrument_test", path);
+    private static Identifier location(final String path) {
+        return Identifier.fromNamespaceAndPath("genshinstrument_test", path);
     }
 
 
     @Test
     void registersEqualLengthSounds() {
-        final ResourceLocation location = location("held_valid");
+        final Identifier location = location("held_valid");
 
         final HeldNoteSound[] held = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 3))
@@ -39,7 +39,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void rejectsMismatchedLengths() {
-        final ResourceLocation location = location("held_invalid");
+        final Identifier location = location("held_invalid");
 
         final HeldNoteSoundRegistrar registrar = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 3))
@@ -50,7 +50,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void rejectsEmptySounds() {
-        final ResourceLocation location = location("held_empty");
+        final Identifier location = location("held_empty");
 
         final HeldNoteSoundRegistrar registrar = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 0))
@@ -61,7 +61,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void rejectsMismatchedReleaseLength() {
-        final ResourceLocation location = location("held_invalid_release");
+        final Identifier location = location("held_invalid_release");
 
         final HeldNoteSoundRegistrar registrar = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 3))
@@ -74,7 +74,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void pairsPhasesByIndex() {
-        final ResourceLocation location = location("held_phases");
+        final Identifier location = location("held_phases");
         final NoteSound[]
             attack = sounds(location, 2),
             hold = sounds(location, 2),
@@ -101,7 +101,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void releaseIsOptional() {
-        final ResourceLocation location = location("held_no_release");
+        final Identifier location = location("held_no_release");
 
         final HeldNoteSound[] held = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 2))
@@ -114,7 +114,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void phasesRegisterUnderSuffixedLocations() {
-        final ResourceLocation location = location("held_suffixes");
+        final Identifier location = location("held_suffixes");
 
         new HeldNoteSoundRegistrar(location)
             .buildSoundsForAll((nsr) -> nsr.register(sounds(location, 2)))
@@ -128,7 +128,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void paramsReachEverySound() {
-        final ResourceLocation location = location("held_params");
+        final Identifier location = location("held_params");
 
         final HeldNoteSound[] held = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 2))
@@ -152,7 +152,7 @@ class HeldNoteSoundRegistrarTest {
 
     @Test
     void paramsDefaultToNoDelayAndNoDecay() {
-        final ResourceLocation location = location("held_defaults");
+        final Identifier location = location("held_defaults");
 
         final HeldNoteSound sound = new HeldNoteSoundRegistrar(location)
             .attackBuilder((nsr) -> sounds(location, 1))

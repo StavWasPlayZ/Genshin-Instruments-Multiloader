@@ -2,15 +2,9 @@
     "type": "minecraft:crafting_shaped",
 
     "key": {
-        "#": {
-            "item": "minecraft:birch_planks"
-        },
-        "X": {
-            "item": "minecraft:leather"
-        },
-        "S": {
-            "item": "minecraft:string"
-        }
+        "#": "minecraft:birch_planks",
+        "X": "minecraft:leather",
+        "S": "minecraft:string"
     },
 
     "pattern": [

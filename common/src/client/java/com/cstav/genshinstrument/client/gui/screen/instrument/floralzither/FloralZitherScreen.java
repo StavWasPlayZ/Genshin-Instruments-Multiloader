@@ -6,11 +6,11 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridI
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class FloralZitherScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("floral_zither");
+    public static final Identifier INSTRUMENT_ID = GInstrumentMod.loc("floral_zither");
 
     public FloralZitherScreen() {
         super(INSTRUMENT_ID);

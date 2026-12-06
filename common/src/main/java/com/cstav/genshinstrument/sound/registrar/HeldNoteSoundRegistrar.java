@@ -4,7 +4,7 @@ import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.registrar.impl.AbstractNoteSoundRegistrar;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -13,8 +13,8 @@ import java.util.function.Function;
 
 public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteSound, HeldNoteSoundRegistrar> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final HashMap<ResourceLocation, HeldNoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
-    public static HeldNoteSound[] getSounds(final ResourceLocation baseSoundName) {
+    private static final HashMap<Identifier, HeldNoteSound[]> SOUNDS_REGISTRY = new HashMap<>();
+    public static HeldNoteSound[] getSounds(final Identifier baseSoundName) {
         return SOUNDS_REGISTRY.get(baseSoundName);
     }
 
@@ -27,7 +27,7 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
     protected float decay = -1, releaseFadeOut = 0, fullHoldFadeoutTime = 0;
 
 
-    public HeldNoteSoundRegistrar(ResourceLocation baseSoundLocation) {
+    public HeldNoteSoundRegistrar(Identifier baseSoundLocation) {
         super(baseSoundLocation);
     }
 
@@ -115,7 +115,7 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
     /**
      * Shorthand for {@code new NoteSoundRegistrar(soundRegistrar, instrumentId)}
      */
-    private NoteSoundRegistrar nsr(ResourceLocation instrumentId) {
+    private NoteSoundRegistrar nsr(Identifier instrumentId) {
         return new NoteSoundRegistrar(instrumentId);
     }
 

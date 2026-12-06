@@ -11,7 +11,7 @@
             "translate": "genshinstrument.advancements.main.root.description"
         },
 
-        "background": "minecraft:textures/block/note_block.png"
+        "background": "minecraft:block/note_block"
     },
 
     "criteria": {

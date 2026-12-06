@@ -1,11 +1,11 @@
 package com.cstav.genshinstrument.sound.registrar.impl;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public abstract class AbstractNoteSoundRegistrar<T, R extends AbstractNoteSoundRegistrar<T, R>> {
-    protected final ResourceLocation baseSoundLocation;
+    protected final Identifier baseSoundLocation;
 
-    public AbstractNoteSoundRegistrar(ResourceLocation baseSoundLocation) {
+    public AbstractNoteSoundRegistrar(Identifier baseSoundLocation) {
         this.baseSoundLocation = baseSoundLocation;
     }
 

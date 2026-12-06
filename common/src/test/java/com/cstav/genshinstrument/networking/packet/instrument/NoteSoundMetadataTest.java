@@ -8,7 +8,7 @@ import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdent
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NoteSoundMetadataTest {
-    private static final ResourceLocation INSTRUMENT = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "metadata_lyre");
+    private static final Identifier INSTRUMENT = Identifier.fromNamespaceAndPath("genshinstrument_test", "metadata_lyre");
 
     // GInstrumentMod.init registers these in game; the Glorious Drum's needs GISounds, which needs Architectury
     @BeforeAll

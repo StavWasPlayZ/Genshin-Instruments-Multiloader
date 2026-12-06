@@ -4,6 +4,7 @@ import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.sound.NoteSound;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.input.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -113,15 +114,15 @@ public class Transposition {
      * Transposes up or down if a transpose key was pressed
      * @return Whether the key was consumed
      */
-    public boolean keyPressed(final int keyCode, final int scanCode) {
+    public boolean keyPressed(final KeyEvent event) {
         if (isTransposed())
             return false;
 
-        if (isUpKey(keyCode, scanCode)) {
+        if (isUpKey(event)) {
             transposeUp();
             return true;
         }
-        if (isDownKey(keyCode, scanCode)) {
+        if (isDownKey(event)) {
             transposeDown();
             return true;
         }
@@ -132,11 +133,11 @@ public class Transposition {
      * Resets the transposition if a transpose key was released
      * @return Whether the key was consumed
      */
-    public boolean keyReleased(final int keyCode, final int scanCode) {
+    public boolean keyReleased(final KeyEvent event) {
         if (!isTransposed())
             return false;
 
-        if (isTransposeKey(keyCode, scanCode)) {
+        if (isTransposeKey(event)) {
             resetTransposition();
             return true;
         }
@@ -144,14 +145,14 @@ public class Transposition {
         return false;
     }
 
-    public boolean isTransposeKey(final int keyCode, final int scanCode) {
-        return isUpKey(keyCode, scanCode) || isDownKey(keyCode, scanCode);
+    public boolean isTransposeKey(final KeyEvent event) {
+        return isUpKey(event) || isDownKey(event);
     }
 
-    protected boolean isUpKey(final int keyCode, final int scanCode) {
-        return InstrumentKeyMappings.TRANSPOSE_UP_MODIFIER.matches(keyCode, scanCode);
+    protected boolean isUpKey(final KeyEvent event) {
+        return InstrumentKeyMappings.TRANSPOSE_UP_MODIFIER.matches(event);
     }
-    protected boolean isDownKey(final int keyCode, final int scanCode) {
-        return InstrumentKeyMappings.TRANSPOSE_DOWN_MODIFIER.matches(keyCode, scanCode);
+    protected boolean isDownKey(final KeyEvent event) {
+        return InstrumentKeyMappings.TRANSPOSE_DOWN_MODIFIER.matches(event);
     }
 }

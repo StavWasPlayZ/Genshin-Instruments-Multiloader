@@ -15,7 +15,7 @@ import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 
 @Environment(EnvType.CLIENT)
@@ -29,7 +29,7 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     /**
      * @param instrumentId The ID of this instrument
      */
-    protected GridInstrumentScreen(final ResourceLocation instrumentId) {
+    protected GridInstrumentScreen(final Identifier instrumentId) {
         super(instrumentId);
     }
 
@@ -131,7 +131,7 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     //#region Deprecated
 
     /**
-     * @deprecated Pass the instrument ID to {@link #GridInstrumentScreen(ResourceLocation)}
+     * @deprecated Pass the instrument ID to {@link #GridInstrumentScreen(Identifier)}
      * instead of overriding {@link #getInstrumentId()}
      */
     @Deprecated
