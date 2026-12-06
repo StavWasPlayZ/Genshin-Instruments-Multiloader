@@ -34,6 +34,9 @@ import java.io.*;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 
 /** FIFO-driven test driver. Loader independent; only vanilla + GI common APIs. */
@@ -53,9 +56,15 @@ public final class Driver {
         final String fifo = System.getProperty("gidriver.fifo", "gidriver.fifo");
         final String outPath = System.getProperty("gidriver.out", "gidriver.out");
         try {
+            if (!new File(fifo).exists() && new ProcessBuilder("mkfifo", fifo).inheritIO().start().waitFor() != 0) {
+                throw new IOException("mkfifo " + fifo + " failed");
+            }
+            if (!Files.readAttributes(Path.of(fifo), BasicFileAttributes.class).isOther()) {
+                throw new IOException(fifo + " is not a FIFO: delete it and restart the client");
+            }
             out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(outPath, true), StandardCharsets.UTF_8), true);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        } catch (IOException | InterruptedException e) {
+            throw new IllegalStateException("gidriver: cannot set up " + fifo + " / " + outPath, e);
         }
         log("driver started fifo=" + fifo);
 
