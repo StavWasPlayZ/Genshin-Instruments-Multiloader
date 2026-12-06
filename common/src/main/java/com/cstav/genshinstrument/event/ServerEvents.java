@@ -5,15 +5,14 @@ import com.cstav.genshinstrument.networking.GIPacketHandler;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
 import com.cstav.genshinstrument.event.StartTrackingEntityEvent.StartTrackingEntityEventArgs;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.core.BlockPos;
 
 public final class ServerEvents {
     private ServerEvents() {}
@@ -46,26 +45,20 @@ public final class ServerEvents {
 
 
     private static boolean shouldAbruptlyClose(final Player player) {
-        if (!InstrumentEntityData.isOpen(player))
-            return false;
+        final InstrumentOpenState state = InstrumentEntityData.getOpenState(player);
 
-        if (InstrumentEntityData.isItem(player)) {
+        if (state.hand().isPresent()) {
             // Close instrument item if it is no longer in their hands
-            final InteractionHand hand = InstrumentEntityData.getHand(player);
-            if (hand == null)
-                return true;
-
-            final ItemStack handItem = player.getItemInHand(hand);
+            final ItemStack handItem = player.getItemInHand(state.hand().get());
             // This is done like so because there is no event (that I know of) for when an item is moved/removed
             return !(handItem.getItem() instanceof InstrumentItem);
-        } else {
-            // Close an instrument block if the player is too far away
-            final BlockPos pos = InstrumentEntityData.getBlockPos(player);
-            if (pos == null)
-                return true;
-
-            return !pos.closerToCenterThan(player.position(), MAX_BLOCK_INSTRUMENT_DIST);
         }
+        if (state.blockPos().isPresent()) {
+            // Close an instrument block if the player is too far away
+            return !state.blockPos().get().closerToCenterThan(player.position(), MAX_BLOCK_INSTRUMENT_DIST);
+        }
+
+        return false;
     }
 
     //#region Sync the open state of players
@@ -78,20 +71,11 @@ public final class ServerEvents {
     }
 
     private static void notifyOpenStateToPlayer(final Player player, final ServerPlayer target) {
-        final NotifyInstrumentOpenPacket packet;
+        final InstrumentOpenState state = InstrumentEntityData.getOpenState(player);
 
-        if (InstrumentEntityData.isItem(player)) {
-            packet = new NotifyInstrumentOpenPacket(
-                player.getUUID(),
-                InstrumentEntityData.getHand(player)
-            );
-        } else {
-            final BlockPos pos = InstrumentEntityData.getBlockPos(player);
-            if (pos == null)
-                return;
-
-            packet = new NotifyInstrumentOpenPacket(player.getUUID(), pos);
-        }
+        final NotifyInstrumentOpenPacket packet = state.blockPos()
+            .map((pos) -> new NotifyInstrumentOpenPacket(player.getUUID(), pos))
+            .orElseGet(() -> new NotifyInstrumentOpenPacket(player.getUUID(), state.hand().orElseThrow()));
 
         GIPacketHandler.sendToClient(packet, target);
     }

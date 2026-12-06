@@ -1,24 +1,24 @@
 package com.cstav.genshinstrument.platform.services;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.Entity;
+import com.cstav.genshinstrument.util.InstrumentEntityData;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
+import net.minecraft.world.entity.player.Player;
 
 /**
- * Persistent per-entity mod data.
+ * Per-player mod data: where each loader keeps a player's {@link InstrumentOpenState}.
  * <p>
- * The seam is deliberately just the tag: everything this mod stores about an entity
- * is plain NBT, so only <i>getting somewhere to put it</i> is loader-specific. Fabric
- * backs it with an entity mixin, NeoForge with an attachment, and the interpretation of
- * the tag stays in common with {@code InstrumentEntityData}.
+ * Both back it with a player attachment, id {@link InstrumentEntityData#ATTACHMENT_ID},
+ * saved with {@link InstrumentOpenState#CODEC}. Nothing is stored while closed.
  *
  * @author StavWasPlayZ
  */
 public interface IEntityDataHelper {
 
+    InstrumentOpenState getOpenState(Player player);
+
     /**
-     * This mod's persistent data tag for the given entity. Mutating the returned tag
-     * is what persists - there is no separate write call.
+     * Stores the state, or removes it when {@link InstrumentOpenState#CLOSED closed}.
      */
-    CompoundTag getModTag(Entity entity);
+    void setOpenState(Player player, InstrumentOpenState state);
 
 }
