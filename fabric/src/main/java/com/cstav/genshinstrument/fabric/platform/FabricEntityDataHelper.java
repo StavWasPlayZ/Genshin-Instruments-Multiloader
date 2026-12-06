@@ -5,6 +5,7 @@ import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
 import com.cstav.genshinstrument.util.InstrumentOpenState;
 import net.minecraft.world.entity.player.Player;
 
+@SuppressWarnings("UnstableApiUsage")
 public class FabricEntityDataHelper implements IEntityDataHelper {
 
     @Override

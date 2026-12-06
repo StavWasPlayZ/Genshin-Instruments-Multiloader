@@ -49,6 +49,7 @@ public record InstrumentOpenState(Optional<BlockPos> blockPos, Optional<Interact
 
     //#region Codecs
 
+    @SuppressWarnings("DataFlowIssue")
     private static final Codec<InteractionHand> HAND_CODEC = Codec.stringResolver(
         (hand) -> hand.name().toLowerCase(Locale.ROOT),
         (name) -> switch (name) {
@@ -88,7 +89,7 @@ public record InstrumentOpenState(Optional<BlockPos> blockPos, Optional<Interact
      * {@code InstrumentOpen}, {@code IsItem}, {@code IsOffhand} and {@code BlockPos}.
      * Decodes only, and only when {@code InstrumentOpen} is present.
      */
-    private static final Codec<InstrumentOpenState> LEGACY_CODEC = RecordCodecBuilder.<InstrumentOpenState>create(
+    private static final Codec<InstrumentOpenState> LEGACY_CODEC = RecordCodecBuilder.create(
         (instance) -> instance.group(
             Codec.BOOL.fieldOf("InstrumentOpen").forGetter(InstrumentOpenState::isOpen),
             Codec.BOOL.optionalFieldOf("IsItem", false).forGetter(InstrumentOpenState::isItem),
@@ -98,6 +99,7 @@ public record InstrumentOpenState(Optional<BlockPos> blockPos, Optional<Interact
         ).apply(instance, InstrumentOpenState::fromLegacy)
     );
 
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private static InstrumentOpenState fromLegacy(final boolean open, final boolean isItem, final boolean isOffhand,
                                                   final Optional<BlockPos> pos) {
         if (!open)
