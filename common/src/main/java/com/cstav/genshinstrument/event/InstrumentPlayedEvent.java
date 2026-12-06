@@ -125,14 +125,9 @@ public interface InstrumentPlayedEvent {
             public EntityInfo(Entity entity) {
                 this.entity = entity;
 
-                if (
-                    (entity instanceof Player player)
-                    && (InstrumentEntityData.isItem(player))
-                ) {
-                    hand = Optional.of(InstrumentEntityData.getHand(player));
-                } else {
-                    hand = Optional.empty();
-                }
+                hand = (entity instanceof Player player)
+                    ? InstrumentEntityData.getOpenState(player).hand()
+                    : Optional.empty();
             }
 
             /**
