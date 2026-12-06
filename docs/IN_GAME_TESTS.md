@@ -740,3 +740,18 @@ How it was driven: dev servers through a console FIFO **outside** the project (I
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
 mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
 GI-less client used the captured argv with GI removed from `-cp`/`fml.modFolders` and `--quickPlayMultiplayer`.
+
+## Typed open state (2026-12-06)
+
+`InstrumentOpenState` in a player attachment on both loaders, instead of the untyped tag. Fabric and NeoForge dev clients,
+two each on a `nogui` dev server, checked with the driver's new `openstate` command:
+
+| Check | Fabric | NeoForge |
+|---|---|---|
+| Open an item instrument (main hand; off hand on Fabric): the state is set on both clients, the other client sees the pose | PASS | PASS |
+| Close with Escape: closed on both clients | PASS | PASS |
+| `save-all` while open: the attachment `genshinstrument:instrument_caps` holds `{hand: "main_hand"}` / `"off_hand"` | PASS (`fabric:attachments`) | PASS (`neoforge:attachments`) |
+| Disconnect while open: closed for the other client, nothing saved; rejoin: closed on both | PASS | PASS |
+
+Not tested in game: NeoForge reading an old `CompoundTag` attachment (unit-tested through `InstrumentOpenState.CODEC`),
+block instruments (GI has none; the Fabric GameTests use a test block).

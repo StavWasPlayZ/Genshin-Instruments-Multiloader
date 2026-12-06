@@ -82,6 +82,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
 | `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
 | `creative`, `tabs [id]`, `seltab <id>` | Open the creative inventory; list creative tabs (item counts, or one tab's items); select a tab |
+| `openstate`, `sopenstate` | Every player's instrument open state on this client; on the integrated server |
 
 See `Driver.java` for the full list.
 

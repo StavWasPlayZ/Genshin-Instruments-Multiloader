@@ -8,6 +8,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteR
 import com.cstav.genshinstrument.client.midi.MidiController;
 import com.cstav.genshinstrument.event.MidiEvent;
 import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
+import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -202,6 +203,8 @@ public final class Driver {
                 MC.resizeDisplay();
             }
             case "pos" -> log("pos " + MC.player.position() + " yrot=" + MC.player.getYRot());
+            case "openstate" -> MC.level.players().forEach((p) -> log("openstate " + p.getName().getString() + " " + InstrumentEntityData.getOpenState(p)));
+            case "sopenstate" -> MC.getSingleplayerServer().getPlayerList().getPlayers().forEach((p) -> log("sopenstate " + p.getName().getString() + " " + InstrumentEntityData.getOpenState(p)));
             case "disconnect" -> {
                 MC.level.disconnect();
                 MC.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
