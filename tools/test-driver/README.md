@@ -101,6 +101,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `keybinds`, `keyinfo [name part]`, `scroll x y dy` | Controls screen; key mappings with their category and binding; mouse scroll on the current screen |
 | `modcfg` | GI's config screen as the loader opens it (Mod Menu on Fabric, the mod list on NeoForge) |
 | `reload`, `camera <0-2>` | Reload resource packs (F3+T); camera type (first person, third person back, front) |
+| `openstate`, `sopenstate` | Every player's instrument open state on this client; on the integrated server |
 
 See `Driver.java` for the full list.
 

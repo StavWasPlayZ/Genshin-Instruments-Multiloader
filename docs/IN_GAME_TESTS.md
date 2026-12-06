@@ -804,3 +804,15 @@ Evidence for Finding 22 in `/tmp/claude-1000/s/768937067390/scratchpad/res/` (te
 How it was driven: `tools/test-driver` as committed. The second client of each loader got its own run dir (`--gameDir .`,
 `--username Bob`); the NeoForge server argv is the client's with the `serverRun*` arg files plus `nogui`. Dev servers
 ran from scratchpad dirs, so their console FIFOs stayed outside the project.
+
+## Typed open state (2026-12-06)
+
+`InstrumentOpenState` in a player attachment on both loaders, instead of the untyped tag. Two Fabric dev clients on a
+`nogui` dev server, checked with the driver's new `openstate` command (NeoForge not run on 1.21.11; it was on 1.21.1):
+
+| Check | Fabric |
+|---|---|
+| Open an item instrument (main hand, off hand): the state is set on both clients, the other client sees the pose | PASS |
+| Close with Escape: closed on both clients | PASS |
+| `save-all` while open: `fabric:attachments` → `genshinstrument:instrument_caps` holds `{hand: "main_hand"}` | PASS |
+| Disconnect while open: closed for the other client, nothing saved; rejoin: closed on both | PASS |
