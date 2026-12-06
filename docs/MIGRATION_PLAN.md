@@ -807,6 +807,13 @@ Architectury's channels carry no version, hence `ProtocolPayload`.
 - NeoForge does not read Forge's `ForgeCaps` data. Only the instrument-open state lives there, and
   it is closed on logout, so nothing is lost in practice.
 - The block position format change is read both ways (above).
+- **Later, typed open state (5.2):** the untyped tag became an `InstrumentOpenState` record
+  (item hand / block position / closed) in a real attachment on both loaders, id
+  `genshinstrument:instrument_caps`, saved with `InstrumentOpenState.CODEC`, nothing saved while closed.
+  NeoForge reads its old `CompoundTag` attachment data through the codec, `{X, Y, Z}` positions
+  included. Fabric's `EntityNBTInjector` mixin is gone, and its old NBT root is dropped rather than
+  migrated: it only ever held a closed state unless the server crashed. Clients still learn the
+  state from `NotifyInstrumentOpenPacket`, not attachment sync, which NeoForge 21.1.194 lacks.
 - Client config: same file, same keys.
 
 ### Plugin mod API breaks (changelog)
