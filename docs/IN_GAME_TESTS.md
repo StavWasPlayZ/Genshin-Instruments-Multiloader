@@ -730,6 +730,12 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
 Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge F3+T
 (unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
 
+Block instrument poses, NeoForge (2026-12-06, after 1.21.11's Finding 22): PASS. EMI 1.21.1's koto placed and opened in a
+NeoForge 21.1.268 dev client, with a scratchpad copy of the driver given `useon`, `camera`, `yaw` and `newworld`. With the
+body turned 70° from a front camera the arms are forward while the koto is open and down once it is closed. A straight
+front view hides the block pose (it only tilts the arms forward), which is what 1.21.11's report misread. Evidence in
+`/tmp/claude-1000/s/768937067390/scratchpad/res/screenshots-1.21.1/` (temporary). Fabric not re-run.
+
 How it was driven: dev servers through a console FIFO **outside** the project (IntelliJ opens FIFOs in the project tree and
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
 mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
