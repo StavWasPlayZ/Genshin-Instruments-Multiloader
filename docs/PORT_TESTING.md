@@ -124,7 +124,8 @@ Not applied: networking (payloads unchanged). Section 4: MIDI hardware doesn't a
 The code comes from the tested 26.3 port, walked back to 1.21.11's APIs (`MIGRATION_PLAN.md`); the parts that
 differ from 26.3 (NeoForge arm pose registration, GLFW keys, `codec()`, `logoFile`, `pack.mcmeta`) were never run.
 Result: one failure, Finding 21 (`Mth.clampedLerp` parameter order: pitch / MIDI octave-shift sliders pinned to max), not
-caught by the build because the signature kept its types. Block removal and block poses wait for EMI 1.21.11.
+caught by the build because the signature kept its types (fixed, now covered by `SliderButtonTest`). Block removal
+and block poses wait for EMI 1.21.11.
 
 ## Version notes
 

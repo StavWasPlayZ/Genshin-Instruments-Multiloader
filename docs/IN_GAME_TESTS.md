@@ -759,7 +759,7 @@ keys on K/J). Evidence in `/tmp/claude-1000/s/203355374858/scratchpad/res/` (tem
 | Arm poses seen by the other player (all 7 item instruments) | PASS | PASS (render-state modifier registered on `AvatarRenderer`) |
 | Creative tab, 7 in order; Tools & Utilities ends with them; every vanilla tab has items | PASS | PASS |
 | Options: label type and volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
-| Options: pitch slider | **FAIL** (Finding 21) | **FAIL** (Finding 21) |
+| Options: pitch slider | **FAIL** (Finding 21, fixed) | **FAIL** (Finding 21, fixed) |
 | Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
 | Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
 | Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
@@ -782,6 +782,10 @@ keys on K/J). Evidence in `/tmp/claude-1000/s/203355374858/scratchpad/res/` (tem
     Volume and Sensitivity work. `SliderButton.getValueClamped()` calls `Mth.clampedLerp(min, max, value)`; between
     1.21.1 and 1.21.11 Mojang reordered it to `clampedLerp(delta, start, end)` (bytecode of both jars; Parchment's
     parameter names are stale), so `delta = min` ≤ 0 returns `max`. With Octave Shift pinned at +5, MIDI 60 played nothing.
+    **FIXED** in a66becf: `getValueClamped()` calls `Mth.clampedLerp(value, min, max)`. The repo's other `Mth` calls
+    (`clampedMap`, `clamp`, `square`) were checked against the 1.21.11 bytecode and keep their order. New unit test
+    `SliderButtonTest` builds sliders over the pitch, octave, channel and volume ranges and gets each value back (it fails
+    on the old call). Not re-checked in game. Also fixed on 26.3.
 
 Not tested: block instruments (GI has none; EMI 1.21.11), a real MIDI device on NeoForge, section 1.9's channel-type
 and distance measurements, crafting in a table.
