@@ -25,7 +25,7 @@ tracking (`sendChunks`), or no player ever starts tracking another.
 Run headless (no window, ~25 s):
 
 ```
-JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew :fabric:runGametest
+JAVA_HOME=$HOME/.jdks/temurin-21 ./gradlew :fabric:runGametest
 ```
 
 Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
