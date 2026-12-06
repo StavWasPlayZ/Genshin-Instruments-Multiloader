@@ -30,6 +30,7 @@ public final class InstrumentEntityData {
      * @deprecated The open state is now an {@link InstrumentOpenState}
      */
     @Deprecated(forRemoval = true)
+    @SuppressWarnings("unused")
     public static final String
         OPEN_TAG = "InstrumentOpen",
         IS_ITEM_TAG = "IsItem",

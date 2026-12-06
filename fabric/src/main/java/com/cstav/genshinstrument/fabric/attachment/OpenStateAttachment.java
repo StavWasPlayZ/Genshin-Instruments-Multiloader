@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
  * is not read back. It only ever held a closed state, unless the server crashed with an instrument
  * open, and it is dropped on the next save.
  */
+@SuppressWarnings("UnstableApiUsage")
 public final class OpenStateAttachment {
     private OpenStateAttachment() {}
 
