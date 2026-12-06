@@ -828,7 +828,7 @@ the server run passes `nogui` as a program argument; `:neoforge:runServer` start
 ## Typed open state (2026-12-06)
 
 `InstrumentOpenState` in a player attachment on both loaders, instead of the untyped tag. Two Fabric dev clients on a
-`nogui` dev server, checked with the driver's new `openstate` command (NeoForge not run on 26.3; it was on 1.21.1):
+`nogui` dev server, checked with the driver's new `openstate` command (NeoForge in the re-run below):
 
 | Check | Fabric |
 |---|---|
@@ -836,5 +836,15 @@ the server run passes `nogui` as a program argument; `:neoforge:runServer` start
 | Close with Escape: closed on both clients | PASS |
 | `save-all` while open: `fabric:attachments` → `genshinstrument:instrument_caps` holds `{hand: "main_hand"}` | PASS |
 | Disconnect while open: closed for the other client, nothing saved; rejoin: closed on both | PASS |
+
+NeoForge re-run (2026-12-06, automated): two NeoForge dev clients (Alice, Bob) on a `nogui` NeoForge dev server, same
+checks with `openstate` on both clients and the server's player file read after `save-all flush`:
+
+| Check | NeoForge |
+|---|---|
+| Open an item instrument (main hand, off hand): the state is set on both clients, the other client sees the pose | PASS |
+| Close with Escape: closed on both clients | PASS |
+| `save-all` while open: `neoforge:attachments` → `genshinstrument:instrument_caps` holds `{hand: "main_hand"}` / `"off_hand"` | PASS |
+| Disconnect while open: gone from the other client, nothing saved (no attachment); rejoin: closed on both | PASS |
 
 The dev server needed `whitelist off`: 26.3's dedicated server turns the whitelist on by default.
