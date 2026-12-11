@@ -559,33 +559,37 @@ public abstract class InstrumentScreen extends Screen {
     //#region Deprecated
 
     /**
-     * @deprecated Use {@link Transposition#getPitch()} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#getPitch()} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public int getPitch() {
         return transposition.getPitch();
     }
 
     /**
-     * @deprecated Use {@link Transposition#setPitch(int)} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#setPitch(int)} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void setPitch(final int pitch) {
         transposition.setPitch(pitch);
     }
 
     /**
-     * @deprecated Use {@link Transposition#resetPitch()} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#resetPitch()} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void resetPitch() {
         transposition.resetPitch();
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#setSounds(NoteSound[])} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#setSounds(NoteSound[])} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void setNoteSounds(final NoteSound[] sounds) {
         notes().setSounds(sounds);
     }
@@ -593,8 +597,9 @@ public abstract class InstrumentScreen extends Screen {
     /**
      * @deprecated Use {@link InstrumentResources#themeLoader()} of {@link #resources()}.
      * To change it, override {@link #createResources()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     @SuppressWarnings("DeprecatedIsStillUsed")
     public InstrumentThemeLoader getThemeLoader() {
         return (resources != null)
@@ -603,82 +608,92 @@ public abstract class InstrumentScreen extends Screen {
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#find(Optional, NoteSound, int)} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#find(Optional, NoteSound, int)} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteButton(Optional<NoteButtonIdentifier> noteIdentifier,
             NoteSound noteSound, int pitch) throws NoSuchElementException {
         return orThrow(notes().find(noteIdentifier, noteSound, pitch));
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#byIdentifier(NoteButtonIdentifier)} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#byIdentifier(NoteButtonIdentifier)} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteButton(final NoteButtonIdentifier noteIdentifier) {
         return orThrow(notes().byIdentifier(noteIdentifier));
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#bySound(NoteSound, int)} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#bySound(NoteSound, int)} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteButton(final NoteSound noteSound, final int pitch) {
         return orThrow(notes().bySound(noteSound, pitch));
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#find(Predicate)} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#find(Predicate)} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     protected NoteButton findNoteButton(final Predicate<NoteButton> matcher) {
         return orThrow(notes().find(matcher));
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#keyMap()} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#keyMap()} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public Map<Key, NoteButton> noteMap() {
         return notes().keyMap();
     }
 
     /**
-     * @deprecated Use {@link #notes()}
+     * @deprecated Use {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public Iterable<NoteButton> notesIterable() {
         return notes();
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getGlobalRootPath()}
+     * @deprecated Use {@link InstrumentResources#getGlobalRootPath()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static String getGlobalRootPath() {
         return InstrumentResources.getGlobalRootPath();
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getResourceFromGlob(String)} of {@link #resources()}
+     * @deprecated Use {@link InstrumentResources#getResourceFromGlob(String)} of {@link #resources()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public ResourceLocation getResourceFromGlob(final String path) {
         return resources().getResourceFromGlob(path);
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getInternalResourceFromGlob(String)}
+     * @deprecated Use {@link InstrumentResources#getInternalResourceFromGlob(String)}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static ResourceLocation getInternalResourceFromGlob(final String path) {
         return InstrumentResources.getInternalResourceFromGlob(path);
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(ResourceLocation)}
+     * @deprecated Use {@link InstrumentResources#getInstrumentRootPath(ResourceLocation)}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static ResourceLocation getInstrumentRootPath(final ResourceLocation instrumentId) {
         return InstrumentResources.getInstrumentRootPath(instrumentId);
     }
@@ -686,8 +701,9 @@ public abstract class InstrumentScreen extends Screen {
     /**
      * @deprecated Use {@link InstrumentResources#sourceId()} of {@link #resources()}.
      * To change it, override {@link #createResources()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     @SuppressWarnings("DeprecatedIsStillUsed")
     public ResourceLocation getSourcePath() {
         return (resources != null)
@@ -696,82 +712,92 @@ public abstract class InstrumentScreen extends Screen {
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String, boolean)} of {@link #resources()}
+     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String, boolean)} of {@link #resources()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public ResourceLocation getResourceFromRoot(final String path, final boolean considerGlobal) {
         return resources().getResourceFromRoot(path, considerGlobal);
     }
 
     /**
-     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String)} of {@link #resources()}
+     * @deprecated Use {@link InstrumentResources#getResourceFromRoot(String)} of {@link #resources()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public ResourceLocation getResourceFromRoot(final String path) {
         return resources().getResourceFromRoot(path);
     }
 
     /**
      * @deprecated Pass the instrument ID to {@link #InstrumentScreen(ResourceLocation)}
-     * instead of overriding {@link #getInstrumentId()}
+     * instead of overriding {@link #getInstrumentId()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public InstrumentScreen() {
         this(null);
     }
 
     /**
-     * @deprecated Use {@link SharedScreen#play(InstrumentNotes, InstrumentPlayedEventArgs)}
+     * @deprecated Use {@link SharedScreen#play(InstrumentNotes, InstrumentPlayedEventArgs)}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void foreignPlay(final InstrumentPlayedEventArgs<?> event) {
         SharedScreen.play(notes(), event);
     }
 
     /**
-     * @deprecated Use {@link SharedScreen#findNote(InstrumentNotes, InstrumentPlayedEventArgs, NoteSound)}
+     * @deprecated Use {@link SharedScreen#findNote(InstrumentNotes, InstrumentPlayedEventArgs, NoteSound)}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     protected Optional<NoteButton> findForeignNoteButton(final InstrumentPlayedEventArgs<?> event, final NoteSound sound) {
         return SharedScreen.findNote(notes(), event, sound);
     }
 
     /**
-     * @deprecated Use {@link Transposition#transposeUp()} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#transposeUp()} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void transposeUp() {
         transposition.transposeUp();
     }
 
     /**
-     * @deprecated Use {@link Transposition#transposeDown()} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#transposeDown()} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void transposeDown() {
         transposition.transposeDown();
     }
 
     /**
-     * @deprecated Use {@link Transposition#resetTransposition()} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#resetTransposition()} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void resetTransposition() {
         transposition.resetTransposition();
     }
 
     /**
-     * @deprecated Use {@link Transposition#isTransposed()} of {@link #transposition()}
+     * @deprecated Use {@link Transposition#isTransposed()} of {@link #transposition()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public boolean isTransposed() {
         return transposition.isTransposed();
     }
 
     /**
-     * @deprecated Use {@link InstrumentNotes#byKey(int)} of {@link #notes()}
+     * @deprecated Use {@link InstrumentNotes#byKey(int)} of {@link #notes()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteByKey(final int keyCode) {
         return notes().byKey(keyCode).orElse(null);
     }
