@@ -13,11 +13,6 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * NeoForge's backing for {@link IEntityDataHelper}: a player's {@link InstrumentOpenState}.
- * <p>
- * Keeps the id of the untyped CompoundTag attachment it replaces, {@link InstrumentEntityData#ATTACHMENT_ID},
- * and {@link InstrumentOpenState#CODEC} still reads that tag, so saves from before 5.2 carry over.
- * NeoForge saves attachments elsewhere than Forge saved capabilities, though,
- * so Forge-era data is not read back.
  */
 public final class OpenStateAttachment {
     private OpenStateAttachment() {}

@@ -11,8 +11,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Reads and writes the {@link InstrumentOpenState} of players.
- * <p>
- * The server's copy is the source of truth; clients get theirs through {@link NotifyInstrumentOpenPacket}.
+ *
+ * @apiNote Clients get this state synced through {@link NotifyInstrumentOpenPacket}.
  */
 public final class InstrumentEntityData {
     private InstrumentEntityData() {}
