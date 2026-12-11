@@ -10,4 +10,10 @@ public class WindInstrumentItem extends InstrumentItem {
     public WindInstrumentItem(OpenInstrumentPacketSender onOpenRequest, Properties properties) {
         super(onOpenRequest, properties);
     }
+    public WindInstrumentItem() {
+        super();
+    }
+    public WindInstrumentItem(Properties properties) {
+        super(properties);
+    }
 }

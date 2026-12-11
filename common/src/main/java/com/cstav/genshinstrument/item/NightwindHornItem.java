@@ -10,4 +10,10 @@ public class NightwindHornItem extends WindInstrumentItem {
     public NightwindHornItem(OpenInstrumentPacketSender onOpenRequest, Properties properties) {
         super(onOpenRequest, properties);
     }
+    public NightwindHornItem() {
+        super();
+    }
+    public NightwindHornItem(Properties properties) {
+        super(properties);
+    }
 }
