@@ -1,8 +1,10 @@
 package com.cstav.genshinstrument.neoforge.attachment;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
+import com.cstav.genshinstrument.util.InstrumentEntityData;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.nbt.CompoundTag;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -10,23 +12,18 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * NeoForge's backing for {@code IEntityDataHelper}: an attachment holding one
- * CompoundTag per player.
- * <p>
- * Keeps the id of the Forge capability it replaces, {@code genshinstrument:instrument_caps}.
- * NeoForge saves attachments elsewhere than Forge saved capabilities, though,
- * so Forge-era data is not read back.
+ * NeoForge's backing for {@link IEntityDataHelper}: a player's {@link InstrumentOpenState}.
  */
-public final class ModDataAttachment {
-    private ModDataAttachment() {}
+public final class OpenStateAttachment {
+    private OpenStateAttachment() {}
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
         DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, GInstrumentMod.MODID);
 
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<CompoundTag>> MOD_DATA =
-        ATTACHMENT_TYPES.register("instrument_caps", () ->
-            AttachmentType.builder(() -> new CompoundTag())
-                .serialize(MapCodec.assumeMapUnsafe(CompoundTag.CODEC))
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<InstrumentOpenState>> OPEN_STATE =
+        ATTACHMENT_TYPES.register(InstrumentEntityData.ATTACHMENT_ID.getPath(), () ->
+            AttachmentType.builder(() -> InstrumentOpenState.CLOSED)
+                .serialize(MapCodec.assumeMapUnsafe(InstrumentOpenState.CODEC))
                 .build()
         );
 
