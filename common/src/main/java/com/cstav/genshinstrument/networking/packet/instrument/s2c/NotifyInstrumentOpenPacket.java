@@ -14,8 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A S2C packet to update the {@code instrument open} state
- * of a certain player
+ * A S2C packet to update the {@link com.cstav.genshinstrument.util.InstrumentOpenState}
+ * of a player
  */
 public class NotifyInstrumentOpenPacket implements IModPacket {
 
