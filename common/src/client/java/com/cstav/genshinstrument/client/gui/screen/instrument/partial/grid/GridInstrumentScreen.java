@@ -132,51 +132,58 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
 
     /**
      * @deprecated Pass the instrument ID to {@link #GridInstrumentScreen(ResourceLocation)}
-     * instead of overriding {@link #getInstrumentId()}
+     * instead of overriding {@link #getInstrumentId()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
+    @SuppressWarnings("removal")
     public GridInstrumentScreen() {}
 
     /**
-     * @deprecated Override {@link #addNotes(NoteFactory)} and pass the sounds to {@link NoteFactory#grid}
+     * @deprecated Override {@link #addNotes(NoteFactory)} and pass the sounds to {@link NoteFactory#grid}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     @SuppressWarnings("DeprecatedIsStillUsed")
     public NoteSound[] getInitSounds() {
         throw new IllegalStateException(getClass().getName() + " must override addNotes");
     }
 
     /**
-     * @deprecated Use {@link NoteGrid#setNoteSounds(NoteSound[])} of {@link #noteGrid}
+     * @deprecated Use {@link NoteGrid#setNoteSounds(NoteSound[])} of {@link #noteGrid}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     @Override
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("removal")
     public void setNoteSounds(NoteSound[] sounds) {
         noteGrid.setNoteSounds(sounds);
     }
 
     /**
      * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
-     * with the {@link NoteGrid#getFlippedColumn(int) flipped} column
+     * with the {@link NoteGrid#getFlippedColumn(int) flipped} column.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteButton(final NoteGridButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException {
         return noteGrid.getNoteButton(noteIdentifier.row, noteGrid.getFlippedColumn(noteIdentifier.column));
     }
 
     /**
-     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
+     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteButton(final int row, final int column) throws IndexOutOfBoundsException {
         return noteGrid.getNoteButton(row, column);
     }
 
     /**
-     * @deprecated Use {@link NoteGrid#getNoteButtonByMIDINote(int)} of {@link #noteGrid}
+     * @deprecated Use {@link NoteGrid#getNoteButtonByMIDINote(int)} of {@link #noteGrid}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public NoteButton getNoteButtonByMIDINote(final int note) {
         return noteGrid.getNoteButtonByMIDINote(note);
     }

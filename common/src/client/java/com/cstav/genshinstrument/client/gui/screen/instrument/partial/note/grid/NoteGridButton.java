@@ -102,9 +102,10 @@ public class NoteGridButton extends NoteButton {
     //#region Deprecated
 
     /**
-     * @deprecated Sounds are set through {@link InstrumentNotes#setSounds}
+     * @deprecated Sounds are set through {@link InstrumentNotes#setSounds}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void updateSoundArr() {
         final NoteGrid grid = gridInstrument().noteGrid;
         final NoteSound[] sounds = grid.getNoteSounds();
