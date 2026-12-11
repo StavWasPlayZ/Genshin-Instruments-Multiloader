@@ -3,6 +3,7 @@ package com.cstav.genshinstrument.gametest;
 import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent;
 import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent.InstrumentOpenStateChangedEventArgs;
 import com.cstav.genshinstrument.event.StartTrackingEntityEvent;
+import com.cstav.genshinstrument.event.ServerEvents;
 import com.cstav.genshinstrument.gametest.content.GameTestContent;
 import com.cstav.genshinstrument.gametest.content.TestInstrumentBlock;
 import com.cstav.genshinstrument.item.GIItems;
@@ -52,7 +53,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Server-side system tests for the instrument open state: opening, the abrupt closes in
- * {@code ServerEvents}, closing on logout, the open-state push on start tracking,
+ * {@link ServerEvents}, closing on logout, the open-state push on start tracking,
  * closing when a block instrument is removed, and saving the state.
  * Mock players are real {@link ServerPlayer}s on an in-memory connection.
  */

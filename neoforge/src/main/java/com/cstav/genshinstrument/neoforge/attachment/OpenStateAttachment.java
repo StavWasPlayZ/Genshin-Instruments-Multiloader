@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.neoforge.attachment;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.cstav.genshinstrument.util.InstrumentOpenState;
 import com.mojang.serialization.MapCodec;
@@ -11,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * NeoForge's backing for {@code IEntityDataHelper}: a player's {@link InstrumentOpenState}.
+ * NeoForge's backing for {@link IEntityDataHelper}: a player's {@link InstrumentOpenState}.
  * <p>
  * Keeps the id of the untyped CompoundTag attachment it replaces, {@link InstrumentEntityData#ATTACHMENT_ID},
  * and {@link InstrumentOpenState#CODEC} still reads that tag, so saves from before 5.2 carry over.
