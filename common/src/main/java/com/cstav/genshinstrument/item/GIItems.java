@@ -68,9 +68,6 @@ public class GIItems {
     ;
 
 
-    /**
-     * @param item Creates the item from its properties, which already carry its id
-     */
     private static Supplier<Item> register(final String id, final Function<Item.Properties, Item> item) {
         final ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, loc(id));
         final Supplier<Item> registered = ITEMS.register(id, () -> item.apply(new Item.Properties().setId(key)));

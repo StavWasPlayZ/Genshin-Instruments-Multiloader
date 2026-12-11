@@ -27,9 +27,12 @@ public enum ProtocolPayload implements CustomPacketPayload {
 
     static void register(final RegisterPayloadHandlersEvent event) {
         event.registrar(GIPacketHandler.PROTOCOL_VERSION)
-            // Never sent, so neither side handles it. A null client handler would have to be
-            // registered separately on the client, or NeoForge refuses to load.
-            .playBidirectional(TYPE, StreamCodec.unit(INSTANCE), (payload, context) -> {}, (payload, context) -> {});
+            .playBidirectional(
+                TYPE,
+                StreamCodec.unit(INSTANCE),
+                (payload, context) -> {},
+                (payload, context) -> {}
+            );
     }
 
 }
