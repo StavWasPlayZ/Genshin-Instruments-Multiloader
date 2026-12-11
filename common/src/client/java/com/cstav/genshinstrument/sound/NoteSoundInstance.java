@@ -27,8 +27,8 @@ public class NoteSoundInstance extends SimpleSoundInstance {
 
     @SuppressWarnings("NullableProblems")
     @Override
-    public @Nullable WeighedSoundEvents resolve(final @NotNull SoundManager manager) {
-        final WeighedSoundEvents soundEvents = super.resolve(manager);
+    public @Nullable WeighedSoundEvents getOrResolve(final @NotNull SoundManager manager) {
+        final WeighedSoundEvents soundEvents = super.getOrResolve(manager);
         sound = withPlayRange(sound);
         return soundEvents;
     }

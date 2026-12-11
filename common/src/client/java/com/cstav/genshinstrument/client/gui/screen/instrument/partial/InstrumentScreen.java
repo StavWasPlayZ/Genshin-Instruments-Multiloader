@@ -17,7 +17,7 @@ import com.cstav.genshinstrument.util.InstrumentEntityData;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -292,7 +292,7 @@ public abstract class InstrumentScreen extends Screen {
 
         if (isGenshinInstrument() && !ModClientConfigs.ACCEPTED_GENSHIN_CONSENT.get()) {
             isConsentScreenActive = true;
-            Minecraft.getInstance().setScreen(new GenshinConsentScreen(this));
+            Minecraft.getInstance().gui.setScreen(new GenshinConsentScreen(this));
         }
     }
 
@@ -370,27 +370,27 @@ public abstract class InstrumentScreen extends Screen {
      * @apiNote Prefer overwriting {@link InstrumentScreen#renderInstrument} instead.
      */
     @Override
-    public void render(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (!instrumentRenders()) {
-            visibilityButton.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            visibilityButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
             return;
         }
 
         renderInstrument(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
-    public void renderInstrument(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void renderInstrument(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (ModClientConfigs.RENDER_BACKGROUND.get()) {
             layout().renderBackground(this, pGuiGraphics, ClientUtil.argb(Color.WHITE, .6f));
         }
 
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
     /**
      * Instruments are played over the world, so no menu background or blur
      */
     @Override
-    public void renderBackground(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {}
+    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {}
 
 
     @Override
@@ -462,13 +462,13 @@ public abstract class InstrumentScreen extends Screen {
         isOptionsScreenActive = true;
 
         setFocused(null);
-        Minecraft.getInstance().setScreen(optionsScreen);
+        Minecraft.getInstance().gui.setScreen(optionsScreen);
 
         transposition.resetPitch();
     }
     public void onOptionsClose() {
         isOptionsScreenActive = false;
-        Minecraft.getInstance().setScreen(this);
+        Minecraft.getInstance().gui.setScreen(this);
     }
 
 
@@ -531,10 +531,10 @@ public abstract class InstrumentScreen extends Screen {
      * @return The current instrument screen, if present
      */
     public static Optional<InstrumentScreen> getCurrentScreen(final Minecraft minecraft) {
-        if (minecraft.screen instanceof InstrumentScreen)
-            return Optional.of((InstrumentScreen)minecraft.screen);
+        if (minecraft.gui.screen() instanceof InstrumentScreen)
+            return Optional.of((InstrumentScreen)minecraft.gui.screen());
 
-        if (minecraft.screen instanceof AbstractInstrumentOptionsScreen instrumentOptionsScreen)
+        if (minecraft.gui.screen() instanceof AbstractInstrumentOptionsScreen instrumentOptionsScreen)
             return instrumentOptionsScreen.instrumentScreen;
 
         return Optional.empty();

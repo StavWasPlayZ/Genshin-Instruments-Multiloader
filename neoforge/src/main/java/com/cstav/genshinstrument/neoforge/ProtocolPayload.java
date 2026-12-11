@@ -30,8 +30,8 @@ public enum ProtocolPayload implements CustomPacketPayload {
             .playBidirectional(
                 TYPE,
                 StreamCodec.unit(INSTANCE),
-                (payload, context) -> {},
-                (payload, context) -> {}
+                (_, _) -> {},
+                (_, _) -> {}
             );
     }
 

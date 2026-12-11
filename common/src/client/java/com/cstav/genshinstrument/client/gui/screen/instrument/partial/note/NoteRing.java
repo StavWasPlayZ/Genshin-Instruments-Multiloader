@@ -9,7 +9,7 @@ import com.cstav.genshinstrument.client.util.ClientUtil;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
@@ -37,7 +37,7 @@ public class NoteRing {
     }
     
     
-    public void render(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
+    public void render(final GuiGraphicsExtractor gui, final InstrumentThemeLoader themeLoader) {
         if (!ringAnimation.isPlaying())
             return;
 

@@ -41,12 +41,12 @@
 	},
 	"depends": {
 		"fabricloader": ">=${fabric_loader_version}",
-		"minecraft": "~1.21.11",
+		"minecraft": "~26.3",
 		"java": ">=${java_version}",
 		"forgeconfigapiport": "*",
 		"architectury": ">=${architectury_version}",
 
 		"fabric-api": "*",
-		"fabric-key-binding-api-v1": "*"
+		"fabric-key-mapping-api-v1": "*"
 	}
 }

@@ -33,7 +33,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLKeyboard;
 
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.ShortMessage;
@@ -114,7 +114,7 @@ public final class Driver {
 
     static synchronized void log(String s) {
         final long t = System.currentTimeMillis() - T0;
-        final int gt = (MC != null && MC.gui != null) ? MC.gui.getGuiTicks() : -1;
+        final int gt = (MC != null && MC.gui != null) ? MC.gui.hud.getGuiTicks() : -1;
         out.println("[" + t + "ms gt" + gt + "] " + s);
     }
 
@@ -122,7 +122,7 @@ public final class Driver {
         log("> " + line);
         final String[] a = line.split(" ");
         final String rest = line.contains(" ") ? line.substring(line.indexOf(' ') + 1) : "";
-        final Screen screen = MC.screen;
+        final Screen screen = MC.gui.screen();
         switch (a[0]) {
             case "cmd" -> runCommand(rest);
             case "chat" -> MC.player.connection.sendChat(rest);
@@ -139,7 +139,7 @@ public final class Driver {
                 else log("note mouseReleased @" + x + "," + y + " -> " + screen.mouseReleased(mouse(x, y)));
             }
             case "shot" -> {
-                Screenshot.grab(MC.gameDirectory, a[1] + ".png", MC.getMainRenderTarget(), 1, c -> log("shot " + c.getString()));
+                Screenshot.grab(MC.gameDirectory, a[1] + ".png", MC.gameRenderer.mainRenderTarget(), 1, c -> log("shot " + c.getString()));
             }
             case "state" -> dumpState(a.length > 1);
             case "widgets" -> {
@@ -212,7 +212,7 @@ public final class Driver {
             case "guiscale" -> {
                 MC.options.guiScale().set(Integer.parseInt(a[1]));
                 MC.options.save();
-                MC.resizeDisplay();
+                MC.resizeGui();
             }
             case "pos" -> log("pos " + MC.player.position() + " yrot=" + MC.player.getYRot());
             case "disconnect" -> MC.disconnectFromWorld(net.minecraft.network.chat.Component.literal("gidriver disconnect"));
@@ -222,9 +222,6 @@ public final class Driver {
                 new net.minecraft.client.multiplayer.ServerData("test", rest, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
             case "quit" -> MC.stop();
             case "eval" -> log("ok");
-            case "creative" -> MC.setScreen(new CreativeModeInventoryScreen(
-                MC.player, MC.player.connection.enabledFeatures(), MC.options.operatorItemsTab().get()
-            ));
             case "keyclick" -> { // a key mapping press, which also works on an unfocused window (inventory, advancements...)
                 final InputConstants.Key k = InputConstants.getKey("key.keyboard." + a[1]);
                 KeyMapping.set(k, true);
@@ -266,7 +263,7 @@ public final class Driver {
                     }
                 }
             }
-            case "keybinds" -> MC.setScreen(new KeyBindsScreen(screen, MC.options));
+            case "keybinds" -> MC.gui.setScreen(new KeyBindsScreen(screen, MC.options));
             case "keyinfo" -> { // keyinfo [name part]: key mappings, their category and binding
                 for (KeyMapping k : MC.options.keyMappings) {
                     if (a.length > 1 && !k.getName().contains(a[1])) continue;
@@ -276,7 +273,7 @@ public final class Driver {
                 }
             }
             case "scroll" -> log("scroll -> " + screen.mouseScrolled(Double.parseDouble(a[1]), Double.parseDouble(a[2]), 0, Double.parseDouble(a[3])));
-            case "modcfg" -> MC.setScreen(modConfigScreen(screen));
+            case "modcfg" -> MC.gui.setScreen(modConfigScreen(screen));
             default -> log("unknown command " + a[0]);
         }
     }
@@ -314,14 +311,14 @@ public final class Driver {
         }
     }
 
-    /** {@code k} is a GLFW key code, as {@link KeyEvent#key()} is */
+    /** {@code k} is an SDL scancode, as {@link KeyEvent#key()} is */
     private static KeyEvent keyEvent(int k) {
-        return new KeyEvent(k, GLFW.glfwGetKeyScancode(k), 0);
+        return new KeyEvent(k, SDLKeyboard.SDL_GetKeyFromScancode(k, (short) 0, false), 0);
     }
 
-    /** Left button (GLFW numbers mouse buttons from 0) */
+    /** Left button: SDL numbers mouse buttons from 1 */
     private static MouseButtonEvent mouse(double x, double y) {
-        return new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+        return new MouseButtonEvent(x, y, new MouseButtonInfo(1, 0));
     }
 
     private static int key(String name) {
@@ -392,7 +389,7 @@ public final class Driver {
 
     private static void dumpState(boolean verbose) {
         final Optional<InstrumentScreen> os = InstrumentScreen.getCurrentScreen();
-        log("screen=" + (MC.screen == null ? null : MC.screen.getClass().getSimpleName()));
+        log("screen=" + (MC.gui.screen() == null ? null : MC.gui.screen().getClass().getSimpleName()));
         if (os.isEmpty()) return;
         final InstrumentScreen s = os.get();
         log("instrument=" + s.getInstrumentId() + " class=" + s.getClass().getSimpleName() + " pitch=" + s.transposition().getPitch()

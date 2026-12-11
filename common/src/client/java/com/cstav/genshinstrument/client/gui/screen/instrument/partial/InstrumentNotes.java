@@ -81,7 +81,7 @@ public class InstrumentNotes implements Iterable<NoteButton> {
     //#region Lookups
 
     public Optional<NoteButton> byKey(final int keyCode) {
-        return Optional.ofNullable(keyMap.get(Type.KEYSYM.getOrCreate(keyCode)));
+        return Optional.ofNullable(keyMap.get(Type.KEYBOARD.getOrCreate(keyCode)));
     }
 
     /**

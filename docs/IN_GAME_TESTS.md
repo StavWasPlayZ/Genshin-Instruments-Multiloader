@@ -25,7 +25,7 @@ tracking (`sendChunks`), or no player ever starts tracking another.
 Run headless (no window, ~25 s):
 
 ```
-JAVA_HOME=$HOME/.jdks/temurin-21 ./gradlew :fabric:runGametest
+JAVA_HOME=$HOME/.jdks/temurin-25 ./gradlew :fabric:runGametest
 ```
 
 Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
@@ -730,77 +730,97 @@ Fabric world (DataVersion 3465 → 3955), opened on both loaders.
 Not tested: crafting in a table, the legacy `{X,Y,Z}` block position (needs a block instrument: EMI), NeoForge F3+T
 (unfocused window), a real MIDI device on NeoForge, old 5.1 NeoForge jars.
 
-Block instrument poses, NeoForge (2026-12-06, after 1.21.11's Finding 22): PASS. EMI 1.21.1's koto placed and opened in a
-NeoForge 21.1.268 dev client, with a scratchpad copy of the driver given `useon`, `camera`, `yaw` and `newworld`. With the
-body turned 70° from a front camera the arms are forward while the koto is open and down once it is closed. A straight
-front view hides the block pose (it only tilts the arms forward), which is what 1.21.11's report misread. Evidence in
-`/tmp/claude-1000/s/768937067390/scratchpad/res/screenshots-1.21.1/` (temporary). Fabric not re-run.
-
 How it was driven: dev servers through a console FIFO **outside** the project (IntelliJ opens FIFOs in the project tree and
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
 mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
 GI-less client used the captured argv with GI removed from `-cp`/`fml.modFolders` and `--quickPlayMultiplayer`.
 
-## 1.21.11 port (2026-12-06)
+## 26.3 port (2026-12-06)
 
 ### In-game test run
 
-Automated run on `1.21.11` @ b4a1807 (Fabric Loader 0.20.1 + API 0.141.7+1.21.11, NeoForge 21.11.48, Architectury 19.0.1,
-JDK 21), dev clients and dev dedicated servers (`nogui`), no human input. Build, unit tests, Fabric GameTests and the
-production server boot were run separately. Clients started with a 1.21.1-format `options.txt` (version 3955, transpose
-keys on K/J). Evidence in `/tmp/claude-1000/s/203355374858/scratchpad/res/` (temporary).
+Automated run on `26.3` @ 146dcce (Fabric Loader 0.20.1 + API 0.169.0+26.3, NeoForge 26.3.0.119, Architectury 22.1.7,
+JDK 25), dev clients and dev dedicated servers (`nogui`), no human input. Build, unit tests, the 17 Fabric GameTests
+(recipes included) and the production server boot were run separately. Fabric's multiplayer world was the 1.21.1 dev
+server world (1.20.1-format player data), upgraded in place; single-player used a copy of a 1.20.1 world on both loaders.
+Clients started with a 1.21.1-format `options.txt` (version 3955, transpose keys on K/J).
 
 | Check | Fabric | NeoForge |
 |---|---|---|
-| Client, dev server, two clients join | PASS | PASS (no "Warning while loading mods" screen) |
-| All 7 instruments open, notes, sound, ring | PASS; audio on `gi_test` (lyre -6.1 dBFS) | PASS (lyre -6.1 dBFS) |
-| Horn: held sound (attack/hold, released on release), HeldNoteRing | PASS | PASS |
-| Horn model: flat in GUI/item frame/shelf/ground, 3D in first-person hand, played model when open (`instrument_open`) | PASS | PASS |
-| Arm poses seen by the other player (all 7 item instruments) | PASS | PASS (render-state modifier registered on `AvatarRenderer`) |
-| Creative tab, 7 in order; Tools & Utilities ends with them; every vanilla tab has items | PASS | PASS |
-| Options: label type and volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
-| Options: pitch slider | **FAIL** (Finding 21, fixed) | **FAIL** (Finding 21, fixed) |
+| Client, dev server, two clients join | PASS | PASS (warning screen on every launch, Finding 20, fixed: no warning on re-run) |
+| All 7 instruments open, notes, sound, ring | PASS; audio on `gi_test` (lyre -13.8 dBFS) | PASS (lyre -11.1 dBFS) |
+| Horn: held sound (attack/hold/release fade), HeldNoteRing | PASS | PASS |
+| Horn model: flat in GUI/item frame/shelf/ground, 3D in hand, played model when open (`instrument_open`) | PASS | PASS (ground checked on Fabric only) |
+| Arm poses seen by the other player (lyre, horn, drum, ukulele, zither, djem djem) | PASS | PASS (render-state modifier, hook poses) |
+| Creative tab, 7 in order; lyre also in Tools & Utilities | PASS | **FAIL**: opening the creative inventory crashes the client (Finding 19, fixed: PASS on re-run) |
+| Options: labels/pitch/volume apply, persist after restart; Mod Menu / mod list Config | PASS, but the pitch slider only reaches its maximum (Finding 21, found later, fixed) | same |
 | Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
 | Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
 | Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
-| Resource-pack theme (red lyre), resource reload recolours it (blue) | PASS | PASS (driver `reload`) |
-| Shared screen taps, foreign held horn notes, sound on the other client (other client muted: silent baseline) | PASS (-5.6 dBFS lyre, -16.0 dBFS horn) | PASS (-2.4 dBFS lyre, -16.0 dBFS horn) |
-| Instrument volume 100% → 50% | - | PASS (-6.1 → -12.2 dBFS peak) |
+| Tints: held ring, pressed note, themed ring/labels | PASS | PASS |
+| Resource-pack theme (red lyre), F3+T reload | PASS | theme PASS, F3+T not sent |
+| Shared screen taps, foreign held horn notes, sound on the other client | PASS (re-run after Finding 18's fix: PASS) | **FAIL**: nothing plays or shows on the other client (Finding 18, fixed: PASS on re-run) |
 | Start-tracking: out of range and back while playing / after closing | PASS | PASS |
-| Advancements: every instrument trigger fires; note-block tab background | PASS | PASS |
+| Advancements: instrument triggers fire; note-block tab background | PASS | PASS |
 | Transpose keys from a 1.21.1 `options.txt` (K/J) | PASS | PASS |
 | Controls: category "Instruments GUI" (`genshinstrument:keymaps`), not marked as conflicting | PASS | PASS |
-| Mod list: GI entry shows its logo (`logoFile`) | - | PASS |
-| `pack.mcmeta` 34-94: no pack warning in either log | PASS | PASS |
-| MIDI device note → button | PASS (aseqdump bridge, after resetting the octave shift Finding 21 had set to +5) | injected events PASS; device BLOCKED (as on 1.21.1) |
-| Block instruments (poses, break while playing, `preRemoveSideEffects`) | PASS (EMI 1.21.11's run) | PASS (poses: Finding 22; removal: EMI 1.21.11's run) |
+| MIDI device note → button | PASS (aseqdump bridge) | injected events PASS; device BLOCKED (as on 1.21.1) |
+| Block instruments (break while playing, `preRemoveSideEffects`) | BLOCKED (needs EMI) | BLOCKED |
+| 1.21.1 data on 26.3: instruments and GI player data kept | PASS (`genshinstrument:instrument_caps` re-saved at DataVersion 5023) | partial: no 1.21.1 NeoForge player data available; 26.3 writes `neoforge:attachments` → `genshinstrument:instrument_caps` as 1.21.1 did |
 
 #### Findings
 
-21. **Pitch and MIDI octave-shift sliders always jump to their maximum** (both loaders, also on 26.3). Any click on the
-    Pitch slider sets +12 ("C (2.00)"); Octave Shift goes to +5, and MIDI Channel uses the same method.
-    Volume and Sensitivity work. `SliderButton.getValueClamped()` calls `Mth.clampedLerp(min, max, value)`; between
-    1.21.1 and 1.21.11 Mojang reordered it to `clampedLerp(delta, start, end)` (bytecode of both jars; Parchment's
-    parameter names are stale), so `delta = min` ≤ 0 returns `max`. With Octave Shift pinned at +5, MIDI 60 played nothing.
-    **FIXED** in a66becf: `getValueClamped()` calls `Mth.clampedLerp(value, min, max)`. The repo's other `Mth` calls
-    (`clampedMap`, `clamp`, `square`) were checked against the 1.21.11 bytecode and keep their order. New unit test
-    `SliderButtonTest` builds sliders over the pitch, octave, channel and volume ranges and gets each value back (it fails
-    on the old call). Not re-checked in game. Also fixed on 26.3.
-22. **Block instruments don't pose the arms on NeoForge** (reported by EMI 1.21.11's run: keyboard stand and koto,
-    front third-person view, arms looked down while Fabric's looked forward). **Not a bug.** Re-checked on NeoForge
-    21.11.48 with EMI 1.21.11's jar and its driver (`useon`), with temporary logging: the client gets the block position
-    (`{BlockPos:[I;0,-60,-4],InstrumentOpen:1b,IsItem:0b}`), `NeoForgeArmPoseBridge` hooks both arms, and
-    `ClientEvents.poseForBlockInstrument` sets `xRot = -0.9` on both (a render layer read the posed model back:
-    L -0.85, R -0.95). The block pose only rotates the arms forward, so from straight in front they are foreshortened and
-    the hands just end higher; the item poses also turn the arms inwards (`zRot`), which a front view shows. Fabric's
-    screenshot was taken with the camera much closer. Seen at an angle (body turned 70° from the camera) the arms are
-    forward with the koto or keyboard open and down once closed, on both 1.21.1 and 1.21.11. Nothing changed; the
-    block-position sync stays covered by `InstrumentPacketsTest` (`NotifyInstrumentOpenPacket` round trip) and the
-    GameTest `InstrumentOpenStateTests` (server-side position).
+18. **NeoForge: other players' notes are silent and not shown.** `ClientEvents.MINECRAFT` is a static
+    `Minecraft.getInstance()`. NeoForge 26.3 constructs mods before `Minecraft` exists, so it stays null. Every
+    `s2cnotesoundpacket`, `s2cheldnotesoundpacket` and `notifyinstrumentopenpacket` throws an NPE
+    (`validateSharedScreen`, `onOpenStateChanged`). The note event fires before `playLocally`, so the sound never plays.
+    Fabric is unaffected. `NoteButtonRenderer.MINECRAFT` has the same pattern.
+    **FIXED** in 963bf58 (26.3 only: on NeoForge 21.1 `Minecraft` already exists when GI's client classes load; 1.21.1's
+    shared-screen row passed on NeoForge): `ClientEvents` and `NoteButtonRenderer` look `Minecraft` up where
+    they use it; `NoteButtonRenderer.MINECRAFT` is removed. The note event still fires before `playLocally`, so a
+    throwing listener would still silence the note; left as is, since `SharedScreen` and held-note releases may rely on
+    the event coming first. Re-run on NeoForge 26.3 (dev server with `nogui`, two clients): Alice's lyre taps show on
+    Bob's lyre as foreign presses with one foreign NoteRing and play on Bob (driver `SOUND play`; with Alice muted,
+    `gi_test` peaks at -5.6 dBFS, silent baseline); a held horn note gives Bob a foreign held press, HeldNoteRings and
+    attack/hold sounds (-16.2 dBFS), released on release; Alice closing the horn mid-hold releases Bob's note and stops
+    its sound. No exception in either client log. Same run on Fabric 26.3: PASS (-5.7 dBFS).
+19. **NeoForge: opening the creative inventory crashes the client.** `IllegalArgumentException: Itemstack 0 minecraft:air
+    does not exist in tab's list` from `BuildCreativeModeTabContentsEvent.insertAfter`. Architectury 22.1.7's
+    `CreativeTabOutput.accept` inserts after `ItemStack.EMPTY`; GI reaches it through `GICreativeModeTabs.addToTab`. On
+    1.21.1 the same exception leaves the affected tabs empty (found by EMI's tests); on 26.3 it is a crash.
+    **FIXED** (1.21.1 172fdcf, carried to 26.3 as the commit of the same title): `GICreativeModeTabs` appends through
+    the `ICreativeTabHelper` platform service, which uses each loader's own tab event (NeoForge `event.accept`, Fabric
+    `CreativeModeTabEvents.modifyOutputEvent`). Re-run on NeoForge 26.3: the creative inventory opens (driver
+    `keyclick e`), every vanilla tab has items, Instruments lists the 7 in order, Tools & Utilities ends with them, no
+    exception in the log. Fabric GameTests `CreativeTabTests` (19/19) check the order.
+20. **NeoForge: "Warning while loading mods" screen on every launch.** `neoforge.mods.toml` uses the deprecated
+    `logoFile`; NeoForge 26.3 wants `bannerFile` and/or `iconFile`.
+    **FIXED** in 2b4df57 (26.3 only: NeoForge 21.1 reads only `logoFile`, and 1.21.1's run showed no warning): the square
+    logo is `bannerFile` (as `logoFile` was) and `iconFile` (`iconBlur` on). Re-run: both NeoForge 26.3 clients open on
+    the accessibility onboarding screen with no warning screen and no `logoFile` warning in the log. The mod list itself wasn't looked at.
+21. **Pitch and MIDI octave-shift sliders always jump to their maximum** (both loaders; found in the 1.21.11 run, which
+    has the same number, and confirmed on 26.3). Any click on the Pitch slider sets +12; Octave Shift goes to +5, and MIDI
+    Channel uses the same method. `SliderButton.getValueClamped()` calls `Mth.clampedLerp(min, max, value)`, but from
+    1.21.11 on (26.3 too, checked in the bytecode) it is `clampedLerp(delta, start, end)`, so `delta = min` ≤ 0 returns
+    `max`. **FIXED** in 7da1f88 (1.21.11 a66becf): `Mth.clampedLerp(value, min, max)`. The other `Mth` calls
+    (`clampedMap`, `clamp`, `square`) keep their order on 26.3. Unit test `SliderButtonTest` checks sliders over the
+    pitch, octave, channel and volume ranges. Not re-checked in game.
 
-Not tested: a real MIDI device on NeoForge, section 1.9's channel-type and distance measurements, crafting in a table.
-Evidence for Finding 22 in `/tmp/claude-1000/s/768937067390/scratchpad/res/` (temporary).
+Not tested: crafting in a table, block instruments (GI has none; EMI 26.3), a real MIDI device on NeoForge, F3+T on
+NeoForge, reading 1.21.1 NeoForge player data.
 
-How it was driven: `tools/test-driver` as committed. The second client of each loader got its own run dir (`--gameDir .`,
-`--username Bob`); the NeoForge server argv is the client's with the `serverRun*` arg files plus `nogui`. Dev servers
-ran from scratchpad dirs, so their console FIFOs stayed outside the project.
+Block instrument poses, NeoForge (2026-12-06, after 1.21.11's Finding 22, which was a front-view misread): BLOCKED in
+game, since EMI has no 26.3 build. From reading the code, the block path matches 1.21.11's, which passed on NeoForge:
+`ClientEvents`, `ModArmPose`, `PosePlayerArmEvent` and the open-state sync are unchanged, and `NeoForgeArmPoseBridge`
+only registers through `registerAvatarEntityModifier`. That same hook already poses the item instruments here.
+Check from an angle, not straight in front: the block pose only tilts the arms forward.
+
+How it was driven: `tools/test-driver` with three local fixes, since committed (8e794f4):
+- left mouse button is `MouseButtonInfo` 1 under SDL;
+- the driver waits for `Minecraft.getInstance()` on NeoForge;
+- new commands `keyclick` (key mappings on unfocused windows, e.g. inventory and advancements), `reload`, `camera`,
+  `tabs`/`seltab`/`findtab`, `keybinds`/`keyinfo`/`scroll` and `modcfg`.
+
+The NeoForge dev server needs `nogui` added: `:neoforge:runServer --args=nogui` passes it before the main class, so it
+was launched from the client argv with the `serverRun*` arg files plus `nogui`. Fixed in e5111fa (1.21.1 fa4a745):
+the server run passes `nogui` as a program argument; `:neoforge:runServer` starts with no window on both branches.

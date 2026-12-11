@@ -14,7 +14,7 @@ Linux only, as a whole:
 | Part | Needs | Runs on |
 |---|---|---|
 | Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input | Linux, macOS (not Windows) |
-| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-21` | Linux, macOS |
+| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-25` | Linux, macOS |
 | Capturing client argv | `/proc/<pid>/cmdline` | Linux |
 | `start-client.sh` | Hyprland (`hyprctl`) to open the game without focus, optionally on a given workspace | Linux + Hyprland |
 | `gi_test` audio sink | PipeWire or PulseAudio (`pactl`, `PULSE_SINK` and `PIPEWIRE_NODE`) | Linux |
@@ -42,7 +42,7 @@ On another Linux desktop, launch clients with `launch-java.sh` directly instead 
 From the repo root:
 
 ```sh
-JAVA_HOME=$HOME/.jdks/temurin-21 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
+JAVA_HOME=$HOME/.jdks/temurin-25 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
 tools/test-driver/build.sh
 ```
 
@@ -57,7 +57,7 @@ tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.arg
 
 Capture the argv again on every branch: it holds the branch's JDK and paths. A Fabric argv points at Loom's
 launch config through `-Dfabric.dli.config`, which on 26.3 is `.gradle/loom-cache/projects/fabric/launch.cfg` in
-the repo root (1.21.1 and 1.21.11: `fabric/.gradle/loom-cache/launch.cfg`).
+the repo root (1.21.1: `fabric/.gradle/loom-cache/launch.cfg`).
 
 A dedicated server is captured the same way, from `:fabric:runServer` or `:neoforge:runServer`, and started
 in the background, always with `nogui`, in its own run dir (`run-*` dirs are gitignored):
@@ -97,7 +97,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
 | `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
 | `keyclick <key>` | Presses a key mapping (e.g. `e` for the inventory, `l` for advancements); works on an unfocused window |
-| `creative`, `tabs [id]`, `seltab <id>`, `findtab <item>` | Open the creative inventory; creative tabs: item counts, or one tab's items; select a tab on an open creative inventory; the tabs listing an item |
+| `tabs [id]`, `seltab <id>`, `findtab <item>` | Creative tabs: item counts, or one tab's items; select a tab on an open creative inventory; the tabs listing an item |
 | `keybinds`, `keyinfo [name part]`, `scroll x y dy` | Controls screen; key mappings with their category and binding; mouse scroll on the current screen |
 | `modcfg` | GI's config screen as the loader opens it (Mod Menu on Fabric, the mod list on NeoForge) |
 | `reload`, `camera <0-2>` | Reload resource packs (F3+T); camera type (first person, third person back, front) |

@@ -825,77 +825,91 @@ Architectury's channels carry no version, hence `ProtocolPayload`.
 - Vanilla's own 1.20.2-1.21 changes reach plugin mods too (payloads, `ResourceLocation`
   factories, data-pack folder names, GUI render signatures).
 
-## 1.21.11 port (2026-12-06)
+## 26.3 port (2026-12-06)
 
-Branch `1.21.11`, from `1.21.1`. Loaders: **NeoForge + Fabric**. Java 21. Covers every step in between:
-1.21.2/3, 1.21.4, 1.21.5, 1.21.6-8, 1.21.9/10, 1.21.11. Minecraft is still obfuscated: Parchment and Loom's
-remapping (`mod*` configurations, refmap, `remapJar`) stay as on 1.21.1.
+Branch `26.3`, from `1.21.1`. Loaders: **NeoForge + Fabric**. Java 25. Covers every step in between:
+1.21.2/3, 1.21.4, 1.21.5, 1.21.6-8, 1.21.9/10, 1.21.11, 26.1, 26.1.1/2, 26.2, 26.3.
+Minecraft is unobfuscated from 26.1 on: no Parchment, and Loom no longer remaps (the plugin is
+`net.fabricmc.fabric-loom`; `implementation`/`api`/`localRuntime` replace the `mod*` configurations,
+mixins need no refmap, and both loaders ship the plain `jar`).
 
-The code started from branch `26.3`, which had already been ported through these steps and tested in game, and
-walked back everything that came after 1.21.11, checked against the decompiled 1.21.11 and NeoForge 21.11.48
-sources. The Forge donor's `1.21.3` branch (the only donor past 1.21.1) adds item `setId`, `InteractionResult`
-and a render-state arm pose of its own; the 26.3 code already covers the first two, and its render-state arm
-pose approach is the one kept.
-
-### Versions (each from its own Maven metadata)
+### Versions (each from its own Maven metadata or meta API)
 
 | Dependency | Version | Source |
 |---|---|---|
-| Minecraft | 1.21.11 (range `[1.21.11, 1.22)`, Fabric `~1.21.11`) | - |
-| NeoForge | 21.11.48 to build; depends on `[21.11.48,)` | maven.neoforged.net (latest 21.11, non-beta); no donor, so the floor is the build version |
-| NeoForm (common) | 1.21.11-20251209.172050 | maven.neoforged.net (the release, not `_unobfuscated`) |
-| FancyModLoader (common, compile-only) | 10.0.36 | NeoForge 21.11.48's POM |
-| Parchment | 2025.12.20 | maven.parchmentmc.org |
-| Fabric Loader | 0.20.1 | maven.fabricmc.net (latest stable) |
-| Fabric API | 0.141.7+1.21.11 | maven.fabricmc.net |
-| Architectury API | 19.0.1 | maven.architectury.dev (`~1.21.11` in its `fabric.mod.json`) |
-| Forge Config API Port | 21.11.1 | Fuzs' modresources Maven |
-| Mod Menu (dev only) | 17.0.1 | maven.terraformersmc.com (`>=1.21.11 <26`) |
-| Loom / ModDevGradle / Gradle | 1.13.6 / 2.0.123 / 8.14.3 | MultiLoader template's 1.21.11 branch (Loom `1.13-SNAPSHOT` pinned to its latest release) |
+| Minecraft | 26.3 (range `[26.3, 26.4)`, Fabric `~26.3`) | - |
+| NeoForge | 26.3.0.119 to build; depends on `[26.3.0.119,)` | maven.neoforged.net (latest 26.3); no donor, so the floor is the build version |
+| NeoForm (common) | 26.3-1 | maven.neoforged.net |
+| FancyModLoader (common, compile-only) | 12.0.17 | NeoForge 26.3.0.119's POM |
+| Fabric Loader | 0.20.1 | meta.fabricmc.net (latest stable) |
+| Fabric API | 0.169.0+26.3 | maven.fabricmc.net |
+| Architectury API | 22.1.7 | maven.architectury.dev (the 26.3 line) |
+| Forge Config API Port | 26.3.1 | Fuzs' modresources Maven |
+| Mod Menu (dev only) | 21.0.2 | maven.terraformersmc.com (22.x is 26.4) |
+| Loom / ModDevGradle / Gradle | 1.18.4 / 2.0.149 / 9.7.1 | Loom 1.19 needs Gradle 9.8; Gradle and wrapper from the MultiLoader template's 26.3 branch |
 
 ### Decisions
 
-Same as 26.3's for item models (`items/*.json`, `instrument_open` conditional property per loader, the horn's
-`minecraft:display_context` select), items (`setId`, `InteractionResult`), block removal
-(`InstrumentBlockEntity.preRemoveSideEffects`), the namespaced key category `genshinstrument:keymaps` (1.21.9),
-key and mouse events (1.21.9), ARGB tints and the options overlay's `nextStratum` (1.21.6), entity data through
-`ValueInput`/`ValueOutput` (1.21.6), `Identifier` (1.21.11), the advancement background asset id, recipe
-ingredients as ids, FCAP's v5 `ConfigRegistry`, Architectury's `ConfigurationScreenRegistry`, the NeoForge
-protocol payload's client handler, and no `Minecraft` cached in static fields. Different from 26.3:
+- **Rendering (1.21.6 GUI rewrite, 26.1 extraction):** screens extract instead of render
+  (`extractRenderState`, `extractBackground`, `GuiGraphicsExtractor`). There is no shader color any more:
+  every tinted blit takes an ARGB int, so `ClientUtil.argb` replaces `setShaderColor`, and the layout
+  background, clef, staff and accidentals take a color. The options overlay draws the instrument in its own
+  background, then `nextStratum()` and vanilla's blur, so the 1.21.1 blend fix (`renderBlurredBackground`
+  override) is gone.
+- **Input (1.21.9 events, 26.1 SDL):** key and mouse handlers take `KeyEvent` / `MouseButtonEvent`, and key
+  values are SDL scancodes. The note grids' key rows are now `InputConstants.KEY_*` scancodes.
+  Saved bindings are stored by key name (`key.keyboard.q`), which is unchanged, so they carry over.
+- **Key category (1.21.9):** a namespaced `KeyMapping.Category`, `genshinstrument:keymaps` (translation
+  `key.category.genshinstrument.keymaps`). Architectury doesn't register categories: Fabric calls
+  `KeyMapping.Category.register` (Fabric API sorts it), NeoForge uses `RegisterKeyMappingsEvent.registerCategory`
+  (vanilla's register is deprecated there). Key mapping names are unchanged.
+- **Arm poses (1.21.2 render states):** models pose from `HumanoidRenderState`. `PosePlayerArmEvent.fire` finds
+  the player by `AvatarRenderState.id`. Fabric's mixin injects `poseLeftArm/poseRightArm(HumanoidRenderState)`.
+  NeoForge swaps the render state's arm poses for hook poses in an `AvatarRenderStateModifier`, keeps the
+  originals in render data, and falls back to vanilla's (AT-widened) `poseXArm(state)`. `ArmPose` gained
+  `affectsOffhandPose`, so there are four hook poses, one per flag pair, and the hooked arms are posed in the
+  same order as the originals.
+- **Item models (1.21.4):** `assets/genshinstrument/items/*.json` definitions. `instrument_open` is a
+  `minecraft:condition` property (`ModItemPredicates.InstrumentOpen`), registered by Fabric into
+  `ConditionalItemModelProperties.ID_MAPPER` (widened by Fabric API) and by NeoForge's
+  `RegisterConditionalItemModelPropertyEvent`. The horn's flat model in the GUI, on the ground, in frames and on
+  shelves is a `minecraft:display_context` select, so `neoforge:separate_transforms`, Fabric's
+  `ItemRendererMixin`, `ModifyItemRendersModelEvent` and `NightwindHornModels` are gone.
+- **Items (1.21.2):** item properties carry their id (`setId`); `GIItems.register` builds them.
+  `use` returns `InteractionResult`.
+- **Blocks (1.21.5):** `onRemove` is gone; `InstrumentBlockEntity.preRemoveSideEffects` closes the block for its
+  users. Blocks no longer have `codec()`.
+- **Entity data (1.21.6 ValueInput/ValueOutput):** Fabric's `EntityNBTInjector` reads/writes the same compound
+  through `CompoundTag.CODEC`; NeoForge's attachment uses `MapCodec.assumeMapUnsafe(CompoundTag.CODEC)` so it is
+  still stored as the tag itself. `InstrumentEntityData` uses the Optional NBT getters and stores the block
+  position with `BlockPos.CODEC` (an int array, as on 1.21.1; the 1.20.1 compound is still read).
+- **Criteria (1.21.11+):** the trigger's `player` condition is a loot predicate (`LootItemCondition`), as in
+  vanilla triggers; GI's JSONs don't use it. The advancement background is a texture asset id
+  (`minecraft:block/note_block`).
+- **Data:** recipe ingredients are plain item ids (`"#": "minecraft:string"`); `pack.mcmeta` declares
+  `min_format` 97 / `max_format` 121 (26.3's resource and data formats).
+- **Config:** FCAP's `ConfigRegistry` (v5 API); Architectury's config screen hook is
+  `ConfigurationScreenRegistry.register`.
+- **NeoForge:** `FMLEnvironment.getDist()`; the protocol payload registers a no-op client handler too
+  (a missing one stops the client from loading).
+- **Fabric GameTests (1.21.5):** Fabric's `@GameTest` (default empty structure), `helper.assertionException`.
+- **Unit tests:** screens read `Minecraft.getInstance().font` on construction, so `InstrumentNotesTest` installs
+  a blank, never-initialised `Minecraft` for its screens.
+- **Not changed:** `FriendlyByteBuf.readEnum/writeEnum` are deprecated but kept: same wire format, not for removal.
+- **Namespacing sweep:** only the key category took a prefixed string where an id is now accepted. Key mapping
+  names, translation keys and the Fabric NBT root are not ids. GI has no stats, game rules, commands or
+  data components.
 
-- **GUI names:** `GuiGraphics`, `render`, `renderBackground`, `renderContents`, `drawCenteredString`;
-  `Minecraft.setScreen` / `Minecraft.screen` (26.x moved them to `Gui`).
-- **Keys:** GLFW key codes (`InputConstants.Type.KEYSYM`); `InputConstants.KEY_*` are GLFW codes here.
-- **Blocks:** keep `codec()` (abstract in `BaseEntityBlock` on 1.21.11).
-- **Criteria:** package `advancements.criterion` (renamed from `critereon` in 1.21.11); the trigger's `player`
-  condition stays `Optional<ContextAwarePredicate>` (26.x made it a loot predicate).
-- **Sounds:** `SoundInstance.resolve` (26.x `getOrResolve`).
-- **NeoForge arm poses:** NeoForge 21.11 has no `AvatarRenderStateModifier`, so `NeoForgeArmPoseBridge` registers
-  through `registerEntityModifier(AvatarRenderer.class, ...)` with a raw class (a type token can't spell
-  `AvatarRenderer`'s intersection bound). It runs for every avatar (mannequins too), hence the `Avatar` parameter.
-  `ArmPose` already has `affectsOffhandPose` and NeoForge's `(ZZ IArmPoseTransformer)` constructor, so the four hook
-  poses stay. `poseLeftArm`/`poseRightArm` are private in vanilla 1.21.11: the AT stays.
-- **NeoForge `mods.toml`:** keeps `logoFile`; FML 10 doesn't read `bannerFile`/`iconFile`, which the 26.3 branch switched to.
-- **Fabric:** creative tab through `ItemGroupEvents` (Fabric API's `creativetab` package is 26.x), module
-  `fabric-key-binding-api-v1`; GameTests build the test block entity with `FabricBlockEntityTypeBuilder`
-  (`BlockEntityType`'s constructor is private) and read `ClientboundRemoveEntitiesPacket.getEntityIds()`.
-- **pack.mcmeta:** one file serves resources (format 75, pre-minor threshold 64) and data (94.1, threshold 81).
-  A `min_format` above 64 must not have `supported_formats` for resources, and one of 81 or below must have it for
-  data, so the only range accepted by both covers both thresholds: `pack_format` 34, `supported_formats`
-  `[34, 94]`, `min_format` 34, `max_format` 94 (1.21.1's lower bound). Mod packs ignore the range on both loaders.
-- **Namespacing sweep:** only the key category (1.21.9) took a prefixed string where an id is now accepted; GI has
-  no stats, game rules, commands or data components.
-- **Test driver:** 26.3's commands and server launcher, with GLFW key codes and mouse button 0, and the
-  `creative` command kept.
+### Save compatibility (1.21.1 world → 26.3)
 
-### Save compatibility (1.21.1 world → 1.21.11)
-
-Same as 26.3: player data keeps its format on both loaders (Fabric NBT root through `CompoundTag.CODEC`,
-NeoForge attachment stored as the tag itself, block position as an int array); GI items carry no components;
-client config and key binding names unchanged.
+- Player data keeps its format on both loaders (Fabric NBT root, NeoForge attachment, block position).
+- GI items carry no components of their own.
+- Client config: same file and keys. Key bindings: same names, stored by key name.
 
 ### Plugin mod API breaks (changelog)
 
-See the 1.21.11 section of the developer changelog: 26.3's breaks, minus the ones from after 1.21.11
-(`GuiGraphicsExtractor` and extraction names, SDL scancodes, blocks losing `codec()`, the trigger's loot
-predicate).
+See the 26.3 section of the developer changelog. In short: everything taking `ResourceLocation`,
+`GuiGraphics`, raw key codes or mouse coordinates changed with vanilla; tint is an ARGB argument instead of
+shader color; `InstrumentKeyMappings.CATEGORY` is a `KeyMapping.Category`; `PosePlayerArmEventArgs.model`
+is a `HumanoidModel<?>`; `ModItemPredicates` is a conditional item model property; item models need
+`items/` definitions; blocks drop `codec()` and `onRemove`.

@@ -33,13 +33,13 @@ public class InstrumentKeyMappings {
     public static final KeyMapping
         TRANSPOSE_UP_MODIFIER = register(
             new KeyMapping(KEY_PREFIX+".transpose_up_modifier",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_RALT
             , CATEGORY)
         ),
         TRANSPOSE_DOWN_MODIFIER = register(
             new KeyMapping(KEY_PREFIX+".transpose_down_modifier",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_LALT
             , CATEGORY)
         )
@@ -112,7 +112,7 @@ public class InstrumentKeyMappings {
     }
 
     private static Key create(final int keyCode) {
-        return Type.KEYSYM.getOrCreate(keyCode);
+        return Type.KEYBOARD.getOrCreate(keyCode);
     }
 
 }
