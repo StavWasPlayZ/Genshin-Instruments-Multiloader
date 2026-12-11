@@ -51,7 +51,9 @@ public class InstrumentItem extends Item {
      */
     public InstrumentItem(final Properties properties) {
         super(properties.stacksTo(1));
-        this.onOpenRequest = (player) -> InstrumentPacketUtil.sendOpenPacket(player, BuiltInRegistries.ITEM.getKey(this));
+        this.onOpenRequest = (player) -> InstrumentPacketUtil.sendOpenPacket(
+            player, BuiltInRegistries.ITEM.getKey(this)
+        );
     }
     
 
