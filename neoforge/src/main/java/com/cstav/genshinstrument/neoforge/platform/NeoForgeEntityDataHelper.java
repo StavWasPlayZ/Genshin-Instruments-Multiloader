@@ -1,20 +1,24 @@
 package com.cstav.genshinstrument.neoforge.platform;
 
-import com.cstav.genshinstrument.neoforge.attachment.ModDataAttachment;
+import com.cstav.genshinstrument.neoforge.attachment.OpenStateAttachment;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.Entity;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
 import net.minecraft.world.entity.player.Player;
 
 public class NeoForgeEntityDataHelper implements IEntityDataHelper {
 
     @Override
-    public CompoundTag getModTag(final Entity entity) {
-        // Only players carry the data. An empty throwaway tag keeps callers from
-        // having to null-check, without saving a tag on every entity asked about.
-        return (entity instanceof Player)
-            ? entity.getData(ModDataAttachment.MOD_DATA)
-            : new CompoundTag();
+    public InstrumentOpenState getOpenState(final Player player) {
+        return player.getExistingData(OpenStateAttachment.OPEN_STATE).orElse(InstrumentOpenState.CLOSED);
+    }
+
+    @Override
+    public void setOpenState(final Player player, final InstrumentOpenState state) {
+        if (state.isOpen()) {
+            player.setData(OpenStateAttachment.OPEN_STATE, state);
+        } else {
+            player.removeData(OpenStateAttachment.OPEN_STATE);
+        }
     }
 
 }

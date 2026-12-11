@@ -1,17 +1,22 @@
 package com.cstav.genshinstrument.fabric.platform;
 
-import com.cstav.genshinstrument.mixin.util.IEntityModData;
+import com.cstav.genshinstrument.fabric.attachment.OpenStateAttachment;
 import com.cstav.genshinstrument.platform.services.IEntityDataHelper;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
+import net.minecraft.world.entity.player.Player;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.Entity;
-
+@SuppressWarnings("UnstableApiUsage")
 public class FabricEntityDataHelper implements IEntityDataHelper {
 
     @Override
-    public CompoundTag getModTag(final Entity entity) {
-        // Implemented on Entity by the EntityNBTInjector mixin.
-        return ((IEntityModData) entity).genshinstrument$getPersistentData();
+    public InstrumentOpenState getOpenState(final Player player) {
+        final InstrumentOpenState state = player.getAttached(OpenStateAttachment.OPEN_STATE);
+        return (state == null) ? InstrumentOpenState.CLOSED : state;
+    }
+
+    @Override
+    public void setOpenState(final Player player, final InstrumentOpenState state) {
+        player.setAttached(OpenStateAttachment.OPEN_STATE, state.isOpen() ? state : null);
     }
 
 }

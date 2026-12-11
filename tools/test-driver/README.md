@@ -13,7 +13,7 @@ Linux only, as a whole:
 
 | Part | Needs | Runs on |
 |---|---|---|
-| Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input | Linux, macOS (not Windows) |
+| Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input; the driver runs `mkfifo` itself | Linux, macOS (not Windows) |
 | `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/openjdk-23.0.2` | Linux, macOS |
 | Capturing client argv | `/proc/<pid>/cmdline` | Linux |
 | `start-client.sh` | Hyprland (`hyprctl`) to open the game without focus, optionally on a given workspace | Linux + Hyprland |
@@ -82,6 +82,7 @@ tools/test-driver/send.sh fabric/run "sample on" "kd z" "sleep 500" "ku z" "stat
 | `midi on/off <note> <vel> [ch]`, `mididev`, `midiselect <name>` | MIDI input |
 | `vol <source> <0-1>`, `guiscale <n>`, `shot` | Volume, GUI scale, screenshot |
 | `creative`, `tabs [id]`, `seltab <id>` | Open the creative inventory; list creative tabs (item counts, or one tab's items); select a tab |
+| `openstate`, `sopenstate` | Every player's instrument open state on this client; on the integrated server |
 
 See `Driver.java` for the full list.
 
