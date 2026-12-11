@@ -27,6 +27,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
  * While a player has an instrument open, their render state's arm poses are swapped for hook poses
  * whose transformer fires the event. An arm no listener claims gets its original pose back,
  * and vanilla poses it.
+ * <p>
  * The hook poses are enum extensions, declared in {@code META-INF/enumextensions.json}.
  */
 @EventBusSubscriber(modid = GInstrumentMod.MODID, value = Dist.CLIENT)

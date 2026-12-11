@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 @Environment(EnvType.CLIENT)
 public class NoteGridButton extends NoteButton {
     private static final Identifier[] GRID_LABELS = new Identifier[LabelUtil.ABC.length];
+
     static {
         for (int i = 0; i < LabelUtil.ABC.length; i++) {
             GRID_LABELS[i] = InstrumentResources.getInternalResourceFromGlob(

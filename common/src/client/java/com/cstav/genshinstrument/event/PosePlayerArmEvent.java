@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 @FunctionalInterface
@@ -26,18 +27,19 @@ public interface PosePlayerArmEvent {
 
     /**
      * Fires this event for an arm of a humanoid model about to be posed.
-     * Models pose from a render state, so the player is looked up by the state's entity id;
+     * <p>
      * anything that is not a player in the client's level is not reported.
-     * @return Whether a listener posed the arm, so vanilla's posing should be skipped
+     *
+     * @return Whether a listener posed the arm. If so, vanilla's posing is skipped.
      */
     static boolean fire(final HumanoidModel<?> model, final HumanoidRenderState state, final HandType hand) {
         if (!(state instanceof AvatarRenderState avatarState))
             return false;
 
-        final Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null)
+        final Level level = Minecraft.getInstance().level;
+        if (level == null)
             return false;
-        if (!(minecraft.level.getEntity(avatarState.id) instanceof Player player))
+        if (!(level.getEntity(avatarState.id) instanceof Player player))
             return false;
 
         final ModelPart arm = (hand == HandType.LEFT) ? model.leftArm : model.rightArm;

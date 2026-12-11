@@ -95,7 +95,7 @@ public class InstrumentKeyMappings {
      * Creates a grid of keys.
      * used by {@link GridInstrumentScreen} for managing keyboard input.
      * @param keyCodes A 2D array representing a key grid. Each cell should correspond to a note.
-     * The values are keyboard scancodes, such as {@link InputConstants#KEY_Q}.
+     *
      * @return A 2D key array as described in {@code keyCodes}.
      */
     public static Key[][] createInstrumentMaps(final int[][] keyCodes) {

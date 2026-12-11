@@ -12,8 +12,8 @@ public class InstrumentBlockEntity extends BlockEntity {
         super(pType, pPos, pBlockState);
     }
 
-    // Vanilla calls this on the server when the block is replaced by a different one;
-    // block removal no longer reaches the block itself (1.21.5 removed onRemove).
+    // 1.21.5 removed onRemove on blocks themselves.
+    // Vanilla calls this on the server when the block is replaced by a different one:
     @Override
     public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
         super.preRemoveSideEffects(pos, state);
