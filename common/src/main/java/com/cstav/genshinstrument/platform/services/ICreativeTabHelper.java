@@ -17,6 +17,7 @@ import java.util.function.Supplier;
  *
  * @author StavWasPlayZ
  */
+@SuppressWarnings("UnstableApiUsage")
 public interface ICreativeTabHelper {
 
     /**

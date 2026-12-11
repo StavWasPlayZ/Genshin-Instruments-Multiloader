@@ -57,6 +57,7 @@ public final class NeoForgeArmPoseBridge {
     public static void onRegisterRenderStateModifiers(final RegisterRenderStateModifiersEvent event) {
         event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
             @Override
+            @SuppressWarnings("NullableProblems")
             public <T extends Avatar & ClientAvatarEntity> void accept(final T avatar, final AvatarRenderState state) {
                 hookArmPoses(avatar, state);
             }

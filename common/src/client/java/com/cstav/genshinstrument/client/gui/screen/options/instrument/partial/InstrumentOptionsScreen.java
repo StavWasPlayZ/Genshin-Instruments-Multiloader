@@ -214,7 +214,8 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
 
         if (labels != null) {
-            final CycleButton<INoteLabel> labelType = CycleButton.<INoteLabel>builder((label) -> Component.translatable(label.getKey()), currLabel)
+            //noinspection DataFlowIssue
+            final CycleButton<INoteLabel> labelType = CycleButton.builder((label) -> Component.translatable(label.getKey()), currLabel)
                 .withValues(labels)
                 .withTooltip((value) -> Tooltip.create(Component.translatable(value.getKey()+".description")))
                 .create(0, 0,
