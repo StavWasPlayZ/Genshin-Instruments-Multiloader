@@ -848,3 +848,40 @@ checks with `openstate` on both clients and the server's player file read after 
 | Disconnect while open: gone from the other client, nothing saved (no attachment); rejoin: closed on both | PASS |
 
 The dev server needed `whitelist off`: 26.3's dedicated server turns the whitelist on by default.
+
+## 26.4 port (2026-12-11)
+
+### In-game test run
+
+Automated run on `26.4` @ 07f1b04 (Fabric Loader 0.20.1 + API 0.169.3+26.4, Mod Menu 22.0.0-rc.1, NeoForge 26.4.0.5-beta,
+Architectury 23.0.1, Forge Config API Port 26.4.1, JDK 25). Dev clients and dev dedicated servers (`nogui`), no human input.
+Build, unit tests, the Fabric GameTests and the production server boot were run separately. Only the rows the port
+touched were run (see `PORT_TESTING.md`). Fabric multiplayer used a fresh dev-server world. NeoForge multiplayer used a
+copy of the 26.3 NeoForge dev-server world (Alice/Bob), whose player data still held the pre-typed open-state tag.
+
+| Check | Fabric | NeoForge |
+|---|---|---|
+| Client, dev server, two clients join | PASS | PASS (26.4.0.5-beta; no warning screen) |
+| All 7 instruments open, notes, sound | PASS (`gi_test` -4.8 dBFS) | PASS (-2.9 dBFS; the other client hears all 7) |
+| Horn: attack/hold/release, HeldNoteRing, played model when open (`instrument_open`), flat GUI model | PASS | PASS |
+| Options over an instrument: blurred, instrument visible (`extractWithoutMouse`) | PASS | PASS |
+| Cycle buttons (channel, background, labels), pitch slider (lands at -6, not the max), volume slider | PASS | PASS |
+| Config persists after a client restart (FCAP v6 `registerClient`); Mod Menu / mod list Config | PASS | PASS |
+| Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
+| Held note key (3 presses without release): one sound; held transpose key: one step, reset on release | PASS | PASS |
+| Note hover / keyboard-focus highlight (`isHighlighted`) | HUMAN | HUMAN |
+| Other client hears notes from 20 blocks (`resolveAndSelectSound` widening) | PASS (-24.6 dBFS; 4 blocks -4.8; 30 blocks silent) | PASS (-36.7 dBFS at 25% instrument volume) |
+| Shared screen: foreign held horn note (rings, sound, release) | PASS | PASS |
+| Arm poses seen by the other player | PASS (lyre, horn) | PASS (horn) |
+| Start-tracking: out of range and back while open | PASS | not run |
+| Resource-pack theme (red lyre), F3+T reload | PASS | PASS |
+| Advancements fire; no pack-format warning (`pack.mcmeta` 104-129) | PASS | PASS |
+| Creative tabs: vanilla tabs filled, Instruments lists 7, lyre in Tools & Utilities | GameTests | PASS |
+| 26.3 data on 26.4 | not run (no 26.3 Fabric world) | PASS: inventories kept; the legacy `{IsItem, InstrumentOpen, IsOffhand}` tag reads as closed; open + `save-all` writes `{hand: "main_hand"}` at DataVersion 5136 |
+
+No findings from the port. The NeoForge version checker logs a `JsonSyntaxException` on every launch because the update
+JSON isn't a JSON object (GI's live JSON branch isn't set up yet). The driver's `kd` sends `KeyEvent`s with `repeat`
+false; GI never reads the flag, so a second `kd` without `ku` stands in for a key repeat. The driver doesn't set
+`Minecraft.getLastInputType()`, so note highlighting needs a human.
+
+Not tested: MIDI (JDK and MIDI code unchanged), a 26.3 Fabric world, NeoForge start-tracking.
