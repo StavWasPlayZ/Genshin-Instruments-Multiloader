@@ -323,9 +323,10 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
     //#region Deprecated
 
     /**
-     * @deprecated The keys are taken from {@link NoteGridButton#getKey()} into {@link InstrumentNotes#keyMap()}
+     * @deprecated The keys are taken from {@link NoteGridButton#getKey()} into {@link InstrumentNotes#keyMap()}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public HashMap<Key, NoteButton> genKeyboardMap(final Key[][] keyMap) {
         final HashMap<Key, NoteButton> result = new HashMap<>(rows * columns);
 

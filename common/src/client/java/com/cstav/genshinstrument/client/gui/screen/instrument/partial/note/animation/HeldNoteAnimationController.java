@@ -141,9 +141,10 @@ public class HeldNoteAnimationController extends NoteAnimationController {
     //#region Deprecated
 
     /**
-     * @deprecated Use {@link #play(boolean)}
+     * @deprecated Use {@link #play(boolean)}.
+     * Scheduled for removal after Minecraft 1.21.1.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public void playHold(final boolean isForeign) {
         play(isForeign);
     }
