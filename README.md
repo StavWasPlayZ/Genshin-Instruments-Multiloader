@@ -14,9 +14,15 @@ Note that it documents the API from before this port, and some of it has changed
 >
 > See the CurseForge page for more info.
 
->[!NOTE]
-> ## AI heavily contributes to this repo.
-> This repository releases **AIP Versions** *(AI Ports)* of Genshin Instruments. They continue from Genshin Instruments v5.1, the latest version of the [archives](#loader-specific-repos).
+> [!NOTE]
+> ## This repo is maintained with Claude (& reviewed by hand)
+> From v5.2 on, Genshin Instruments releases are **AIP Versions** *(AI Ports)*.
+>
+> The codebase was refactored then ported to the most widely used Minecraft versions with the help of Claude Code.
+> 
+> **I review ALL generated code by hand, and I led the refactor's direction and decisions.**
+> 
+> You can read more about this decision and its impact [here](https://gist.github.com/StavWasPlayZ/f70ae07b3b0be48269696df8c0eb03d5).
 
 ## Branches
 Each Minecraft version has its own branch, named after it (e.g. [`1.20.1`](https://github.com/StavWasPlayZ/Genshin-Instruments-Multiloader/tree/1.20.1)).
