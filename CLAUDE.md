@@ -14,7 +14,7 @@ API changes are addon breaks and belong in the changelog.
 
 ## Commands
 
-JDK 25 to build and run the game on 26.3 (other branches need other JDKs, so check the branch's
+JDK 25 to build and run the game on 26.4 (other branches need other JDKs, so check the branch's
 `java_version` in `gradle.properties`); builds here use `JAVA_HOME=$HOME/.jdks/temurin-25`.
 
 ```sh

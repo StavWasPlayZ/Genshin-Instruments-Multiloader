@@ -125,6 +125,22 @@ Tested in game (see `IN_GAME_TESTS.md`, 26.3): smoke test on both loaders plus e
 (no GI block instrument; EMI 26.3). Networking still applied in practice: a client-side static
 `Minecraft.getInstance()` broke every S2C note packet on NeoForge (Finding 18).
 
+### 26.3 → 26.4 (2026-12-11)
+
+From `typed-player-state/26.3`. Section 3 rows the port touched:
+
+| Row | Why |
+|---|---|
+| GUI rendering | Extraction takes only `GuiGraphicsExtractor` (mouse and partial tick read from it, ring animation too); `GuiPipeline.TEXTURED`; note hover uses `isHighlighted` (mouse hover / keyboard focus by last input type); options overlay draws the instrument through `extractWithoutMouse`; cycle buttons' callbacks |
+| Item models | `instrument_open` registered into the new client registry (Fabric directly, NeoForge through `RegisterEvent`) |
+| Sound API | `resolveAndSelectSound` replaces `getOrResolve` (the play range widening); vanilla's empty sounds are gone: check note and held-note playback, and hearing notes from 16+ blocks away |
+| Keybinds | `KeyEvent` gained a `repeat` flag: check holding a note key and the transpose keys behave as on 26.3 |
+| Data-pack formats | `pack.mcmeta` `min_format` 104 / `max_format` 129: no incompatible-pack warning, advancements load |
+| A new loader version | NeoForge 26.4 beta pinned to 26.4.0.5-beta (Architectury 23.0.1 fails on later builds), Forge Config API Port v6 (config registration rewritten on both loaders): config persists, Mod Menu 22 / mod list config button |
+
+Not touched: networking, data components, attachments (save format unchanged), entity render states (mixin
+targets and the NeoForge pose bridge unchanged), creative tab API, block removal.
+
 ## Version notes
 
 Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after this page's sources, so
