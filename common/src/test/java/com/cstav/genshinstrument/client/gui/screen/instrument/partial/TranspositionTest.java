@@ -13,7 +13,7 @@ class TranspositionTest {
     private static final int UP_KEY = 1, DOWN_KEY = 2, OTHER_KEY = 3;
 
     private static KeyEvent key(final int key) {
-        return new KeyEvent(key, 0, 0);
+        return new KeyEvent(key, 0, 0, false);
     }
 
     @Test

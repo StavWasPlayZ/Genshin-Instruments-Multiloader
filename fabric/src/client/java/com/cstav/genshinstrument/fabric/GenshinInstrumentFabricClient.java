@@ -6,7 +6,8 @@ import com.cstav.genshinstrument.item.ModItemPredicates;
 import com.cstav.genshinstrument.item.ModItemPredicates.InstrumentOpen;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 
 /**
  * Fabric client entrypoint.
@@ -17,8 +18,7 @@ public class GenshinInstrumentFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientInitiator.initClient();
         KeyMapping.Category.register(InstrumentKeyMappings.CATEGORY.id());
-        // Fabric API widens the registry; there is no registration event for item model properties
-        ConditionalItemModelProperties.ID_MAPPER.put(ModItemPredicates.INSTRUMENT_OPEN, InstrumentOpen.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, ModItemPredicates.INSTRUMENT_OPEN, InstrumentOpen.MAP_CODEC);
     }
 
 }

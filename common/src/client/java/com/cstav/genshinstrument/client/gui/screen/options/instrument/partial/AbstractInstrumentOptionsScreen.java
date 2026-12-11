@@ -65,8 +65,8 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
 
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui) {
+        super.extractRenderState(gui);
 
         gui.centeredText(font, title, width/2, 15, Color.WHITE.getRGB());
     }
@@ -75,14 +75,14 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
      * Draws the base instrument screen beneath this one, then blurs it
      */
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor gui) {
         instrumentScreen.ifPresent((screen) -> {
-            screen.extractRenderState(gui, Integer.MAX_VALUE, Integer.MAX_VALUE, pPartialTick);
+            gui.extractWithoutMouse(() -> screen.extractRenderState(gui));
             // The blur and the menu background apply to what came before their stratum
             gui.nextStratum();
         });
 
-        super.extractBackground(gui, pMouseX, pMouseY, pPartialTick);
+        super.extractBackground(gui);
     }
 
 

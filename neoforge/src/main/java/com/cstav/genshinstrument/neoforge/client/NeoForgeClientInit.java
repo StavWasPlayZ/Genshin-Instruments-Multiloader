@@ -5,9 +5,10 @@ import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.item.ModItemPredicates;
 import com.cstav.genshinstrument.item.ModItemPredicates.InstrumentOpen;
 import com.cstav.genshinstrument.neoforge.GenshinInstrumentNeoForge;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * NeoForge client init. Runs during mod construction - see {@link GenshinInstrumentNeoForge}.
@@ -31,8 +32,8 @@ public final class NeoForgeClientInit {
         event.registerCategory(InstrumentKeyMappings.CATEGORY);
     }
 
-    private static void registerItemModelProperties(final RegisterConditionalItemModelPropertyEvent event) {
-        event.register(ModItemPredicates.INSTRUMENT_OPEN, InstrumentOpen.MAP_CODEC);
+    private static void registerItemModelProperties(final RegisterEvent event) {
+        event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, ModItemPredicates.INSTRUMENT_OPEN, () -> InstrumentOpen.MAP_CODEC);
     }
 
 }

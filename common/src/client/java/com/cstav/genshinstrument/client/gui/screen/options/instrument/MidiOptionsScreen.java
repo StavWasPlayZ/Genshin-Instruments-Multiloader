@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -218,18 +219,18 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
 
 
     
-    protected void onMidiEnabledChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onMidiEnabledChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.MIDI_ENABLED.set(value);
         MidiController.loadByConfigs();
     }
 
-    protected void onMidiDeviceChanged(final CycleButton<Integer> button, final int value) {
+    protected void onMidiDeviceChanged(final AbstractCycleButton<Integer> button, final int value) {
         ModClientConfigs.MIDI_DEVICE.set((value == -1) ? "" : MidiController.getDeviceId(devices.get(value)));
         MidiController.loadByConfigs();
     }
 
     
-    protected void onExtendOctavesChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onExtendOctavesChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.EXTEND_OCTAVES.set(value);
     }
     protected void onOctaveShiftChanged(final AbstractSliderButton button, final int value) {
@@ -238,7 +239,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
         }
     }
 
-    protected void onFixedTouchChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onFixedTouchChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.FIXED_TOUCH.set(value);
     }
     protected void onMidiSensitivityChanged(final AbstractSliderButton button, double value) {
@@ -248,7 +249,7 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             ModClientConfigs.MIDI_IN_SENSITIVITY.set(value);
         }
     }
-    protected void onAcceptAllChannelsChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onAcceptAllChannelsChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.ACCEPT_ALL_CHANNELS.set(value);
     }
     protected void onMidiChannelChanged(final AbstractSliderButton button, final int value) {

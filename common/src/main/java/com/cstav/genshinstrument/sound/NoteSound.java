@@ -15,7 +15,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus.Internal;
 
@@ -190,7 +189,7 @@ public class NoteSound {
     }
 
     public static int clampPitch(final int pitch) {
-        return (int)Mth.clamp(pitch, MIN_PITCH, MAX_PITCH);
+        return Math.clamp(pitch, MIN_PITCH, MAX_PITCH);
     }
     /**
      * Converts the given note offset to Minecraft pitch.

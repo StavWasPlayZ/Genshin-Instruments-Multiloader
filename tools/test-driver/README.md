@@ -56,7 +56,7 @@ tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.arg
 ```
 
 Capture the argv again on every branch: it holds the branch's JDK and paths. A Fabric argv points at Loom's
-launch config through `-Dfabric.dli.config`, which on 26.3 is `.gradle/loom-cache/projects/fabric/launch.cfg` in
+launch config through `-Dfabric.dli.config`, which on 26.3 and 26.4 is `.gradle/loom-cache/projects/fabric/launch.cfg` in
 the repo root (1.21.1: `fabric/.gradle/loom-cache/launch.cfg`).
 
 A dedicated server is captured the same way, from `:fabric:runServer` or `:neoforge:runServer`, and started

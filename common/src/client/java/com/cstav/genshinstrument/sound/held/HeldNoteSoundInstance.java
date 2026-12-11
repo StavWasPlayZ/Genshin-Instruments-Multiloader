@@ -10,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -262,12 +261,13 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
         z = initiator.get().getZ();
     }
 
-    @SuppressWarnings("NullableProblems")
     @Override
-    public @Nullable WeighedSoundEvents getOrResolve(final @NotNull SoundManager manager) {
-        final WeighedSoundEvents soundEvents = super.getOrResolve(manager);
-        sound = NoteSoundInstance.withPlayRange(sound);
-        return soundEvents;
+    public boolean resolveAndSelectSound(final @NotNull SoundManager manager) {
+        if (!super.resolveAndSelectSound(manager))
+            return false;
+
+        sound = NoteSoundInstance.withPlayRange(getSound());
+        return true;
     }
 
     // We don't want to randomly distort this stuff unlike the parent

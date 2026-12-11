@@ -8,6 +8,7 @@ import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.In
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.GridLayout.RowHelper;
@@ -67,7 +68,7 @@ public class GridInstrumentOptionsScreen extends InstrumentOptionsScreen {
         super.initVisualsSection(grid, rowHelper);
     }
 
-    protected void onRenderBackgroundChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onRenderBackgroundChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.RENDER_BACKGROUND.set(value);
     }
     

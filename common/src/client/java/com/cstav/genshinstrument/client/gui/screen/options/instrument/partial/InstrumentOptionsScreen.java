@@ -20,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -282,23 +283,23 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
     }
 
     // The label enum is not cached anywhere; just save it.
-    protected void onLabelChanged(final CycleButton<INoteLabel> button, final INoteLabel label) {
+    protected void onLabelChanged(final AbstractCycleButton<INoteLabel> button, final INoteLabel label) {
         instrumentScreen.ifPresent((screen) -> screen.setLabelSupplier(label.getLabelSupplier()));
         saveLabel(label);
     }
     protected abstract void saveLabel(final INoteLabel newLabel);
 
     // These values derive from the config directly, so just update them on-spot
-    protected void onChannelTypeChanged(CycleButton<InstrumentChannelType> button, InstrumentChannelType type) {
+    protected void onChannelTypeChanged(AbstractCycleButton<InstrumentChannelType> button, InstrumentChannelType type) {
         ModClientConfigs.CHANNEL_TYPE.set(type);
     }
-    protected void onMusicStopChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onMusicStopChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.STOP_MUSIC_ON_PLAY.set(value);
     }
-    protected void onSharedInstrumentChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onSharedInstrumentChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.SHARED_INSTRUMENT.set(value);
     }
-    protected void onAccurateNotesChanged(final CycleButton<Boolean> button, final boolean value) {
+    protected void onAccurateNotesChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.ACCURATE_NOTES.set(value);
 
         instrumentScreen.ifPresent((screen) ->

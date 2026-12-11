@@ -15,7 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -83,8 +83,8 @@ public class NoteButtonRenderer {
     }
 
 
-    public void render(GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
-        noteAnimation.ringForFrame(partialTick).ifPresent(this::addRing);
+    public void render(GuiGraphicsExtractor gui, InstrumentThemeLoader themeLoader) {
+        noteAnimation.ringForFrame(gui.partialTicks()).ifPresent(this::addRing);
 
         rings.removeIf((ring) -> !ring.isPlaying());
         rings.forEach((ring) -> ring.render(gui, themeLoader));
@@ -111,14 +111,14 @@ public class NoteButtonRenderer {
                 noteLocation = getNotePressedLocation();
             }
 
-        } else if (noteButton.isHoveredOrFocused()) {
+        } else if (noteButton.isHighlighted()) {
             noteLocation = getNoteHoverLocation();
         } else {
             noteLocation = getNoteReleasedLocation();
         }
             
         
-        gui.blit(RenderPipelines.GUI_TEXTURED, noteLocation,
+        gui.blit(GuiPipeline.TEXTURED, noteLocation,
             noteButton.getX(), noteButton.getY(),
             0, 0,
 
@@ -135,7 +135,7 @@ public class NoteButtonRenderer {
             : themeLoader.noteReleased(noteButton)
         );
 
-        gui.blit(RenderPipelines.GUI_TEXTURED, labelTextureProvider.get(),
+        gui.blit(GuiPipeline.TEXTURED, labelTextureProvider.get(),
             noteButton.getX() + noteWidth/2, noteButton.getY() + noteHeight/2,
             0, 0,
 
@@ -222,7 +222,7 @@ public class NoteButtonRenderer {
         final int spritePartWidth = textureWidth/3 + 1;
 
 
-        gui.blit(RenderPipelines.GUI_TEXTURED, texture,
+        gui.blit(GuiPipeline.TEXTURED, texture,
             noteButton.getX() - 9 + offsetX, noteButton.getY() - 5 + offsetY,
             spritePartWidth * index, noteButton.isPlaying() ? (float)((textureHeight + 1) / 2) : 0,
             

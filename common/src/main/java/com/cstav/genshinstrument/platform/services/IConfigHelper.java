@@ -1,6 +1,5 @@
 package com.cstav.genshinstrument.platform.services;
 
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -8,15 +7,17 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * <p>
  * The spec types themselves are loader-neutral already: NeoForge provides
  * {@link ModConfigSpec} natively, and Fabric gets it from Forge Config API Port.
- * Only the act of registering differs, so that is all this seam covers.
+ * Only the act of registering differs, so that is all this seam covers. The config
+ * type is the loader's own class on each side (FML's on NeoForge, Forge Config API
+ * Port's on Fabric), so the seam names the type in its method instead.
  *
  * @author StavWasPlayZ
  */
 public interface IConfigHelper {
 
     /**
-     * Registers a config spec for this mod under the given config type.
+     * Registers a client config spec for this mod.
      */
-    void register(ModConfig.Type type, ModConfigSpec spec);
+    void registerClient(ModConfigSpec spec);
 
 }

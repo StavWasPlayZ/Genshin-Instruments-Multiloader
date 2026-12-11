@@ -5,6 +5,7 @@ import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.Si
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -46,7 +47,7 @@ public class UkuleleOptionsScreen extends SingleButtonOptionsScreen {
             );
     }
 
-    private void onUkuleleOctaveChanged(CycleButton<Ukulele3rdOctaveType> button, Ukulele3rdOctaveType value) {
+    private void onUkuleleOctaveChanged(AbstractCycleButton<Ukulele3rdOctaveType> button, Ukulele3rdOctaveType value) {
         screen().octaveType = value;
         queueToSave("ukulele_3rd_octave_type", () -> ModClientConfigs.UKULELE_3RD_OCTAVE_TYPE.set(value));
     }

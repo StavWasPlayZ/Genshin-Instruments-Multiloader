@@ -209,8 +209,8 @@ public abstract class NoteButton extends AbstractButton {
 
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-        noteRenderer.render(gui, mouseX, mouseY, partialTick, instrumentScreen.resources().themeLoader());
+    protected void extractContents(@NotNull GuiGraphicsExtractor gui) {
+        noteRenderer.render(gui, instrumentScreen.resources().themeLoader());
     }
     private boolean locked = false;
     public void release() {

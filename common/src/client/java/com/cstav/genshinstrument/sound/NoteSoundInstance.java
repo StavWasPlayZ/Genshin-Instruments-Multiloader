@@ -7,12 +7,10 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * A positional note sound that stays audible up to {@link InstrumentPacketUtil#PLAY_DISTANCE},
@@ -25,12 +23,13 @@ public class NoteSoundInstance extends SimpleSoundInstance {
         super(sound, source, volume, pitch, SoundInstance.createUnseededRandom(), pos);
     }
 
-    @SuppressWarnings("NullableProblems")
     @Override
-    public @Nullable WeighedSoundEvents getOrResolve(final @NotNull SoundManager manager) {
-        final WeighedSoundEvents soundEvents = super.getOrResolve(manager);
-        sound = withPlayRange(sound);
-        return soundEvents;
+    public boolean resolveAndSelectSound(final @NotNull SoundManager manager) {
+        if (!super.resolveAndSelectSound(manager))
+            return false;
+
+        sound = withPlayRange(getSound());
+        return true;
     }
 
 
@@ -43,11 +42,6 @@ public class NoteSoundInstance extends SimpleSoundInstance {
      */
     public static Sound withPlayRange(final Sound sound) {
         if (sound.getAttenuationDistance() >= InstrumentPacketUtil.PLAY_DISTANCE)
-            return sound;
-
-        // A missing sounds.json entry (e.g. a broken addon) or a resource pack muting the sound.
-        // Vanilla recognizes these by identity, so a copy would be played as a missing file.
-        if (sound == SoundManager.EMPTY_SOUND || sound == SoundManager.INTENTIONALLY_EMPTY_SOUND)
             return sound;
 
         return new Sound(

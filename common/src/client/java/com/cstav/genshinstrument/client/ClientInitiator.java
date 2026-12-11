@@ -20,7 +20,6 @@ import com.cstav.genshinstrument.util.ClientBridge;
 import dev.architectury.platform.Platform;
 import dev.architectury.platform.client.ConfigurationScreenRegistry;
 import net.minecraft.resources.Identifier;
-import net.neoforged.fml.config.ModConfig;
 
 import java.util.Map;
 import java.util.function.Supplier;
@@ -42,7 +41,7 @@ public class ClientInitiator {
 	public static void initClient() {
 		ClientBridge.install(new ClientBridgeImpl());
 
-		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
+		Services.config().registerClient(ModClientConfigs.CONFIGS);
 		ConfigurationScreenRegistry.register(Platform.getMod(GInstrumentMod.MODID), GridInstrumentOptionsScreen::new);
 		
 		ClientEvents.register();

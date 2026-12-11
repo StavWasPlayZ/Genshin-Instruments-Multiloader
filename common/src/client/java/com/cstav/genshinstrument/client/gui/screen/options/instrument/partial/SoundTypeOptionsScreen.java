@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -78,7 +79,7 @@ public abstract class SoundTypeOptionsScreen<T extends SoundType> extends Single
     }
 
 
-    protected void onSoundTypeChange(final CycleButton<T> btn, final T soundType) {
+    protected void onSoundTypeChange(final AbstractCycleButton<T> btn, final T soundType) {
         setPreferredSoundType(soundType);
 
         instrumentScreen.ifPresent((screen) ->
