@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.util;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -13,8 +14,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Reads and writes the {@link InstrumentOpenState} of players.
- * <p>
- * The server's copy is the source of truth; clients get theirs through {@code NotifyInstrumentOpenPacket}.
+ *
+ * @apiNote Clients get this state synced through {@link NotifyInstrumentOpenPacket}.
  */
 public final class InstrumentEntityData {
     private InstrumentEntityData() {}
