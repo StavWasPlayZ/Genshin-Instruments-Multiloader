@@ -526,6 +526,7 @@ public class InstrumentOpenStateTests {
 
         InstrumentEntityData.setClosed(player);
         load(player, saved);
+        //noinspection DataFlowIssue
         check(helper, blockPos.equals(InstrumentEntityData.getBlockPos(player)) && !InstrumentEntityData.isItem(player),
             "loaded " + InstrumentEntityData.getOpenState(player));
 
