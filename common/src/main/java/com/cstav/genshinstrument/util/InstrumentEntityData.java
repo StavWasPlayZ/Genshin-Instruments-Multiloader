@@ -1,87 +1,72 @@
 package com.cstav.genshinstrument.util;
 
+import com.cstav.genshinstrument.GInstrumentMod;
+import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Reads and writes the {@link InstrumentOpenState} of players.
+ *
+ * @apiNote Clients get this state synced through {@link NotifyInstrumentOpenPacket}.
+ */
 public final class InstrumentEntityData {
     private InstrumentEntityData() {}
 
-    public static final String
-        OPEN_TAG = "InstrumentOpen",
-        IS_ITEM_TAG = "IsItem",
-        BLOCK_POS_TAG = "BlockPos",
-        HAND_TAG = "IsOffhand"
-    ;
+    /**
+     * The id of the player attachment holding the {@link InstrumentOpenState}, on both loaders.
+     * Kept from the Forge capability it replaces.
+     */
+    public static final Identifier ATTACHMENT_ID = GInstrumentMod.loc("instrument_caps");
 
 
-    public static CompoundTag getModTag(final Entity entity) {
-        return Services.entityData().getModTag(entity);
+    public static InstrumentOpenState getOpenState(final Player player) {
+        return Services.entityData().getOpenState(player);
+    }
+    public static void setOpenState(final Player player, final InstrumentOpenState state) {
+        Services.entityData().setOpenState(player, state);
     }
 
 
     public static boolean isOpen(final Player player) {
-        return getModTag(player).getBooleanOr(OPEN_TAG, false);
+        return getOpenState(player).isOpen();
     }
+    /**
+     * @return Whether the player has an item instrument open
+     */
     public static boolean isItem(final Player player) {
-        return getModTag(player).getBooleanOr(IS_ITEM_TAG, false);
+        return getOpenState(player).isItem();
     }
 
     /**
      * The hand holding the instrument.
-     * Present only for when {@link InstrumentEntityData#isItem not an item}.
+     * Present only when an {@link InstrumentEntityData#isItem item instrument} is open.
      */
-    public static InteractionHand getHand(final Player player) {
-        return getModTag(player).getBooleanOr(HAND_TAG, false)
-            ? InteractionHand.OFF_HAND
-            : InteractionHand.MAIN_HAND;
+    public static @Nullable InteractionHand getHand(final Player player) {
+        return getOpenState(player).hand().orElse(null);
     }
     /**
      * The position of the instrument block.
-     * Present only for when {@link InstrumentEntityData#isItem is an item}.
+     * Present only when a block instrument is open.
      */
     public static @Nullable BlockPos getBlockPos(final Player player) {
-        final CompoundTag modTag = getModTag(player);
-
-        // Saves before 1.20.5 wrote the position as an {X, Y, Z} compound
-        if (modTag.get(BLOCK_POS_TAG) instanceof CompoundTag posTag)
-            return readLegacyBlockPos(posTag);
-
-        return modTag.read(BLOCK_POS_TAG, BlockPos.CODEC).orElse(null);
-    }
-    private static @Nullable BlockPos readLegacyBlockPos(final CompoundTag posTag) {
-        if (posTag.isEmpty())
-            return null;
-
-        return new BlockPos(
-            posTag.getIntOr("X", 0),
-            posTag.getIntOr("Y", 0),
-            posTag.getIntOr("Z", 0)
-        );
+        return getOpenState(player).blockPos().orElse(null);
     }
 
 
     public static void setOpen(final Player player, final BlockPos pos) {
-        final CompoundTag modTag = getModTag(player);
-        modTag.putBoolean(OPEN_TAG, true);
-
-        modTag.store(BLOCK_POS_TAG, BlockPos.CODEC, pos);
-        modTag.putBoolean(IS_ITEM_TAG, false);
+        setOpenState(player, InstrumentOpenState.block(pos));
     }
     public static void setOpen(final Player player, final InteractionHand hand) {
-        final CompoundTag modTag = getModTag(player);
-        modTag.putBoolean(OPEN_TAG, true);
-
-        modTag.putBoolean(IS_ITEM_TAG, true);
-        modTag.putBoolean(HAND_TAG, hand == InteractionHand.OFF_HAND);
+        setOpenState(player, InstrumentOpenState.item(hand));
     }
 
     public static void setClosed(final Player player) {
-        getModTag(player).putBoolean(OPEN_TAG, false);
+        setOpenState(player, InstrumentOpenState.CLOSED);
     }
 
 }

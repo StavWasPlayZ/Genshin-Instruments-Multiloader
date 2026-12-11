@@ -8,6 +8,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteR
 import com.cstav.genshinstrument.client.midi.MidiController;
 import com.cstav.genshinstrument.event.MidiEvent;
 import com.cstav.genshinstrument.sound.held.HeldNoteSoundInstance;
+import com.cstav.genshinstrument.util.InstrumentEntityData;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -41,6 +42,9 @@ import java.io.*;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 
 /** FIFO-driven test driver. Loader independent; only vanilla + GI common APIs. */
@@ -61,9 +65,15 @@ public final class Driver {
         final String fifo = System.getProperty("gidriver.fifo", "gidriver.fifo");
         final String outPath = System.getProperty("gidriver.out", "gidriver.out");
         try {
+            if (!new File(fifo).exists() && new ProcessBuilder("mkfifo", fifo).inheritIO().start().waitFor() != 0) {
+                throw new IOException("mkfifo " + fifo + " failed");
+            }
+            if (!Files.readAttributes(Path.of(fifo), BasicFileAttributes.class).isOther()) {
+                throw new IOException(fifo + " is not a FIFO: delete it and restart the client");
+            }
             out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(outPath, true), StandardCharsets.UTF_8), true);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        } catch (IOException | InterruptedException e) {
+            throw new IllegalStateException("gidriver: cannot set up " + fifo + " / " + outPath, e);
         }
         log("driver started fifo=" + fifo);
 
@@ -215,6 +225,8 @@ public final class Driver {
                 MC.resizeDisplay();
             }
             case "pos" -> log("pos " + MC.player.position() + " yrot=" + MC.player.getYRot());
+            case "openstate" -> MC.level.players().forEach((p) -> log("openstate " + p.getName().getString() + " " + InstrumentEntityData.getOpenState(p)));
+            case "sopenstate" -> MC.getSingleplayerServer().getPlayerList().getPlayers().forEach((p) -> log("sopenstate " + p.getName().getString() + " " + InstrumentEntityData.getOpenState(p)));
             case "disconnect" -> MC.disconnectFromWorld(net.minecraft.network.chat.Component.literal("gidriver disconnect"));
             case "world" -> MC.createWorldOpenFlows().openWorld(rest, () -> log("world " + rest + " failed to open"));
             case "join" -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(screen, MC,

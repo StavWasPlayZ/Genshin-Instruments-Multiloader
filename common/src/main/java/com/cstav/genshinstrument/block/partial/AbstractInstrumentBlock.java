@@ -59,10 +59,7 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
      */
     static void closeForPlayersUsing(final Level level, final BlockPos pos) {
         for (final Player player : level.players()) {
-            if (InstrumentEntityData.isOpen(player)
-                && !InstrumentEntityData.isItem(player)
-                && pos.equals(InstrumentEntityData.getBlockPos(player))
-            ) {
+            if (InstrumentEntityData.getOpenState(player).blockPos().filter(pos::equals).isPresent()) {
                 InstrumentPacketUtil.setInstrumentClosed((ServerPlayer) player);
             }
         }

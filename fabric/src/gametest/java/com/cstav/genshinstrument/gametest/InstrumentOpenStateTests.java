@@ -3,13 +3,15 @@ package com.cstav.genshinstrument.gametest;
 import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent;
 import com.cstav.genshinstrument.event.InstrumentOpenStateChangedEvent.InstrumentOpenStateChangedEventArgs;
 import com.cstav.genshinstrument.event.StartTrackingEntityEvent;
+import com.cstav.genshinstrument.event.ServerEvents;
 import com.cstav.genshinstrument.gametest.content.GameTestContent;
 import com.cstav.genshinstrument.gametest.content.TestInstrumentBlock;
 import com.cstav.genshinstrument.item.GIItems;
-import com.cstav.genshinstrument.mixin.util.MixinConstants;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
+import com.cstav.genshinstrument.util.InstrumentOpenState;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import dev.architectury.impl.NetworkAggregator.BufCustomPacketPayload;
 import io.netty.buffer.Unpooled;
@@ -37,6 +39,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,11 +53,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Server-side system tests for the instrument open state: opening, the abrupt closes in
- * {@code ServerEvents}, closing on logout, the open-state push on start tracking, and
- * closing when a block instrument is removed.
+ * {@link ServerEvents}, closing on logout, the open-state push on start tracking,
+ * closing when a block instrument is removed, and saving the state.
  * Mock players are real {@link ServerPlayer}s on an in-memory connection.
  */
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "UnstableApiUsage"})
 public class InstrumentOpenStateTests {
 
     /** "tracker->target" pairs seen by {@link StartTrackingEntityEvent} */
@@ -138,6 +141,25 @@ public class InstrumentOpenStateTests {
         return BLOCK_CLOSES.stream()
             .filter((args) -> args.player() == player && args.pos().orElseThrow().equals(absolutePos))
             .count();
+    }
+
+    private static final String OLD_FABRIC_DATA_KEY = "genshinstrument:instrument_caps";
+
+    /**
+     * @return The saved {@link InstrumentOpenState} in a player's saved NBT
+     */
+    private static CompoundTag savedOpenState(final CompoundTag playerData) {
+        return playerData.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY)
+            .getCompoundOrEmpty(InstrumentEntityData.ATTACHMENT_ID.toString());
+    }
+
+    private static CompoundTag save(final ServerPlayer player) {
+        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(output);
+        return output.buildResult();
+    }
+    private static void load(final ServerPlayer player, final CompoundTag data) {
+        player.load(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), data));
     }
 
     private static void logout(final ServerPlayer player) {
@@ -471,18 +493,79 @@ public class InstrumentOpenStateTests {
         helper.succeed();
     }
 
+    //#endregion
+
+
+    //#region Saving
+
     @GameTest
-    public void savedDataIsACopy(final GameTestHelper helper) {
+    public void itemStateSavesAndLoads(final GameTestHelper helper) {
+        final ServerPlayer player = player(helper, 1, 1);
+        openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.OFF_HAND);
+
+        final CompoundTag saved = save(player);
+        check(helper, savedOpenState(saved).getStringOr("hand", "").equals("off_hand"),
+            "hand not saved: " + savedOpenState(saved));
+
+        InstrumentEntityData.setClosed(player);
+        load(player, saved);
+        check(helper, InstrumentEntityData.getOpenState(player).equals(InstrumentOpenState.item(InteractionHand.OFF_HAND)),
+            "loaded " + InstrumentEntityData.getOpenState(player));
+
+        logout(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void blockStateSavesAndLoads(final GameTestHelper helper) {
+        final ServerPlayer player = player(helper, 1, 1);
+        final BlockPos blockPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        InstrumentEntityData.setOpen(player, blockPos);
+
+        final CompoundTag saved = save(player);
+
+        InstrumentEntityData.setClosed(player);
+        load(player, saved);
+        //noinspection DataFlowIssue
+        check(helper, blockPos.equals(InstrumentEntityData.getBlockPos(player)) && !InstrumentEntityData.isItem(player),
+            "loaded " + InstrumentEntityData.getOpenState(player));
+
+        logout(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void closedStateSavesNothing(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.MAIN_HAND);
-
-        final TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
-        player.saveWithoutId(output);
-        final CompoundTag saved = output.buildResult().getCompoundOrEmpty(MixinConstants.ROOT_CAP);
-        final CompoundTag snapshot = saved.copy();
         InstrumentPacketUtil.setInstrumentClosed(player);
 
-        check(helper, saved.equals(snapshot), "closing the instrument changed already saved data");
+        final CompoundTag saved = save(player);
+        check(helper, !saved.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).contains(InstrumentEntityData.ATTACHMENT_ID.toString()),
+            "closed state saved: " + savedOpenState(saved));
+
+        logout(player);
+        helper.succeed();
+    }
+
+    /**
+     * Before 5.2, a Fabric mixin kept the state as an untyped tag under its own entity NBT key.
+     * That data is dropped, not migrated: leaving closes the instrument, so it only ever held a closed state
+     * unless the server crashed.
+     */
+    @GameTest
+    public void prePlayerAttachmentDataIsDropped(final GameTestHelper helper) {
+        final ServerPlayer player = player(helper, 1, 1);
+
+        final CompoundTag oldData = new CompoundTag();
+        oldData.putBoolean("InstrumentOpen", true);
+        oldData.putBoolean("IsItem", true);
+        final CompoundTag saved = save(player);
+        saved.put(OLD_FABRIC_DATA_KEY, oldData);
+
+        load(player, saved);
+        check(helper, !InstrumentEntityData.isOpen(player), "old data was read");
+        check(helper, !save(player).contains(OLD_FABRIC_DATA_KEY), "old data saved back");
 
         logout(player);
         helper.succeed();
