@@ -34,10 +34,12 @@ Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
 | Test | Covers | Result |
 |---|---|---|
 | `itemOpenSetsState` | use() on an item sets open / item / main hand | PASS |
+| `itemOpenSwingsOnTheClient` | an instrument item's use() leaves the hand swing to the client (`SUCCESS`) | PASS |
 | `itemStaysOpenWhileHeld` | no abrupt close while still holding it (20 ticks) | PASS |
 | `itemClosesWhenRemovedFromHand` | `shouldAbruptlyClose` item branch | PASS |
 | `offhandItemTracksOffhand` | off-hand stored; emptying main hand doesn't close, emptying off hand does | PASS |
 | `blockInstrumentClosesWhenTooFar` | block branch: open at ~3 blocks, closed at 7 (`MAX_BLOCK_INSTRUMENT_DIST` 6) | PASS |
+| `blockOpenSwingsFromTheServer` | a block instrument's use swings the hand from the server (`SUCCESS_SERVER`): the client only consumes the click | PASS |
 | `closesOnLogout` | `PLAYER_QUIT` closes | PASS |
 | `logoutNotifiesOthersBeforeRemoval` | A quits with the horn open: B is sent `NotifyInstrumentOpenPacket(A, closed)` before A's entity removal (clients release A's held notes on it, Finding 10) | PASS |
 | `startTrackingEventFires` | Fabric `StartTrackingMixin` fires `StartTrackingEntityEvent` both ways | PASS |

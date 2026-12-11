@@ -35,6 +35,7 @@ import net.minecraft.server.network.PlayerChunkSender;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -116,9 +117,9 @@ public class InstrumentOpenStateTests {
         player.teleportTo(helper.getLevel(), pos.x, pos.y, pos.z, Set.of(), 0, 0, true);
     }
 
-    private static void openItem(final ServerPlayer player, final Item item, final InteractionHand hand) {
+    private static InteractionResult openItem(final ServerPlayer player, final Item item, final InteractionHand hand) {
         player.setItemInHand(hand, new ItemStack(item));
-        item.use(player.level(), player, hand);
+        return item.use(player.level(), player, hand);
     }
 
     /**
@@ -130,8 +131,9 @@ public class InstrumentOpenStateTests {
         return helper.absolutePos(pos);
     }
 
-    private static void openBlock(final GameTestHelper helper, final ServerPlayer player, final BlockPos absolutePos) {
-        helper.getLevel().getBlockState(absolutePos).useWithoutItem(
+    private static InteractionResult openBlock(final GameTestHelper helper, final ServerPlayer player,
+                                               final BlockPos absolutePos) {
+        return helper.getLevel().getBlockState(absolutePos).useWithoutItem(
             helper.getLevel(), player,
             new BlockHitResult(Vec3.atCenterOf(absolutePos), Direction.UP, absolutePos, false)
         );
@@ -164,6 +166,13 @@ public class InstrumentOpenStateTests {
 
     private static void logout(final ServerPlayer player) {
         player.connection.onDisconnect(new DisconnectionDetails(Component.literal("gametest done")));
+    }
+
+    /**
+     * @return Whether {@code result} succeeded and swings the hand from {@code swingSource}
+     */
+    private static boolean swingsFrom(final InteractionResult result, final InteractionResult.SwingSource swingSource) {
+        return (result instanceof InteractionResult.Success success) && (success.swingSource() == swingSource);
     }
 
     private static void check(final GameTestHelper helper, final boolean condition, final String message) {
@@ -267,6 +276,18 @@ public class InstrumentOpenStateTests {
         check(helper, InstrumentEntityData.isOpen(player), "lyre not open after use");
         check(helper, InstrumentEntityData.isItem(player), "lyre not recorded as an item");
         check(helper, InstrumentEntityData.getHand(player) == InteractionHand.MAIN_HAND, "wrong hand");
+
+        logout(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void itemOpenSwingsOnTheClient(final GameTestHelper helper) {
+        final ServerPlayer player = player(helper, 1, 1);
+        final InteractionResult result = openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.MAIN_HAND);
+
+        check(helper, swingsFrom(result, InteractionResult.SwingSource.PREDICTED),
+            "opening the lyre does not leave the swing to the client: " + result);
 
         logout(player);
         helper.succeed();
@@ -488,6 +509,19 @@ public class InstrumentOpenStateTests {
             GameTestContent.TEST_INSTRUMENT.defaultBlockState().setValue(TestInstrumentBlock.POWERED, true));
 
         check(helper, InstrumentEntityData.isOpen(player), "closed by a state change of the same block");
+
+        logout(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void blockOpenSwingsFromTheServer(final GameTestHelper helper) {
+        final BlockPos blockPos = placeBlockInstrument(helper, new BlockPos(1, 2, 1));
+        final ServerPlayer player = player(helper, 2.5, 2.5);
+
+        final InteractionResult result = openBlock(helper, player, blockPos);
+        check(helper, swingsFrom(result, InteractionResult.SwingSource.SERVER_ONLY),
+            "opening the block instrument does not swing from the server: " + result);
 
         logout(player);
         helper.succeed();
