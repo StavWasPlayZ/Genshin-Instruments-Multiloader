@@ -1,7 +1,7 @@
 package com.cstav.genshinstrument.sound;
 
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +13,7 @@ class NoteSoundTest {
 
     @BeforeAll
     static void registerSounds() {
-        final ResourceLocation location = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "note_sound_test");
+        final Identifier location = Identifier.fromNamespaceAndPath("genshinstrument_test", "note_sound_test");
         final NoteSound[] noteSounds = new NoteSound[SOUND_COUNT];
 
         for (int i = 0; i < SOUND_COUNT; i++) {

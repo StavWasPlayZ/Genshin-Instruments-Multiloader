@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.neoforge.attachment;
 
 import com.cstav.genshinstrument.GInstrumentMod;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -25,7 +26,7 @@ public final class ModDataAttachment {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<CompoundTag>> MOD_DATA =
         ATTACHMENT_TYPES.register("instrument_caps", () ->
             AttachmentType.builder(() -> new CompoundTag())
-                .serialize(CompoundTag.CODEC)
+                .serialize(MapCodec.assumeMapUnsafe(CompoundTag.CODEC))
                 .build()
         );
 

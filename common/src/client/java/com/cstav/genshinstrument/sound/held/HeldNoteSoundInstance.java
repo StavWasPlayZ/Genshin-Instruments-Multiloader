@@ -12,7 +12,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +26,7 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
     public final HeldNoteSound heldSoundContainer;
     public final HeldNoteSound.Phase phase;
 
-    public final ResourceLocation instrumentId;
+    public final Identifier instrumentId;
 
     public final Optional<Entity> initiator;
     public final InitiatorID initiatorId;
@@ -49,7 +49,7 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
     protected HeldNoteSoundInstance(HeldNoteSound heldSoundContainer, HeldNoteSound.Phase phase,
                                     int notePitch, float volume,
                                     @Nullable Entity initiator, @Nullable BlockPos soundOrigin,
-                                    InitiatorID initiatorId, ResourceLocation instrumentId,
+                                    InitiatorID initiatorId, Identifier instrumentId,
                                     int timeAlive, boolean released) {
         super(
             heldSoundContainer.getSound(phase).getByPreference(distFromSourceSqr(soundOrigin, initiator)),
@@ -105,7 +105,7 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
     public HeldNoteSoundInstance(HeldNoteSound heldSoundContainer, HeldNoteSound.Phase phase,
                                  int notePitch, float volume,
                                  @Nullable Entity initiator, @Nullable BlockPos soundOrigin,
-                                 InitiatorID initiatorId, ResourceLocation instrumentId) {
+                                 InitiatorID initiatorId, Identifier instrumentId) {
         this(
             heldSoundContainer,
             phase, notePitch, volume,

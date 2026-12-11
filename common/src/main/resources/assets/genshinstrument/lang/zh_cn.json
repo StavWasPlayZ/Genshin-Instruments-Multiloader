@@ -1,5 +1,5 @@
 {
-    "genshinstrument.keymaps": "乐器界面",
+    "key.category.genshinstrument.keymaps": "乐器界面",
     "genshinstrument.keymaps.transpose_up_modifier": "音符升半音",
     "genshinstrument.keymaps.transpose_down_modifier": "音符降半音",
 

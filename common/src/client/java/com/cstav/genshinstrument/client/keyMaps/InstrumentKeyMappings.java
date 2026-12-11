@@ -1,7 +1,5 @@
 package com.cstav.genshinstrument.client.keyMaps;
 
-import org.lwjgl.glfw.GLFW;
-
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridInstrumentScreen;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -16,7 +14,15 @@ import net.minecraft.client.KeyMapping;
 
 @Environment(EnvType.CLIENT)
 public class InstrumentKeyMappings {
-    public static final String CATEGORY = GInstrumentMod.MODID+".keymaps";
+    /**
+     * The translation key prefix of GI's key mappings
+     */
+    public static final String KEY_PREFIX = GInstrumentMod.MODID+".keymaps";
+    /**
+     * The category of GI's key mappings. Each loader module registers it:
+     * vanilla's registration is deprecated on NeoForge in favour of its own event.
+     */
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(GInstrumentMod.loc("keymaps"));
     
     public static void load() {}
 
@@ -26,15 +32,15 @@ public class InstrumentKeyMappings {
      */
     public static final KeyMapping
         TRANSPOSE_UP_MODIFIER = register(
-            new KeyMapping(CATEGORY+".transpose_up_modifier",
+            new KeyMapping(KEY_PREFIX+".transpose_up_modifier",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_ALT
+                InputConstants.KEY_RALT
             , CATEGORY)
         ),
         TRANSPOSE_DOWN_MODIFIER = register(
-            new KeyMapping(CATEGORY+".transpose_down_modifier",
+            new KeyMapping(KEY_PREFIX+".transpose_down_modifier",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_LEFT_ALT
+                InputConstants.KEY_LALT
             , CATEGORY)
         )
     ;
@@ -49,15 +55,24 @@ public class InstrumentKeyMappings {
     /* --------------- Builtin Keys --------------- */
     
     public static final Key[][] GRID_INSTRUMENT_MAPPINGS = createInstrumentMaps(new int[][] {
-        {81, 87, 69, 82, 84, 89, 85, 73},
-        {65, 83, 68, 70, 71, 72, 74, 75},
-        {90, 88, 67, 86, 66, 78, 77, 44}
+        {
+            InputConstants.KEY_Q, InputConstants.KEY_W, InputConstants.KEY_E, InputConstants.KEY_R,
+            InputConstants.KEY_T, InputConstants.KEY_Y, InputConstants.KEY_U, InputConstants.KEY_I
+        },
+        {
+            InputConstants.KEY_A, InputConstants.KEY_S, InputConstants.KEY_D, InputConstants.KEY_F,
+            InputConstants.KEY_G, InputConstants.KEY_H, InputConstants.KEY_J, InputConstants.KEY_K
+        },
+        {
+            InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V,
+            InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_M, InputConstants.KEY_COMMA
+        }
     });
 
     // Glorious drum
     public static final GlriousDrumKeys
-        DON = new GlriousDrumKeys(83, 75),
-        KA = new GlriousDrumKeys(65, 76)
+        DON = new GlriousDrumKeys(InputConstants.KEY_S, InputConstants.KEY_K),
+        KA = new GlriousDrumKeys(InputConstants.KEY_A, InputConstants.KEY_L)
     ;
 
     @Environment(EnvType.CLIENT)
@@ -80,6 +95,7 @@ public class InstrumentKeyMappings {
      * Creates a grid of keys.
      * used by {@link GridInstrumentScreen} for managing keyboard input.
      * @param keyCodes A 2D array representing a key grid. Each cell should correspond to a note.
+     *
      * @return A 2D key array as described in {@code keyCodes}.
      */
     public static Key[][] createInstrumentMaps(final int[][] keyCodes) {

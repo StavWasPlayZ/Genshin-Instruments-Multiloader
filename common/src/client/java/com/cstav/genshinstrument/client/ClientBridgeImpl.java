@@ -27,7 +27,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -56,7 +56,7 @@ public class ClientBridgeImpl extends ClientBridge {
     }
 
     @Override
-    public void openInstrumentScreen(final ResourceLocation instrumentId) {
+    public void openInstrumentScreen(final Identifier instrumentId) {
         InstrumentScreenRegistry.setScreenByID(instrumentId);
     }
 
@@ -135,7 +135,7 @@ public class ClientBridgeImpl extends ClientBridge {
             ));
         } else {
             minecraft.getSoundManager().play(new SimpleSoundInstance(
-                sound.getLocation(),
+                sound.location(),
                 INSTRUMENT_SOUND_SOURCE,
                 volume, pitch,
                 SoundInstance.createUnseededRandom(),
@@ -155,7 +155,7 @@ public class ClientBridgeImpl extends ClientBridge {
 
     @Override
     public void startPlaying(HeldNoteSound sound, int notePitch, float volume, Entity initiator, BlockPos pos,
-                             InitiatorID initiatorId, ResourceLocation instrumentId) {
+                             InitiatorID initiatorId, Identifier instrumentId) {
         new HeldNoteSoundInstance(
             sound, Phase.ATTACK,
             notePitch, volume,

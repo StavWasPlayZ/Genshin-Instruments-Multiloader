@@ -4,7 +4,7 @@ import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifie
 import com.cstav.genshinstrument.sound.NoteSound;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
@@ -21,7 +21,7 @@ public record NoteSoundMetadata(
 
     int pitch,
     int volume,
-    ResourceLocation instrumentId,
+    Identifier instrumentId,
     Optional<NoteButtonIdentifier> noteIdentifier
 ) {
     public static NoteSoundMetadata read(final FriendlyByteBuf buf) {
@@ -30,7 +30,7 @@ public record NoteSoundMetadata(
 
             buf.readInt(),
             buf.readInt(),
-            buf.readResourceLocation(),
+            buf.readIdentifier(),
             buf.readOptional(NoteButtonIdentifier::readFromNetwork)
         );
     }
@@ -41,7 +41,7 @@ public record NoteSoundMetadata(
         buf.writeInt(pitch);
         buf.writeInt(volume);
 
-        buf.writeResourceLocation(instrumentId);
+        buf.writeIdentifier(instrumentId);
         buf.writeOptional(noteIdentifier, (fbb, identifier) -> identifier.writeToNetwork(fbb));
     }
 }

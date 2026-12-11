@@ -19,8 +19,8 @@ public class GenshinInstrumentNeoForge {
 
         GInstrumentMod.init();
 
-        if (FMLEnvironment.dist == Dist.CLIENT) {
-            NeoForgeClientInit.init();
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            NeoForgeClientInit.init(modBus);
         }
     }
 

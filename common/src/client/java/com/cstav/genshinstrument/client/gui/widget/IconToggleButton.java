@@ -1,23 +1,25 @@
 package com.cstav.genshinstrument.client.gui.widget;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.NotNull;
 
 public class IconToggleButton extends SquareIconButton {
     protected boolean enabled = false;
-    private final ResourceLocation iconEnabled, iconDisabled;
+    private final Identifier iconEnabled, iconDisabled;
 
     public IconToggleButton(int x, int y, int size,
-                            ResourceLocation iconEnabled, ResourceLocation iconDisabled,
+                            Identifier iconEnabled, Identifier iconDisabled,
                             OnPress onPress) {
         super(x, y, size, iconDisabled, onPress);
 
         this.iconDisabled = iconDisabled;
         this.iconEnabled = iconEnabled;
     }
-    public IconToggleButton(int x, int y, ResourceLocation iconEnabled, ResourceLocation iconDisabled, OnPress onPress) {
+    public IconToggleButton(int x, int y, Identifier iconEnabled, Identifier iconDisabled, OnPress onPress) {
         this(x, y, DEFAULT_HEIGHT, iconEnabled, iconDisabled, onPress);
     }
-    public IconToggleButton(int x, int y, ResourceLocation iconEnabled, ResourceLocation iconDisabled) {
+    public IconToggleButton(int x, int y, Identifier iconEnabled, Identifier iconDisabled) {
         this(x, y, iconEnabled, iconDisabled, (idc) -> {});
     }
 
@@ -36,13 +38,13 @@ public class IconToggleButton extends SquareIconButton {
     }
 
     @Override
-    protected ResourceLocation getIcon() {
+    protected Identifier getIcon() {
         return enabled ? iconEnabled : iconDisabled;
     }
 
     @Override
-    public void onPress() {
+    public void onPress(@NotNull InputWithModifiers input) {
         toggle();
-        super.onPress();
+        super.onPress(input);
     }
 }

@@ -122,10 +122,10 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
     protected void initAudioSection(final GridLayout grid, final RowHelper rowHelper) {
         final CycleButton<InstrumentChannelType> instrumentChannel = CycleButton.<InstrumentChannelType>builder((soundType) ->
-            Component.translatable(SOUND_CHANNEL_KEY +"."+ soundType.getKey())
+            Component.translatable(SOUND_CHANNEL_KEY +"."+ soundType.getKey()),
+            ModClientConfigs.CHANNEL_TYPE.get()
         )
             .withValues(InstrumentChannelType.values())
-            .withInitialValue(ModClientConfigs.CHANNEL_TYPE.get())
             .withTooltip((soundType) -> Tooltip.create(switch (soundType) {
                 case MIXED -> translatableArgs(SOUND_CHANNEL_KEY+".mixed.tooltip", NoteSound.STEREO_RANGE);
                 case STEREO -> Component.translatable(SOUND_CHANNEL_KEY+".stereo.tooltip");
@@ -188,8 +188,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
     protected void initVisualsSection(final GridLayout grid, final RowHelper rowHelper) {
 
         // Not visual, but no space
-        final CycleButton<Boolean> stopMusic = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
-            .withInitialValue(ModClientConfigs.STOP_MUSIC_ON_PLAY.get())
+        final CycleButton<Boolean> stopMusic = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, ModClientConfigs.STOP_MUSIC_ON_PLAY.get())
             .withTooltip((value) -> Tooltip.create(Component.translatable(STOP_MUSIC_KEY+".tooltip", ClientUtil.STOP_SOUND_DISTANCE)))
             .create(0, 0,
                 getSmallButtonWidth(), getButtonHeight(),
@@ -197,8 +196,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
             );
         rowHelper.addChild(stopMusic);
 
-        final CycleButton<Boolean> sharedInstrument = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
-            .withInitialValue(ModClientConfigs.SHARED_INSTRUMENT.get())
+        final CycleButton<Boolean> sharedInstrument = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, ModClientConfigs.SHARED_INSTRUMENT.get())
             .withTooltip((value) -> Tooltip.create(Component.translatable("button.genshinstrument.shared_instrument.tooltip")))
             .create(0, 0,
                 getSmallButtonWidth(), getButtonHeight(),
@@ -206,8 +204,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
             );
         rowHelper.addChild(sharedInstrument);
 
-        final CycleButton<Boolean> accurateNotes = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
-            .withInitialValue(ModClientConfigs.ACCURATE_NOTES.get())
+        final CycleButton<Boolean> accurateNotes = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, ModClientConfigs.ACCURATE_NOTES.get())
             .withTooltip((value) -> Tooltip.create(Component.translatable("button.genshinstrument.accurate_notes.tooltip")))
             .create(0, 0,
                 getSmallButtonWidth(), getButtonHeight(),
@@ -217,9 +214,9 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
 
         if (labels != null) {
-            final CycleButton<INoteLabel> labelType = CycleButton.<INoteLabel>builder((label) -> Component.translatable(label.getKey()))
+            //noinspection DataFlowIssue
+            final CycleButton<INoteLabel> labelType = CycleButton.builder((label) -> Component.translatable(label.getKey()), currLabel)
                 .withValues(labels)
-                .withInitialValue(currLabel)
                 .withTooltip((value) -> Tooltip.create(Component.translatable(value.getKey()+".description")))
                 .create(0, 0,
                     getBigButtonWidth(), getButtonHeight(),

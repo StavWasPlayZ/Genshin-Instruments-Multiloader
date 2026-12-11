@@ -2,7 +2,7 @@ package com.cstav.genshinstrument.util;
 
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.google.common.collect.Lists;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -36,8 +36,8 @@ public final class CommonUtil {
      * @param path The desired path to obtain from the {@code dir}
      * @return The resource contained in the specified directory
      */
-    public static ResourceLocation getResourceFrom(final ResourceLocation dir, final String path) {
-        return ResourceLocation.fromNamespaceAndPath(
+    public static Identifier getResourceFrom(final Identifier dir, final String path) {
+        return Identifier.fromNamespaceAndPath(
             dir.getNamespace(),
             dir.getPath() + "/" + path
         );

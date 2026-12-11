@@ -3,25 +3,30 @@ package com.cstav.genshinstrument.neoforge.client;
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent.HandType;
-import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
-
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
 /**
  * Fires {@link PosePlayerArmEvent} on NeoForge
+ * <p>
+ * While a player has an instrument open, their render state's arm poses are swapped for hook poses
+ * whose transformer fires the event. An arm no listener claims gets its original pose back,
+ * and vanilla poses it.
  * <p>
  * The hook poses are enum extensions, declared in {@code META-INF/enumextensions.json}.
  */
@@ -29,55 +34,67 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 public final class NeoForgeArmPoseBridge {
     private NeoForgeArmPoseBridge() {}
 
-    // Read by the enum extension; ArmPose's constructor arguments
+    // Read by the enum extensions; ArmPose's constructor arguments (twoHanded, affectsOffhandPose, transformer).
+    // One per flag combination, so the hooked pose orders the arms as the original would.
     public static final EnumProxy<ArmPose>
-        HOOK_ONE_HANDED = new EnumProxy<>(ArmPose.class, false, (IArmPoseTransformer) NeoForgeArmPoseBridge::transform),
-        HOOK_TWO_HANDED = new EnumProxy<>(ArmPose.class, true, (IArmPoseTransformer) NeoForgeArmPoseBridge::transform)
+        HOOK = hookProxy(false, false),
+        HOOK_TWO_HANDED = hookProxy(true, false),
+        HOOK_AFFECTS_OFFHAND = hookProxy(false, true),
+        HOOK_TWO_HANDED_AFFECTS_OFFHAND = hookProxy(true, true)
     ;
 
-    private static HumanoidModel<?> hookedModel;
-    private static ArmPose originalLeft, originalRight;
+    private static EnumProxy<ArmPose> hookProxy(final boolean twoHanded, final boolean affectsOffhandPose) {
+        return new EnumProxy<>(ArmPose.class, twoHanded, affectsOffhandPose, (IArmPoseTransformer) NeoForgeArmPoseBridge::transform);
+    }
+
+    /**
+     * The arm poses a hooked render state had before hooking
+     */
+    private record OriginalPoses(ArmPose left, ArmPose right) {}
+    private static final ContextKey<OriginalPoses> ORIGINAL_POSES = new ContextKey<>(GInstrumentMod.loc("original_arm_poses"));
 
 
     @SubscribeEvent
-    public static void onPrePlayerRender(final RenderPlayerEvent.Pre event) {
-        final Player player = event.getEntity();
-        if (!InstrumentEntityData.isOpen(player))
+    @SuppressWarnings({"unchecked", "RedundantCast"})
+    public static void onRegisterRenderStateModifiers(final RegisterRenderStateModifiersEvent event) {
+        // AvatarRenderer's entity type is an intersection a type token can't spell, so register by raw class.
+        // It covers every avatar (players and mannequins), hence the Avatar parameter.
+        event.registerEntityModifier(
+            (Class<? extends EntityRenderer<? extends Avatar, ? extends AvatarRenderState>>) (Class<?>) AvatarRenderer.class,
+            NeoForgeArmPoseBridge::hookArmPoses
+        );
+    }
+
+    private static void hookArmPoses(final Avatar avatar, final AvatarRenderState state) {
+        if (!(avatar instanceof Player player) || !InstrumentEntityData.isOpen(player)) {
+            state.setRenderData(ORIGINAL_POSES, null);
             return;
+        }
 
-        final PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
-
-        hookedModel = model;
-        originalLeft = model.leftArmPose;
-        originalRight = model.rightArmPose;
-
-        model.leftArmPose = hookFor(originalLeft);
-        model.rightArmPose = hookFor(originalRight);
+        state.setRenderData(ORIGINAL_POSES, new OriginalPoses(state.leftArmPose, state.rightArmPose));
+        state.leftArmPose = hookFor(state.leftArmPose);
+        state.rightArmPose = hookFor(state.rightArmPose);
     }
 
     private static ArmPose hookFor(final ArmPose original) {
-        return (original.isTwoHanded() ? HOOK_TWO_HANDED : HOOK_ONE_HANDED).getValue();
+        final EnumProxy<ArmPose> hook;
+        if (original.isTwoHanded()) {
+            hook = original.affectsOffhandPose() ? HOOK_TWO_HANDED_AFFECTS_OFFHAND : HOOK_TWO_HANDED;
+        } else {
+            hook = original.affectsOffhandPose() ? HOOK_AFFECTS_OFFHAND : HOOK;
+        }
+        return hook.getValue();
     }
 
 
-    @SuppressWarnings("unchecked")
-    private static void transform(final HumanoidModel<?> rawModel, final LivingEntity entity, final HumanoidArm arm) {
-        final HumanoidModel<LivingEntity> model = (HumanoidModel<LivingEntity>) rawModel;
+    private static void transform(final HumanoidModel<?> model, final HumanoidRenderState state, final HumanoidArm arm) {
         final boolean isLeft = (arm == HumanoidArm.LEFT);
 
-        if (entity instanceof Player player) {
-            final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(
-                player, (HumanoidModel<Player>) rawModel,
-                isLeft ? HandType.LEFT : HandType.RIGHT,
-                isLeft ? model.leftArm : model.rightArm
-            );
-            if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse())
-                return;
-        }
+        if (PosePlayerArmEvent.fire(model, state, isLeft ? HandType.LEFT : HandType.RIGHT))
+            return;
 
-        // No listener claimed this arm (or the entity isn't a player, so none was asked).
-        // Hand it back to its original pose and let vanilla pose it as usual.
-        poseVanilla(model, entity, isLeft);
+        // No listener claimed this arm. Hand it back to its original pose and let vanilla pose it as usual.
+        poseVanilla(model, state, isLeft);
     }
 
     /**
@@ -86,17 +103,20 @@ public final class NeoForgeArmPoseBridge {
      * Restoring first also stops {@code poseXArm}'s default branch from re-entering
      * {@link #transform}.
      */
-    private static void poseVanilla(final HumanoidModel<LivingEntity> model, final LivingEntity entity, final boolean isLeft) {
-        // The saved originals belong to hookedModel only
-        if (model != hookedModel)
+    @SuppressWarnings("unchecked")
+    private static void poseVanilla(final HumanoidModel<?> rawModel, final HumanoidRenderState state, final boolean isLeft) {
+        final OriginalPoses originals = state.getRenderData(ORIGINAL_POSES);
+        if (originals == null)
             return;
 
+        // Only ever called back with the state the model is posing
+        final HumanoidModel<HumanoidRenderState> model = (HumanoidModel<HumanoidRenderState>) rawModel;
         if (isLeft) {
-            model.leftArmPose = originalLeft;
-            model.poseLeftArm(entity);
+            state.leftArmPose = originals.left();
+            model.poseLeftArm(state);
         } else {
-            model.rightArmPose = originalRight;
-            model.poseRightArm(entity);
+            state.rightArmPose = originals.right();
+            model.poseRightArm(state);
         }
     }
 }

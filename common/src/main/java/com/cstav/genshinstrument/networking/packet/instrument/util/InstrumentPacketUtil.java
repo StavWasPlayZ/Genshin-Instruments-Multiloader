@@ -11,7 +11,7 @@ import com.cstav.genshinstrument.networking.packet.instrument.s2c.S2CNotePacket;
 import com.cstav.genshinstrument.util.CommonUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -79,7 +79,7 @@ public class InstrumentPacketUtil {
      * @return The sent packet
      */
     public static <T, P extends S2CNotePacket<T>> P sendPlayerPlayNotePackets(Entity initiator,
-                                                                              T sound, ResourceLocation instrumentId, int pitch, int volume,
+                                                                              T sound, Identifier instrumentId, int pitch, int volume,
                                                                               S2CNotePacketDelegate<T, P> notePacketDelegate) {
         return sendPlayerPlayNotePackets(
             initiator, sound,
@@ -145,7 +145,7 @@ public class InstrumentPacketUtil {
      *
      * @return The sent packet
      */
-    public static <T, P extends S2CNotePacket<T>> P sendPlayNotePackets(Level level, BlockPos pos, T sound, ResourceLocation instrumentId,
+    public static <T, P extends S2CNotePacket<T>> P sendPlayNotePackets(Level level, BlockPos pos, T sound, Identifier instrumentId,
                                                                         int pitch, int volume,
                                                                         S2CNotePacketDelegate<T, P> notePacketDelegate) {
         return sendPlayNotePackets(
@@ -254,7 +254,7 @@ public class InstrumentPacketUtil {
         return true;
     }
 
-    public static void sendOpenPacket(ServerPlayer player, ResourceLocation instrumentID) {
+    public static void sendOpenPacket(ServerPlayer player, Identifier instrumentID) {
         GIPacketHandler.sendToClient(new OpenInstrumentPacket(instrumentID), player);
     }
 }

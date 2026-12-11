@@ -1,6 +1,7 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial;
 
 import com.cstav.genshinstrument.sound.NoteSound;
+import net.minecraft.client.input.KeyEvent;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -10,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TranspositionTest {
     private static final int UP_KEY = 1, DOWN_KEY = 2, OTHER_KEY = 3;
+
+    private static KeyEvent key(final int key) {
+        return new KeyEvent(key, 0, 0);
+    }
 
     @Test
     void resetsToTheDefaultPitch() {
@@ -51,15 +56,15 @@ class TranspositionTest {
         final Transposition transposition = new TestTransposition(2);
         transposition.resetPitch();
 
-        assertTrue(transposition.keyPressed(UP_KEY, 0));
+        assertTrue(transposition.keyPressed(key(UP_KEY)));
         assertEquals(3, transposition.getPitch());
         assertTrue(transposition.isTransposed());
 
-        assertTrue(transposition.keyReleased(UP_KEY, 0));
+        assertTrue(transposition.keyReleased(key(UP_KEY)));
         assertEquals(2, transposition.getPitch());
         assertFalse(transposition.isTransposed());
 
-        assertTrue(transposition.keyPressed(DOWN_KEY, 0));
+        assertTrue(transposition.keyPressed(key(DOWN_KEY)));
         assertEquals(1, transposition.getPitch());
     }
 
@@ -68,10 +73,10 @@ class TranspositionTest {
         final Transposition transposition = new TestTransposition(0);
         transposition.resetPitch();
 
-        assertTrue(transposition.keyPressed(UP_KEY, 0));
+        assertTrue(transposition.keyPressed(key(UP_KEY)));
         // Key repeat, or the other transpose key
-        assertFalse(transposition.keyPressed(UP_KEY, 0));
-        assertFalse(transposition.keyPressed(DOWN_KEY, 0));
+        assertFalse(transposition.keyPressed(key(UP_KEY)));
+        assertFalse(transposition.keyPressed(key(DOWN_KEY)));
 
         assertEquals(1, transposition.getPitch());
     }
@@ -81,8 +86,8 @@ class TranspositionTest {
         final Transposition transposition = new TestTransposition(0);
         transposition.resetPitch();
 
-        transposition.keyPressed(UP_KEY, 0);
-        assertTrue(transposition.keyReleased(DOWN_KEY, 0));
+        transposition.keyPressed(key(UP_KEY));
+        assertTrue(transposition.keyReleased(key(DOWN_KEY)));
         assertEquals(0, transposition.getPitch());
     }
 
@@ -90,15 +95,15 @@ class TranspositionTest {
     void ignoresOtherKeys() {
         final Transposition transposition = new TestTransposition(0);
 
-        assertFalse(transposition.keyPressed(OTHER_KEY, 0));
-        assertFalse(transposition.keyReleased(UP_KEY, 0));
+        assertFalse(transposition.keyPressed(key(OTHER_KEY)));
+        assertFalse(transposition.keyReleased(key(UP_KEY)));
 
-        transposition.keyPressed(UP_KEY, 0);
-        assertFalse(transposition.keyReleased(OTHER_KEY, 0));
+        transposition.keyPressed(key(UP_KEY));
+        assertFalse(transposition.keyReleased(key(OTHER_KEY)));
         assertTrue(transposition.isTransposed());
 
-        assertTrue(transposition.isTransposeKey(DOWN_KEY, 0));
-        assertFalse(transposition.isTransposeKey(OTHER_KEY, 0));
+        assertTrue(transposition.isTransposeKey(key(DOWN_KEY)));
+        assertFalse(transposition.isTransposeKey(key(OTHER_KEY)));
     }
 
     @Test
@@ -108,8 +113,8 @@ class TranspositionTest {
         transposition.addListener((t) -> calls.add(t.getPitch() + ":" + t.isTransposed()));
 
         transposition.resetPitch();
-        transposition.keyPressed(DOWN_KEY, 0);
-        transposition.keyReleased(DOWN_KEY, 0);
+        transposition.keyPressed(key(DOWN_KEY));
+        transposition.keyReleased(key(DOWN_KEY));
 
         assertEquals(List.of("0:false", "-1:true", "0:false"), calls);
     }
@@ -121,19 +126,19 @@ class TranspositionTest {
         transposition.addListener((t) -> calls.add(t.getPitch()));
 
         transposition.setPitch(5);
-        assertTrue(transposition.keyPressed(UP_KEY, 0));
+        assertTrue(transposition.keyPressed(key(UP_KEY)));
 
         assertEquals(0, transposition.getPitch());
         assertTrue(transposition.isTransposed());
         assertTrue(calls.isEmpty());
 
-        assertTrue(transposition.keyReleased(UP_KEY, 0));
+        assertTrue(transposition.keyReleased(key(UP_KEY)));
         assertFalse(transposition.isTransposed());
     }
 
 
     /**
-     * Swaps the keybindings, which need a running client, for fixed key codes
+     * Swaps the keybindings, which need a running client, for fixed keys
      */
     private static class TestTransposition extends Transposition {
         TestTransposition(final int defaultPitch) {
@@ -144,12 +149,12 @@ class TranspositionTest {
         }
 
         @Override
-        protected boolean isUpKey(final int keyCode, final int scanCode) {
-            return keyCode == UP_KEY;
+        protected boolean isUpKey(final KeyEvent event) {
+            return event.key() == UP_KEY;
         }
         @Override
-        protected boolean isDownKey(final int keyCode, final int scanCode) {
-            return keyCode == DOWN_KEY;
+        protected boolean isDownKey(final KeyEvent event) {
+            return event.key() == DOWN_KEY;
         }
     }
 }

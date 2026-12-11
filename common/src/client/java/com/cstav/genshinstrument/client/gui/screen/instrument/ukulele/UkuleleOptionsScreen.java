@@ -29,10 +29,10 @@ public class UkuleleOptionsScreen extends SingleButtonOptionsScreen {
     @Override
     protected AbstractButton constructButton() {
         return CycleButton.<Ukulele3rdOctaveType>builder((value) ->
-            Component.translatable(value.key)
+            Component.translatable(value.key),
+            screen().octaveType
         )
             .withValues(Ukulele3rdOctaveType.values())
-            .withInitialValue(screen().octaveType)
             .withTooltip((value) -> {
                 if (value == Ukulele3rdOctaveType.TREBLE) {
                     return Tooltip.create(Component.translatable(value.key + ".tooltip"));

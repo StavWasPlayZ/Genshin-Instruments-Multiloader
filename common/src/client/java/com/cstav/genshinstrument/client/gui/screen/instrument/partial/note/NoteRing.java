@@ -10,6 +10,7 @@ import com.cstav.genshinstrument.client.util.ClientUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
 public class NoteRing {
@@ -50,16 +51,13 @@ public class NoteRing {
         );
 
 
-        ClientUtil.setShaderColor(themeLoader.noteRing(noteButton), alpha);
-
-        gui.blit(InstrumentResources.getInternalResourceFromGlob(RING_GLOB_FILENAME),
+        gui.blit(RenderPipelines.GUI_TEXTURED, InstrumentResources.getInternalResourceFromGlob(RING_GLOB_FILENAME),
             ringCenter.x, ringCenter.y,
             0, 0,
             size, size,
-            size, size
+            size, size,
+            ClientUtil.argb(themeLoader.noteRing(noteButton), alpha)
         );
-
-        ClientUtil.resetShaderColor();
     }
 
     public boolean isPlaying() {

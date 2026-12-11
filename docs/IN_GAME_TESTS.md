@@ -25,7 +25,7 @@ tracking (`sendChunks`), or no player ever starts tracking another.
 Run headless (no window, ~25 s):
 
 ```
-JAVA_HOME=$HOME/.jdks/openjdk-23.0.2 ./gradlew :fabric:runGametest
+JAVA_HOME=$HOME/.jdks/temurin-21 ./gradlew :fabric:runGametest
 ```
 
 Exit code 0 and `All 15 required tests passed :)` in the log; JUnit report at
@@ -740,3 +740,67 @@ How it was driven: dev servers through a console FIFO **outside** the project (I
 steals console lines); NeoForge's second client gets its own run dir as the working directory (`--gameDir .`); the protocol
 mismatch client used a copy of `neoforge/build/classes` with `ProtocolPayload`'s `"6.0"` constant patched to `"5.9"`; the
 GI-less client used the captured argv with GI removed from `-cp`/`fml.modFolders` and `--quickPlayMultiplayer`.
+
+## 1.21.11 port (2026-12-06)
+
+### In-game test run
+
+Automated run on `1.21.11` @ b4a1807 (Fabric Loader 0.20.1 + API 0.141.7+1.21.11, NeoForge 21.11.48, Architectury 19.0.1,
+JDK 21), dev clients and dev dedicated servers (`nogui`), no human input. Build, unit tests, Fabric GameTests and the
+production server boot were run separately. Clients started with a 1.21.1-format `options.txt` (version 3955, transpose
+keys on K/J). Evidence in `/tmp/claude-1000/s/203355374858/scratchpad/res/` (temporary).
+
+| Check | Fabric | NeoForge |
+|---|---|---|
+| Client, dev server, two clients join | PASS | PASS (no "Warning while loading mods" screen) |
+| All 7 instruments open, notes, sound, ring | PASS; audio on `gi_test` (lyre -6.1 dBFS) | PASS (lyre -6.1 dBFS) |
+| Horn: held sound (attack/hold, released on release), HeldNoteRing | PASS | PASS |
+| Horn model: flat in GUI/item frame/shelf/ground, 3D in first-person hand, played model when open (`instrument_open`) | PASS | PASS |
+| Arm poses seen by the other player (all 7 item instruments) | PASS | PASS (render-state modifier registered on `AvatarRenderer`) |
+| Creative tab, 7 in order; Tools & Utilities ends with them; every vanilla tab has items | PASS | PASS |
+| Options: label type and volume apply, persist after restart; Mod Menu / mod list Config | PASS | PASS |
+| Options: pitch slider | **FAIL** (Finding 21, fixed) | **FAIL** (Finding 21, fixed) |
+| Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
+| Instrument screen over the world: no blur, no dark overlay | PASS | PASS |
+| Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
+| Resource-pack theme (red lyre), resource reload recolours it (blue) | PASS | PASS (driver `reload`) |
+| Shared screen taps, foreign held horn notes, sound on the other client (other client muted: silent baseline) | PASS (-5.6 dBFS lyre, -16.0 dBFS horn) | PASS (-2.4 dBFS lyre, -16.0 dBFS horn) |
+| Instrument volume 100% → 50% | - | PASS (-6.1 → -12.2 dBFS peak) |
+| Start-tracking: out of range and back while playing / after closing | PASS | PASS |
+| Advancements: every instrument trigger fires; note-block tab background | PASS | PASS |
+| Transpose keys from a 1.21.1 `options.txt` (K/J) | PASS | PASS |
+| Controls: category "Instruments GUI" (`genshinstrument:keymaps`), not marked as conflicting | PASS | PASS |
+| Mod list: GI entry shows its logo (`logoFile`) | - | PASS |
+| `pack.mcmeta` 34-94: no pack warning in either log | PASS | PASS |
+| MIDI device note → button | PASS (aseqdump bridge, after resetting the octave shift Finding 21 had set to +5) | injected events PASS; device BLOCKED (as on 1.21.1) |
+| Block instruments (poses, break while playing, `preRemoveSideEffects`) | PASS (EMI 1.21.11's run) | PASS (poses: Finding 22; removal: EMI 1.21.11's run) |
+
+#### Findings
+
+21. **Pitch and MIDI octave-shift sliders always jump to their maximum** (both loaders, also on 26.3). Any click on the
+    Pitch slider sets +12 ("C (2.00)"); Octave Shift goes to +5, and MIDI Channel uses the same method.
+    Volume and Sensitivity work. `SliderButton.getValueClamped()` calls `Mth.clampedLerp(min, max, value)`; between
+    1.21.1 and 1.21.11 Mojang reordered it to `clampedLerp(delta, start, end)` (bytecode of both jars; Parchment's
+    parameter names are stale), so `delta = min` ≤ 0 returns `max`. With Octave Shift pinned at +5, MIDI 60 played nothing.
+    **FIXED** in a66becf: `getValueClamped()` calls `Mth.clampedLerp(value, min, max)`. The repo's other `Mth` calls
+    (`clampedMap`, `clamp`, `square`) were checked against the 1.21.11 bytecode and keep their order. New unit test
+    `SliderButtonTest` builds sliders over the pitch, octave, channel and volume ranges and gets each value back (it fails
+    on the old call). Not re-checked in game. Also fixed on 26.3.
+22. **Block instruments don't pose the arms on NeoForge** (reported by EMI 1.21.11's run: keyboard stand and koto,
+    front third-person view, arms looked down while Fabric's looked forward). **Not a bug.** Re-checked on NeoForge
+    21.11.48 with EMI 1.21.11's jar and its driver (`useon`), with temporary logging: the client gets the block position
+    (`{BlockPos:[I;0,-60,-4],InstrumentOpen:1b,IsItem:0b}`), `NeoForgeArmPoseBridge` hooks both arms, and
+    `ClientEvents.poseForBlockInstrument` sets `xRot = -0.9` on both (a render layer read the posed model back:
+    L -0.85, R -0.95). The block pose only rotates the arms forward, so from straight in front they are foreshortened and
+    the hands just end higher; the item poses also turn the arms inwards (`zRot`), which a front view shows. Fabric's
+    screenshot was taken with the camera much closer. Seen at an angle (body turned 70° from the camera) the arms are
+    forward with the koto or keyboard open and down once closed, on both 1.21.1 and 1.21.11. Nothing changed; the
+    block-position sync stays covered by `InstrumentPacketsTest` (`NotifyInstrumentOpenPacket` round trip) and the
+    GameTest `InstrumentOpenStateTests` (server-side position).
+
+Not tested: a real MIDI device on NeoForge, section 1.9's channel-type and distance measurements, crafting in a table.
+Evidence for Finding 22 in `/tmp/claude-1000/s/768937067390/scratchpad/res/` (temporary).
+
+How it was driven: `tools/test-driver` as committed. The second client of each loader got its own run dir (`--gameDir .`,
+`--username Bob`); the NeoForge server argv is the client's with the `serverRun*` arg files plus `nogui`. Dev servers
+ran from scratchpad dirs, so their console FIFOs stayed outside the project.

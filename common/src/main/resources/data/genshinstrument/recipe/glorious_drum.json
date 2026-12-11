@@ -2,15 +2,9 @@
     "type": "minecraft:crafting_shaped",
 
     "key": {
-        "#": {
-            "item": "minecraft:spruce_planks"
-        },
-        "X": {
-            "item": "minecraft:leather"
-        },
-        "S": {
-            "item": "minecraft:string"
-        }
+        "#": "minecraft:spruce_planks",
+        "X": "minecraft:leather",
+        "S": "minecraft:string"
     },
 
     "pattern": [

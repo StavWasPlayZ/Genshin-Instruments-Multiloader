@@ -15,11 +15,11 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.windsonglyre.Winds
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.keyMaps.InstrumentKeyMappings;
 import com.cstav.genshinstrument.event.ClientEvents;
-import com.cstav.genshinstrument.item.ModItemPredicates;
 import com.cstav.genshinstrument.platform.Services;
 import com.cstav.genshinstrument.util.ClientBridge;
 import dev.architectury.platform.Platform;
-import net.minecraft.resources.ResourceLocation;
+import dev.architectury.platform.client.ConfigurationScreenRegistry;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.config.ModConfig;
 
 import java.util.Map;
@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 
 public class ClientInitiator {
 
-	private static final Map<ResourceLocation, Supplier<? extends InstrumentScreen>> INSTRUMENTS = Map.of(
+	private static final Map<Identifier, Supplier<? extends InstrumentScreen>> INSTRUMENTS = Map.of(
 		WindsongLyreScreen.INSTRUMENT_ID, WindsongLyreScreen::new,
 		VintageLyreScreen.INSTRUMENT_ID, VintageLyreScreen::new,
 		FloralZitherScreen.INSTRUMENT_ID, FloralZitherScreen::new,
@@ -43,14 +43,12 @@ public class ClientInitiator {
 		ClientBridge.install(new ClientBridgeImpl());
 
 		Services.config().register(ModConfig.Type.CLIENT, ModClientConfigs.CONFIGS);
-		Platform.getMod(GInstrumentMod.MODID).registerConfigurationScreen(GridInstrumentOptionsScreen::new);
+		ConfigurationScreenRegistry.register(Platform.getMod(GInstrumentMod.MODID), GridInstrumentOptionsScreen::new);
 		
 		ClientEvents.register();
 
 		// Before anything that may pull in a theme
 		InstrumentThemeLoader.load();
-
-		ModItemPredicates.register();
 
 		InstrumentKeyMappings.load();
 

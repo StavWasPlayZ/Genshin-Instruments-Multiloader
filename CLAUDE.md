@@ -14,8 +14,8 @@ API changes are addon breaks and belong in the changelog.
 
 ## Commands
 
-JDK 21 to run the game on 1.21.1 (newer Minecraft versions need newer JDKs, so check the branch's
-`java_version` in `gradle.properties`); builds here use `JAVA_HOME=$HOME/.jdks/openjdk-23.0.2`.
+JDK 21 to build and run the game on 1.21.11 (other branches need other JDKs, so check the branch's
+`java_version` in `gradle.properties`); builds here use `JAVA_HOME=$HOME/.jdks/temurin-21`.
 
 ```sh
 ./gradlew build                                  # all modules + unit tests (common/src/test, JUnit 5)

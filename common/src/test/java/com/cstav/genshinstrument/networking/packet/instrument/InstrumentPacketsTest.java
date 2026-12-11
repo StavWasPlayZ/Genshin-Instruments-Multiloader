@@ -23,7 +23,7 @@ import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -38,10 +38,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * Writes each packet to a buffer and reads it back through {@link IModPacket#decode}, like the network does
  */
 class InstrumentPacketsTest {
-    private static final ResourceLocation
-        NOTES = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_notes"),
-        HELD = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_held"),
-        INSTRUMENT = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_instrument");
+    private static final Identifier
+        NOTES = Identifier.fromNamespaceAndPath("genshinstrument_test", "packet_notes"),
+        HELD = Identifier.fromNamespaceAndPath("genshinstrument_test", "packet_held"),
+        INSTRUMENT = Identifier.fromNamespaceAndPath("genshinstrument_test", "packet_instrument");
 
     private static NoteSound[] notes;
     private static HeldNoteSound[] held;
@@ -61,7 +61,7 @@ class InstrumentPacketsTest {
             .register(2);
     }
 
-    private static NoteSound[] sounds(final ResourceLocation location) {
+    private static NoteSound[] sounds(final Identifier location) {
         final NoteSound[] sounds = new NoteSound[4];
 
         for (int i = 0; i < sounds.length; i++) {
@@ -109,12 +109,12 @@ class InstrumentPacketsTest {
 
     @Test
     void unknownSoundsAreIgnored() {
-        final ResourceLocation unknown = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_unknown");
+        final Identifier unknown = Identifier.fromNamespaceAndPath("genshinstrument_test", "packet_unknown");
 
         final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         new NoteSound(0, unknown).writeToNetwork(buf);
         notes[0].writeToNetwork(buf);
-        buf.writeResourceLocation(NOTES);
+        buf.writeIdentifier(NOTES);
         buf.writeInt(notes.length);
 
         assertThrows(IgnoredPacketException.class, () -> NoteSound.readFromNetwork(buf));
@@ -124,7 +124,7 @@ class InstrumentPacketsTest {
 
     @Test
     void packetsWithUnknownSoundsAreDropped() {
-        final ResourceLocation unknown = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "packet_unknown");
+        final Identifier unknown = Identifier.fromNamespaceAndPath("genshinstrument_test", "packet_unknown");
 
         final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         new C2SNoteSoundPacket(new NoteSound(0, unknown), META).write(buf);
@@ -256,7 +256,7 @@ class InstrumentPacketsTest {
 
         final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         packet.write(buf);
-        assertEquals(INSTRUMENT, buf.readResourceLocation());
+        assertEquals(INSTRUMENT, buf.readIdentifier());
     }
 
     @Test

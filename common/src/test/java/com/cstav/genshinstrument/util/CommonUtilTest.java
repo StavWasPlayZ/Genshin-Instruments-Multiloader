@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.util;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,8 +42,8 @@ class CommonUtilTest {
     @Test
     void resourceFromAppendsToThePath() {
         assertEquals(
-            ResourceLocation.fromNamespaceAndPath("genshinstrument", "textures/gui/note"),
-            CommonUtil.getResourceFrom(ResourceLocation.fromNamespaceAndPath("genshinstrument", "textures/gui"), "note")
+            Identifier.fromNamespaceAndPath("genshinstrument", "textures/gui/note"),
+            CommonUtil.getResourceFrom(Identifier.fromNamespaceAndPath("genshinstrument", "textures/gui"), "note")
         );
     }
 

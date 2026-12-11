@@ -10,24 +10,22 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.animation.NoteAnimationController;
 import com.cstav.genshinstrument.client.util.ClientUtil;
 import com.cstav.genshinstrument.util.CommonUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class NoteButtonRenderer {
-    protected static final Minecraft MINECRAFT = Minecraft.getInstance();
-
     private static final double SHARP_MULTIPLIER = .9;
     /**
      * White fill and outline layers of the accidental glyphs, laid out like {@code accidentals.png}.
      * Tinted by the theme when the instrument has no {@code accidentals.png}.
      */
-    private static final ResourceLocation
+    private static final Identifier
         ACCIDENTALS_FILL_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/fill.png"),
         ACCIDENTALS_OUTLINE_LOCATION = InstrumentResources.getInternalResourceFromGlob("note/accidentals/outline.png");
     public static final double NOTE_DUR = .15, NOTE_TARGET_VAL = 9;
@@ -36,16 +34,16 @@ public class NoteButtonRenderer {
     protected final InstrumentScreen instrumentScreen;
 
     // Resources
-    protected final ResourceLocation rootLocation, accidentalsLocation;
+    protected final Identifier rootLocation, accidentalsLocation;
     /**
      * Whether a resource pack or addon provides an accidentals PNG.
      * Otherwise, the accidentals are drawn from the default sprite in the theme's note colors.
      */
     protected final boolean hasAccidentalsTexture;
 
-    protected final ResourceLocation notePressedLocation, noteReleasedLocation, noteHoverLocation;
+    protected final Identifier notePressedLocation, noteReleasedLocation, noteHoverLocation;
 
-    protected Supplier<ResourceLocation> labelTextureProvider;
+    protected Supplier<Identifier> labelTextureProvider;
 
     // Animations
     public final NoteAnimationController noteAnimation;
@@ -56,7 +54,7 @@ public class NoteButtonRenderer {
     }
 
 
-    public NoteButtonRenderer(NoteButton noteButton, Supplier<ResourceLocation> labelTextureProvider) {
+    public NoteButtonRenderer(NoteButton noteButton, Supplier<Identifier> labelTextureProvider) {
         this.noteButton = noteButton;
         this.labelTextureProvider = labelTextureProvider;
         this.instrumentScreen = noteButton.instrumentScreen;
@@ -66,7 +64,7 @@ public class NoteButtonRenderer {
         
         rootLocation = instrumentScreen.resources().getResourceFromRoot("note");
         accidentalsLocation = getResourceFromRoot("accidentals.png");
-        hasAccidentalsTexture = MINECRAFT.getResourceManager().getResource(accidentalsLocation).isPresent();
+        hasAccidentalsTexture = Minecraft.getInstance().getResourceManager().getResource(accidentalsLocation).isPresent();
 
         notePressedLocation = getResourceFromRoot("note/pressed.png");
         noteReleasedLocation = getResourceFromRoot("note/released.png");
@@ -74,21 +72,19 @@ public class NoteButtonRenderer {
     }
 
 
-    protected ResourceLocation getNotePressedLocation() {
+    protected Identifier getNotePressedLocation() {
         return notePressedLocation;
     }
-    protected ResourceLocation getNoteReleasedLocation() {
+    protected Identifier getNoteReleasedLocation() {
         return noteReleasedLocation;
     }
-    protected ResourceLocation getNoteHoverLocation() {
+    protected Identifier getNoteHoverLocation() {
         return noteHoverLocation;
     }
 
 
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick, InstrumentThemeLoader themeLoader) {
         noteAnimation.ringForFrame(partialTick).ifPresent(this::addRing);
-
-        RenderSystem.enableBlend();
 
         rings.removeIf((ring) -> !ring.isPlaying());
         rings.forEach((ring) -> ring.render(gui, themeLoader));
@@ -100,14 +96,12 @@ public class NoteButtonRenderer {
         
         renderAccidentals(gui, themeLoader);
 
-        RenderSystem.disableBlend();
-
 
         noteAnimation.update();
     }
 
     protected void renderNoteButton(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
-        ResourceLocation noteLocation;
+        Identifier noteLocation;
 
         if (noteButton.isPlaying()) {
 
@@ -124,7 +118,7 @@ public class NoteButtonRenderer {
         }
             
         
-        gui.blit(noteLocation,
+        gui.blit(RenderPipelines.GUI_TEXTURED, noteLocation,
             noteButton.getX(), noteButton.getY(),
             0, 0,
 
@@ -136,25 +130,24 @@ public class NoteButtonRenderer {
     protected void renderNote(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
         final int noteWidth = noteButton.getWidth()/2, noteHeight = noteButton.getHeight()/2;
         
-        ClientUtil.setShaderColor((noteButton.isPlaying() && !noteAnimation.isForeign())
+        final int color = ClientUtil.argb((noteButton.isPlaying() && !noteAnimation.isForeign())
             ? themeLoader.notePressed(noteButton)
             : themeLoader.noteReleased(noteButton)
         );
 
-        gui.blit(labelTextureProvider.get(),
+        gui.blit(RenderPipelines.GUI_TEXTURED, labelTextureProvider.get(),
             noteButton.getX() + noteWidth/2, noteButton.getY() + noteHeight/2,
             0, 0,
 
             noteWidth, noteHeight,
-            noteWidth, noteButton.getHeight()/2
+            noteWidth, noteButton.getHeight()/2,
+            color
         );
-
-        ClientUtil.resetShaderColor();
     }
 
     protected void renderLabel(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
         gui.drawCenteredString(
-            MINECRAFT.font, noteButton.getMessage(),
+            Minecraft.getInstance().font, noteButton.getMessage(),
             noteButton.getInitX() + noteButton.getInitWidth()/2,
             noteButton.getInitY() + noteButton.getInitHeight()/2 + 7,
 
@@ -171,8 +164,6 @@ public class NoteButtonRenderer {
      * A {@code accidentals.png} is drawn as-is instead, if a pack provides one.
      */
     protected void renderAccidentals(final GuiGraphics gui, final InstrumentThemeLoader themeLoader) {
-        RenderSystem.enableBlend();
-
         if (hasAccidentalsTexture) {
             renderAccidentals(gui, accidentalsLocation);
         } else {
@@ -180,15 +171,9 @@ public class NoteButtonRenderer {
                 released = themeLoader.noteReleased(noteButton);
             final boolean isPressed = noteButton.isPlaying() && !noteAnimation.isForeign();
 
-            ClientUtil.setShaderColor(isPressed ? released : pressed);
-            renderAccidentals(gui, ACCIDENTALS_OUTLINE_LOCATION);
-            ClientUtil.setShaderColor(isPressed ? pressed : released);
-            renderAccidentals(gui, ACCIDENTALS_FILL_LOCATION);
-
-            ClientUtil.resetShaderColor();
+            renderAccidentals(gui, ACCIDENTALS_OUTLINE_LOCATION, ClientUtil.argb(isPressed ? released : pressed));
+            renderAccidentals(gui, ACCIDENTALS_FILL_LOCATION, ClientUtil.argb(isPressed ? pressed : released));
         }
-
-        RenderSystem.disableBlend();
     }
 
     /**
@@ -197,28 +182,35 @@ public class NoteButtonRenderer {
      *
      * See the built-in pack for an example.
      */
-    protected void renderAccidentals(GuiGraphics gui, ResourceLocation texture) {
+    protected void renderAccidentals(GuiGraphics gui, Identifier texture) {
+        renderAccidentals(gui, texture, -1);
+    }
+    /**
+     * @param texture An accidentals texture spritesheet, as in {@link #renderAccidentals(GuiGraphics, Identifier)}
+     * @param color The ARGB tint to draw it in
+     */
+    protected void renderAccidentals(GuiGraphics gui, Identifier texture, int color) {
         switch (noteButton.getNotation()) {
             case NONE: break;
 
             case FLAT:
-                renderAccidental(gui, texture, 0, 0, 0);
+                renderAccidental(gui, texture, color, 0, 0, 0);
                 break;
             case SHARP:
-                renderAccidental(gui, texture, 1, 0, 0);
+                renderAccidental(gui, texture, color, 1, 0, 0);
                 break;
             case DOUBLE_FLAT:
-                renderAccidental(gui, texture, 0, -6, -3);
-                renderAccidental(gui, texture, 0, 5, 2);
+                renderAccidental(gui, texture, color, 0, -6, -3);
+                renderAccidental(gui, texture, color, 0, 5, 2);
                 break;
             case DOUBLE_SHARP:
-                renderAccidental(gui, texture, 2, -1, 0);
+                renderAccidental(gui, texture, color, 2, -1, 0);
                 break;
 
         }
     }
 
-    protected void renderAccidental(GuiGraphics gui, ResourceLocation texture, int index, int offsetX, int offsetY) {
+    protected void renderAccidental(GuiGraphics gui, Identifier texture, int color, int index, int offsetX, int offsetY) {
         final double textureMultiplier = noteButton.getWidth() * (
             // Handle sharp size
             (index == 1) ? SHARP_MULTIPLIER : 1
@@ -230,12 +222,13 @@ public class NoteButtonRenderer {
         final int spritePartWidth = textureWidth/3 + 1;
 
 
-        gui.blit(texture,
+        gui.blit(RenderPipelines.GUI_TEXTURED, texture,
             noteButton.getX() - 9 + offsetX, noteButton.getY() - 5 + offsetY,
             spritePartWidth * index, noteButton.isPlaying() ? (float)((textureHeight + 1) / 2) : 0,
             
             spritePartWidth - 1, textureHeight/2,
-            textureWidth, textureHeight
+            textureWidth, textureHeight,
+            color
         );
     }
 
@@ -268,9 +261,9 @@ public class NoteButtonRenderer {
     /**
      * Obtains a resource from this instrument's directory.
      * @param path The resource to obtain from this note's directory
-     * @see CommonUtil#getResourceFrom(ResourceLocation, String)
+     * @see CommonUtil#getResourceFrom(Identifier, String)
      */
-    protected ResourceLocation getResourceFromRoot(final String path) {
+    protected Identifier getResourceFromRoot(final String path) {
         return CommonUtil.getResourceFrom(rootLocation, path);
     }
 

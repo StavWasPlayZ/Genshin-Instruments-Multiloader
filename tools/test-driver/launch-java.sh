@@ -7,4 +7,6 @@ MF=$(printf '%s\n' "${CMD[@]}" | sed -n 's/^-Dfml.modFolders=//p')
 [ -n "$MF" ] && export MOD_CLASSES="$MF"
 cd "$WD"
 export PIPEWIRE_NODE=gi_test
+# OpenAL goes through the PulseAudio API, which ignores PIPEWIRE_NODE
+export PULSE_SINK=gi_test
 exec "${CMD[@]}" "$@" > "$LOG" 2>&1

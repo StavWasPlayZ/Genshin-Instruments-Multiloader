@@ -1,7 +1,7 @@
 package com.cstav.genshinstrument.sound.registrar;
 
 import com.cstav.genshinstrument.sound.registrar.impl.RegistrarParam;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.junit.jupiter.api.Test;
 
@@ -18,14 +18,14 @@ class NoteSoundRegistrarTest {
      * A registrar that records which sound events it was asked for, instead of registering them
      */
     private static class RecordingRegistrar extends NoteSoundRegistrar {
-        final List<ResourceLocation> requested = new ArrayList<>();
+        final List<Identifier> requested = new ArrayList<>();
 
-        RecordingRegistrar(ResourceLocation baseSoundLocation) {
+        RecordingRegistrar(Identifier baseSoundLocation) {
             super(baseSoundLocation);
         }
 
         @Override
-        protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, ResourceLocation soundLocation,
+        protected void setSoundField(Function<SoundEvent, SoundEvent> fieldConsumer, Identifier soundLocation,
                                      Map<RegistrarParam, Object> paramMap) {
             requested.add(soundLocation);
         }
@@ -34,10 +34,10 @@ class NoteSoundRegistrarTest {
 
     @Test
     void chainParamsApplyToTheirOwnNoteOnly() {
-        final ResourceLocation
-            base = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "chained"),
-            first = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "chained_first"),
-            second = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "chained_second");
+        final Identifier
+            base = Identifier.fromNamespaceAndPath("genshinstrument_test", "chained"),
+            first = Identifier.fromNamespaceAndPath("genshinstrument_test", "chained_first"),
+            second = Identifier.fromNamespaceAndPath("genshinstrument_test", "chained_second");
 
         final RecordingRegistrar registrar = new RecordingRegistrar(base);
 
@@ -53,7 +53,7 @@ class NoteSoundRegistrarTest {
 
     @Test
     void registrarParamsApplyToRegistrarNotes() {
-        final ResourceLocation base = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "stereo_registrar");
+        final Identifier base = Identifier.fromNamespaceAndPath("genshinstrument_test", "stereo_registrar");
         final RecordingRegistrar registrar = new RecordingRegistrar(base);
 
         registrar.stereo().registerNote();

@@ -16,12 +16,12 @@ import com.cstav.genshinstrument.sound.NoteSound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class VintageLyreScreen extends GridInstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("vintage_lyre");
+    public static final Identifier INSTRUMENT_ID = GInstrumentMod.loc("vintage_lyre");
     public static final String[] NOTE_LAYOUT = new String[] {
         "C", "Db", "Eb", "F", "G", "Ab", "Bb",
         "C", "D", "Eb", "F", "G", "A", "Bb",

@@ -1,5 +1,5 @@
 {
-    "genshinstrument.keymaps": "כלי נגינה",
+    "key.category.genshinstrument.keymaps": "כלי נגינה",
     "genshinstrument.keymaps.transpose_down_modifier": "המנך גובה צליל",
     "genshinstrument.keymaps.transpose_up_modifier": "הגבהה גובה צליל",
 

@@ -10,7 +10,7 @@ import com.cstav.genshinstrument.mixin.util.MixinConstants;
 import com.cstav.genshinstrument.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import dev.architectury.impl.NetworkAggregator.BufCustomPacketPayload;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
@@ -18,8 +18,6 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
@@ -28,16 +26,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
@@ -55,7 +55,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Mock players are real {@link ServerPlayer}s on an in-memory connection.
  */
 @SuppressWarnings("unused")
-public class InstrumentOpenStateTests implements FabricGameTest {
+public class InstrumentOpenStateTests {
 
     /** "tracker->target" pairs seen by {@link StartTrackingEntityEvent} */
     private static final Set<String> TRACKING_PAIRS = ConcurrentHashMap.newKeySet();
@@ -110,7 +110,7 @@ public class InstrumentOpenStateTests implements FabricGameTest {
 
     private static void moveTo(final GameTestHelper helper, final ServerPlayer player, final double x, final double z) {
         final Vec3 pos = helper.absoluteVec(new Vec3(x, 2, z));
-        player.teleportTo(helper.getLevel(), pos.x, pos.y, pos.z, 0, 0);
+        player.teleportTo(helper.getLevel(), pos.x, pos.y, pos.z, Set.of(), 0, 0, true);
     }
 
     private static void openItem(final ServerPlayer player, final Item item, final InteractionHand hand) {
@@ -144,9 +144,9 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         player.connection.onDisconnect(new DisconnectionDetails(Component.literal("gametest done")));
     }
 
-    private static void check(final boolean condition, final String message) {
+    private static void check(final GameTestHelper helper, final boolean condition, final String message) {
         if (!condition) {
-            throw new GameTestAssertException(message);
+            throw helper.assertionException(Component.literal(message));
         }
     }
 
@@ -213,7 +213,7 @@ public class InstrumentOpenStateTests implements FabricGameTest {
      */
     private static boolean isOpenNotify(final Packet<?> packet, final UUID subject, final boolean isOpen) {
         // GI's channel id scheme: <namespace>:<packet class simple name, lowercased>
-        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath("genshinstrument", "notifyinstrumentopenpacket");
+        final Identifier id = Identifier.fromNamespaceAndPath("genshinstrument", "notifyinstrumentopenpacket");
         // Architectury sends payloads already encoded, in its own wrapper
         if (!(packet instanceof ClientboundCustomPayloadPacket(BufCustomPacketPayload payload)) || !payload.type().id().equals(id))
             return false;
@@ -237,66 +237,66 @@ public class InstrumentOpenStateTests implements FabricGameTest {
     //#endregion
 
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void itemOpenSetsState(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.MAIN_HAND);
 
-        check(InstrumentEntityData.isOpen(player), "lyre not open after use");
-        check(InstrumentEntityData.isItem(player), "lyre not recorded as an item");
-        check(InstrumentEntityData.getHand(player) == InteractionHand.MAIN_HAND, "wrong hand");
+        check(helper, InstrumentEntityData.isOpen(player), "lyre not open after use");
+        check(helper, InstrumentEntityData.isItem(player), "lyre not recorded as an item");
+        check(helper, InstrumentEntityData.getHand(player) == InteractionHand.MAIN_HAND, "wrong hand");
 
         logout(player);
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void itemStaysOpenWhileHeld(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.FLORAL_ZITHER.get(), InteractionHand.MAIN_HAND);
 
         helper.runAfterDelay(20, () -> {
-            check(InstrumentEntityData.isOpen(player), "zither closed while still held");
+            check(helper, InstrumentEntityData.isOpen(player), "zither closed while still held");
             logout(player);
             helper.succeed();
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void itemClosesWhenRemovedFromHand(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.GLORIOUS_DRUM.get(), InteractionHand.MAIN_HAND);
-        check(InstrumentEntityData.isOpen(player), "drum not open after use");
+        check(helper, InstrumentEntityData.isOpen(player), "drum not open after use");
 
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
         helper.succeedWhen(() -> {
-            check(!InstrumentEntityData.isOpen(player), "drum still open after leaving the hand");
+            check(helper, !InstrumentEntityData.isOpen(player), "drum still open after leaving the hand");
             logout(player);
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void offhandItemTracksOffhand(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.UKULELE.get(), InteractionHand.OFF_HAND);
-        check(InstrumentEntityData.getHand(player) == InteractionHand.OFF_HAND, "wrong hand");
+        check(helper, InstrumentEntityData.getHand(player) == InteractionHand.OFF_HAND, "wrong hand");
 
         // Emptying the other hand must not close it
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.runAfterDelay(5, () -> {
-            check(InstrumentEntityData.isOpen(player), "closed by emptying the main hand");
+            check(helper, InstrumentEntityData.isOpen(player), "closed by emptying the main hand");
 
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             helper.runAfterDelay(5, () -> {
-                check(!InstrumentEntityData.isOpen(player), "still open after the off hand was emptied");
+                check(helper, !InstrumentEntityData.isOpen(player), "still open after the off hand was emptied");
                 logout(player);
                 helper.succeed();
             });
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blockInstrumentClosesWhenTooFar(final GameTestHelper helper) {
         // GI has no block instruments of its own (EMI does), so open one at a bare position:
         // the distance check only reads the stored position.
@@ -304,41 +304,41 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         final ServerPlayer player = player(helper, 1.5, 4.5); // ~3 blocks from the block's centre
 
         InstrumentPacketUtil.sendOpenPacket(player, (p) -> {}, blockPos);
-        check(InstrumentEntityData.isOpen(player) && !InstrumentEntityData.isItem(player),
+        check(helper, InstrumentEntityData.isOpen(player) && !InstrumentEntityData.isItem(player),
             "block instrument not open");
-        check(blockPos.equals(InstrumentEntityData.getBlockPos(player)), "wrong block position stored");
+        check(helper, blockPos.equals(InstrumentEntityData.getBlockPos(player)), "wrong block position stored");
 
         helper.runAfterDelay(5, () -> {
-            check(InstrumentEntityData.isOpen(player), "closed within 6 blocks");
+            check(helper, InstrumentEntityData.isOpen(player), "closed within 6 blocks");
 
             moveTo(helper, player, 1.5, 8.5); // 7 blocks away
             helper.runAfterDelay(5, () -> {
-                check(!InstrumentEntityData.isOpen(player), "still open 7 blocks away");
+                check(helper, !InstrumentEntityData.isOpen(player), "still open 7 blocks away");
                 logout(player);
                 helper.succeed();
             });
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void closesOnLogout(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.NIGHTWIND_HORN.get(), InteractionHand.MAIN_HAND);
-        check(InstrumentEntityData.isOpen(player), "horn not open after use");
+        check(helper, InstrumentEntityData.isOpen(player), "horn not open after use");
 
         logout(player);
-        check(!InstrumentEntityData.isOpen(player), "still open after logout");
+        check(helper, !InstrumentEntityData.isOpen(player), "still open after logout");
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void logoutNotifiesOthersBeforeRemoval(final GameTestHelper helper) {
         final ServerPlayer a = player(helper, 1, 1);
         final ServerPlayer b = player(helper, 2, 2);
         openItem(a, GIItems.NIGHTWIND_HORN.get(), InteractionHand.MAIN_HAND);
 
         helper.succeedWhen(() -> {
-            check(TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
+            check(helper, TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
             drainSentPackets(b);
             logout(a);
 
@@ -346,27 +346,27 @@ public class InstrumentOpenStateTests implements FabricGameTest {
             final List<Packet<?>> packets = drainSentPackets(b);
             final int closed = indexOfOpenNotify(packets, a.getUUID(), false);
             final int removed = indexOfRemoval(packets, a.getId());
-            check(closed != -1, "B was not told A's instrument closed");
-            check(removed != -1, "B was not told to remove A");
-            check(closed < removed, "B was told A's instrument closed only after removing A");
+            check(helper, closed != -1, "B was not told A's instrument closed");
+            check(helper, removed != -1, "B was not told to remove A");
+            check(helper, closed < removed, "B was told A's instrument closed only after removing A");
             logout(b);
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void startTrackingEventFires(final GameTestHelper helper) {
         final ServerPlayer a = player(helper, 1, 1);
         final ServerPlayer b = player(helper, 2, 2);
 
         helper.succeedWhen(() -> {
-            check(TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
-            check(TRACKING_PAIRS.contains(a.getUUID() + "->" + b.getUUID()), "A never started tracking B");
+            check(helper, TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
+            check(helper, TRACKING_PAIRS.contains(a.getUUID() + "->" + b.getUUID()), "A never started tracking B");
             logout(a);
             logout(b);
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void startTrackingPushesOpenState(final GameTestHelper helper) {
         final ServerPlayer a = player(helper, 1, 1);
         openItem(a, GIItems.VINTAGE_LYRE.get(), InteractionHand.MAIN_HAND);
@@ -376,21 +376,21 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         final ServerPlayer b = player(helper, 2, 2);
 
         helper.succeedWhen(() -> {
-            check(TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
-            check(receivedOpenNotify(b, a.getUUID()), "B was not told A's instrument is open");
+            check(helper, TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
+            check(helper, receivedOpenNotify(b, a.getUUID()), "B was not told A's instrument is open");
             logout(a);
             logout(b);
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void startTrackingSkipsClosedPlayers(final GameTestHelper helper) {
         final ServerPlayer a = player(helper, 1, 1);
         final ServerPlayer b = player(helper, 2, 2);
 
         helper.succeedWhen(() -> {
-            check(TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
-            check(!receivedOpenNotify(b, a.getUUID()), "B was told closed A is open");
+            check(helper, TRACKING_PAIRS.contains(b.getUUID() + "->" + a.getUUID()), "B never started tracking A");
+            check(helper, !receivedOpenNotify(b, a.getUUID()), "B was told closed A is open");
             logout(a);
             logout(b);
         });
@@ -399,14 +399,14 @@ public class InstrumentOpenStateTests implements FabricGameTest {
 
     //#region Removing a block instrument
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blockRemovalSkipsOfflinePastUsers(final GameTestHelper helper) {
         final BlockPos blockPos = placeBlockInstrument(helper, new BlockPos(1, 2, 1));
         final ServerPlayer past = player(helper, 2.5, 2.5);
         final ServerPlayer online = player(helper, 3.5, 3.5);
 
         openBlock(helper, past, blockPos);
-        check(InstrumentEntityData.isOpen(past), "block instrument not open after use");
+        check(helper, InstrumentEntityData.isOpen(past), "block instrument not open after use");
         logout(past);
 
         // Used to throw: the block entity still lists the offline player
@@ -416,21 +416,21 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blockRemovalClosesCurrentUser(final GameTestHelper helper) {
         final BlockPos blockPos = placeBlockInstrument(helper, new BlockPos(1, 2, 1));
         final ServerPlayer user = player(helper, 2.5, 2.5);
         final ServerPlayer observer = player(helper, 3.5, 3.5);
 
         openBlock(helper, user, blockPos);
-        check(InstrumentEntityData.isOpen(user) && !InstrumentEntityData.isItem(user), "block instrument not open after use");
+        check(helper, InstrumentEntityData.isOpen(user) && !InstrumentEntityData.isItem(user), "block instrument not open after use");
         drainSentPackets(observer);
 
         helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
 
-        check(!InstrumentEntityData.isOpen(user), "still open after the block was removed");
-        check(blockClosesOf(user, blockPos) == 1, "close event not fired exactly once");
-        check(countClosedNotifies(drainSentPackets(observer), user.getUUID()) == 1,
+        check(helper, !InstrumentEntityData.isOpen(user), "still open after the block was removed");
+        check(helper, blockClosesOf(user, blockPos) == 1, "close event not fired exactly once");
+        check(helper, countClosedNotifies(drainSentPackets(observer), user.getUUID()) == 1,
             "observer not told exactly once that the instrument closed");
 
         logout(user);
@@ -438,7 +438,7 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blockRemovalKeepsPastUserOnAnotherInstrument(final GameTestHelper helper) {
         final BlockPos blockPos = placeBlockInstrument(helper, new BlockPos(1, 2, 1));
         final ServerPlayer player = player(helper, 2.5, 2.5);
@@ -448,15 +448,15 @@ public class InstrumentOpenStateTests implements FabricGameTest {
 
         helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
 
-        check(InstrumentEntityData.isOpen(player) && InstrumentEntityData.isItem(player),
+        check(helper, InstrumentEntityData.isOpen(player) && InstrumentEntityData.isItem(player),
             "item instrument closed by removing a block instrument opened before it");
-        check(blockClosesOf(player, blockPos) == 0, "close event fired for a block not in use");
+        check(helper, blockClosesOf(player, blockPos) == 0, "close event fired for a block not in use");
 
         logout(player);
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blockStateChangeKeepsUserOpen(final GameTestHelper helper) {
         final BlockPos blockPos = placeBlockInstrument(helper, new BlockPos(1, 2, 1));
         final ServerPlayer player = player(helper, 2.5, 2.5);
@@ -465,22 +465,24 @@ public class InstrumentOpenStateTests implements FabricGameTest {
         helper.setBlock(new BlockPos(1, 2, 1),
             GameTestContent.TEST_INSTRUMENT.defaultBlockState().setValue(TestInstrumentBlock.POWERED, true));
 
-        check(InstrumentEntityData.isOpen(player), "closed by a state change of the same block");
+        check(helper, InstrumentEntityData.isOpen(player), "closed by a state change of the same block");
 
         logout(player);
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void savedDataIsACopy(final GameTestHelper helper) {
         final ServerPlayer player = player(helper, 1, 1);
         openItem(player, GIItems.WINDSONG_LYRE.get(), InteractionHand.MAIN_HAND);
 
-        final CompoundTag saved = player.saveWithoutId(new CompoundTag()).getCompound(MixinConstants.ROOT_CAP);
+        final TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        player.saveWithoutId(output);
+        final CompoundTag saved = output.buildResult().getCompoundOrEmpty(MixinConstants.ROOT_CAP);
         final CompoundTag snapshot = saved.copy();
         InstrumentPacketUtil.setInstrumentClosed(player);
 
-        check(saved.equals(snapshot), "closing the instrument changed already saved data");
+        check(helper, saved.equals(snapshot), "closing the instrument changed already saved data");
 
         logout(player);
         helper.succeed();

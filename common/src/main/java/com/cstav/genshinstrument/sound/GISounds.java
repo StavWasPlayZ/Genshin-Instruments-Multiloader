@@ -4,7 +4,7 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.registrar.HeldNoteSoundRegistrar;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 
 public class GISounds {
@@ -65,20 +65,20 @@ public class GISounds {
     /**
      * Shorthand for {@code GInstrumentMod.loc(name)}
      */
-    private static ResourceLocation loc(final String name) {
+    private static Identifier loc(final String name) {
         return GInstrumentMod.loc(name);
     }
 
     /**
      * Shorthand for {@code new NoteSoundRegistrar(instrumentId)}
      */
-    private static NoteSoundRegistrar nsr(ResourceLocation instrumentId) {
+    private static NoteSoundRegistrar nsr(Identifier instrumentId) {
         return new NoteSoundRegistrar(instrumentId);
     }
     /**
      * Shorthand for {@code new HeldNoteSoundRegistrar(soundRegistrar, instrumentId)}
      */
-    private static HeldNoteSoundRegistrar hnsr(ResourceLocation instrumentId) {
+    private static HeldNoteSoundRegistrar hnsr(Identifier instrumentId) {
         return new HeldNoteSoundRegistrar(instrumentId);
     }
 

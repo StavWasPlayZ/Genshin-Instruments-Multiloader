@@ -8,7 +8,7 @@ import dev.architectury.utils.Env;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -83,11 +83,11 @@ public class ModPacketHandler {
      * @throws IllegalArgumentException If the packet is not one of this handler's.
      * Its receiver would be registered elsewhere, if anywhere, so sending it here would silently drop it.
      */
-    public ResourceLocation id(final Class<? extends IModPacket> packetType) {
+    public Identifier id(final Class<? extends IModPacket> packetType) {
         if (!s2cPackets.contains(packetType) && !c2sPackets.contains(packetType))
             throw new IllegalArgumentException(packetType.getName() + " is not a packet of " + namespace);
 
-        return ResourceLocation.fromNamespaceAndPath(namespace, packetType.getSimpleName().toLowerCase(Locale.ENGLISH));
+        return Identifier.fromNamespaceAndPath(namespace, packetType.getSimpleName().toLowerCase(Locale.ENGLISH));
     }
 
     /**

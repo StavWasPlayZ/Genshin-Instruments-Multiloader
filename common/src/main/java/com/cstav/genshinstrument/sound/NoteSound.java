@@ -12,7 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -41,7 +41,7 @@ public class NoteSound {
 
 
     public final int index;
-    public final ResourceLocation baseSoundLocation;
+    public final Identifier baseSoundLocation;
 
     public SoundEvent mono;
     public SoundEvent stereo;
@@ -51,7 +51,7 @@ public class NoteSound {
      * @apiNote Please use {@link NoteSoundRegistrar}!
      */
     @Internal
-    public NoteSound(int index, ResourceLocation baseSoundLocation) {
+    public NoteSound(int index, Identifier baseSoundLocation) {
         this.index = index;
         this.baseSoundLocation = baseSoundLocation;
     }
@@ -205,14 +205,14 @@ public class NoteSound {
 
 
     public void writeToNetwork(final FriendlyByteBuf buf) {
-        buf.writeResourceLocation(baseSoundLocation);
+        buf.writeIdentifier(baseSoundLocation);
         buf.writeInt(index);
     }
     /**
      * @throws IgnoredPacketException If no such sound is registered
      */
     public static NoteSound readFromNetwork(final FriendlyByteBuf buf) {
-        final ResourceLocation location = buf.readResourceLocation();
+        final Identifier location = buf.readIdentifier();
         final int index = buf.readInt();
 
         final NoteSound[] sounds = NoteSoundRegistrar.getSounds(location);

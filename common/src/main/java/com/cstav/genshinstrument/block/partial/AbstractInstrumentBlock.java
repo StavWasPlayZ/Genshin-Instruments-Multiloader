@@ -37,7 +37,7 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
                                                         @NotNull BlockPos pPos,
                                                         @NotNull Player pPlayer,
                                                         @NotNull BlockHitResult pHitResult) {
-        if (pLevel.isClientSide)
+        if (pLevel.isClientSide())
             return InteractionResult.CONSUME;
 
 
@@ -51,20 +51,13 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
     }
 
 
-    @Override
-    protected void onRemove(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull BlockState pNewState, boolean pMovedByPiston) {
-        if (!pLevel.isClientSide && !pState.is(pNewState.getBlock())) {
-            closeForPlayersUsing(pLevel, pPos);
-        }
-
-        super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
-    }
-
     /**
      * Closes this instrument for every player in {@code level} who currently has the
-     * block at {@code pos} open
+     * block at {@code pos} open.
+     *
+     * @apiNote Called by {@link InstrumentBlockEntity#preRemoveSideEffects} when the block is replaced by another.
      */
-    private static void closeForPlayersUsing(final Level level, final BlockPos pos) {
+    static void closeForPlayersUsing(final Level level, final BlockPos pos) {
         for (final Player player : level.players()) {
             if (InstrumentEntityData.isOpen(player)
                 && !InstrumentEntityData.isItem(player)

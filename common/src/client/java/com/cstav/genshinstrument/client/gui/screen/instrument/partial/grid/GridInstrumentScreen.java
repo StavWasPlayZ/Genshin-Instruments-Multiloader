@@ -4,18 +4,16 @@ import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Transposition;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.grid.NoteGridButton;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.label.NoteLabelSupplier;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.InstrumentOptionsScreen;
 import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
-import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.registrar.NoteSoundRegistrar;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 
 @Environment(EnvType.CLIENT)
@@ -29,7 +27,7 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     /**
      * @param instrumentId The ID of this instrument
      */
-    protected GridInstrumentScreen(final ResourceLocation instrumentId) {
+    protected GridInstrumentScreen(final Identifier instrumentId) {
         super(instrumentId);
     }
 
@@ -40,16 +38,6 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     public int rows() {
         return DEF_ROWS;
     }
-
-    /**
-     * Fills the note grid with the {@link #getInitSounds() initial sounds}.
-     * Override to use {@link NoteFactory#grid} or {@link NoteFactory#heldGrid} directly.
-     */
-    @Override
-    protected void addNotes(final NoteFactory notes) {
-        notes.grid(getInitSounds());
-    }
-
 
     /**
      * <p>
@@ -125,61 +113,4 @@ public abstract class GridInstrumentScreen extends InstrumentScreen {
     protected InstrumentMidiReceiver createMidiReceiver() {
         return ((rows() != 7) || isSSTI()) ? null : new GridInstrumentMidiReceiver(this);
     }
-    
-
-
-    //#region Deprecated
-
-    /**
-     * @deprecated Pass the instrument ID to {@link #GridInstrumentScreen(ResourceLocation)}
-     * instead of overriding {@link #getInstrumentId()}
-     */
-    @Deprecated
-    public GridInstrumentScreen() {}
-
-    /**
-     * @deprecated Override {@link #addNotes(NoteFactory)} and pass the sounds to {@link NoteFactory#grid}
-     */
-    @Deprecated
-    @SuppressWarnings("DeprecatedIsStillUsed")
-    public NoteSound[] getInitSounds() {
-        throw new IllegalStateException(getClass().getName() + " must override addNotes");
-    }
-
-    /**
-     * @deprecated Use {@link NoteGrid#setNoteSounds(NoteSound[])} of {@link #noteGrid}
-     */
-    @Deprecated
-    @Override
-    @SuppressWarnings("deprecation")
-    public void setNoteSounds(NoteSound[] sounds) {
-        noteGrid.setNoteSounds(sounds);
-    }
-
-    /**
-     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
-     * with the {@link NoteGrid#getFlippedColumn(int) flipped} column
-     */
-    @Deprecated
-    public NoteButton getNoteButton(final NoteGridButtonIdentifier noteIdentifier) throws IndexOutOfBoundsException {
-        return noteGrid.getNoteButton(noteIdentifier.row, noteGrid.getFlippedColumn(noteIdentifier.column));
-    }
-
-    /**
-     * @deprecated Use {@link NoteGrid#getNoteButton(int, int)} of {@link #noteGrid}
-     */
-    @Deprecated
-    public NoteButton getNoteButton(final int row, final int column) throws IndexOutOfBoundsException {
-        return noteGrid.getNoteButton(row, column);
-    }
-
-    /**
-     * @deprecated Use {@link NoteGrid#getNoteButtonByMIDINote(int)} of {@link #noteGrid}
-     */
-    @Deprecated
-    public NoteButton getNoteButtonByMIDINote(final int note) {
-        return noteGrid.getNoteButtonByMIDINote(note);
-    }
-
-    //#endregion
 }

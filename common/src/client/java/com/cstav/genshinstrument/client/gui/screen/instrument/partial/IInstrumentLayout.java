@@ -19,6 +19,7 @@ public interface IInstrumentLayout {
 
     /**
      * Renders behind the notes, while {@link ModClientConfigs#RENDER_BACKGROUND} is enabled
+     * @param color The ARGB tint to draw the background in
      */
-    default void renderBackground(InstrumentScreen screen, GuiGraphics gui) {}
+    default void renderBackground(InstrumentScreen screen, GuiGraphics gui, int color) {}
 }

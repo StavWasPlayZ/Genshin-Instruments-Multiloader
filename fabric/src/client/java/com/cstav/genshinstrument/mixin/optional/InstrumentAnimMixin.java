@@ -1,57 +1,34 @@
 package com.cstav.genshinstrument.mixin.optional;
 
-import org.spongepowered.asm.mixin.Final;
+import com.cstav.genshinstrument.event.PosePlayerArmEvent;
+import com.cstav.genshinstrument.event.PosePlayerArmEvent.HandType;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.cstav.genshinstrument.event.PosePlayerArmEvent;
-import com.cstav.genshinstrument.event.PosePlayerArmEvent.HandType;
-import com.cstav.genshinstrument.event.PosePlayerArmEvent.PosePlayerArmEventArgs;
-
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-
 @Mixin(HumanoidModel.class)
 public abstract class InstrumentAnimMixin {
 
-	@Final
-	@Shadow
-	public ModelPart rightArm;
-	@Final
-	@Shadow
-	public ModelPart leftArm;
-
 	@Unique
-	@SuppressWarnings("unchecked")
-	public HumanoidModel<Player> self() {
-		return(HumanoidModel<Player>) ((Object)this);
+	private HumanoidModel<?> genshinstrument$self() {
+		return (HumanoidModel<?>) (Object) this;
 	}
 
 
 	@Inject(at = @At("HEAD"), method = "poseLeftArm", cancellable = true)
-	private void injectLeftArmPose(LivingEntity entity, CallbackInfo info) {
-		if (!(entity instanceof Player player))
-            return;
-
-		final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(player, self(), HandType.LEFT, leftArm);
-		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse()) {
+	private void injectLeftArmPose(final HumanoidRenderState renderState, final CallbackInfo info) {
+		if (PosePlayerArmEvent.fire(genshinstrument$self(), renderState, HandType.LEFT)) {
 			info.cancel();
 		}
 	}
 
 	@Inject(at = @At("HEAD"), method = "poseRightArm", cancellable = true)
-	private void injectRightArmPose(LivingEntity entity, CallbackInfo info) {
-		if (!(entity instanceof Player player))
-            return;
-
-		final PosePlayerArmEventArgs args = new PosePlayerArmEventArgs(player, self(), HandType.RIGHT, rightArm);
-		if (PosePlayerArmEvent.EVENT.invoker().onPosePlayerArm(args).isFalse()) {
+	private void injectRightArmPose(final HumanoidRenderState renderState, final CallbackInfo info) {
+		if (PosePlayerArmEvent.fire(genshinstrument$self(), renderState, HandType.RIGHT)) {
 			info.cancel();
 		}
 	}

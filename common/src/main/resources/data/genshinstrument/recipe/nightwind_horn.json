@@ -2,15 +2,9 @@
     "type": "minecraft:crafting_shaped",
 
     "key": {
-        "#": {
-            "item": "minecraft:light_blue_dye"
-        },
-        "X": {
-            "item": "minecraft:gold_ingot"
-        },
-        "Q": {
-            "item": "minecraft:quartz"
-        }
+        "#": "minecraft:light_blue_dye",
+        "X": "minecraft:gold_ingot",
+        "Q": "minecraft:quartz"
     },
 
     "pattern": [

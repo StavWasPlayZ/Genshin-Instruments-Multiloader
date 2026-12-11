@@ -4,13 +4,12 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.util.ClientUtil;
-import com.mojang.blaze3d.shaders.BlendMode;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 import java.awt.*;
@@ -67,61 +66,56 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
-        // Render the base instrument screen
-        instrumentScreen.ifPresent((screen) -> {
-            screen.render(gui, Integer.MAX_VALUE, Integer.MAX_VALUE, pPartialTick);
-            // Push the options screen infront
-            gui.pose().translate(0, 0, 1);
-        });
-
         super.render(gui, pMouseX, pMouseY, pPartialTick);
 
         gui.drawCenteredString(font, title, width/2, 15, Color.WHITE.getRGB());
     }
 
     /**
-     * The blur passes are meant to replace the main target, but {@link BlendMode} skips turning blending
-     * off when it thinks it already did, and drawing the instrument beneath leaves it on (vanilla's tinted
-     * blits do). Blending then multiplies the colour by the target's alpha on every pass, so the
-     * instrument's translucent clefs and staff lines turn black.
+     * Draws the base instrument screen beneath this one, then blurs it
      */
     @Override
-    protected void renderBlurredBackground(float pPartialTick) {
-        RenderSystem.disableBlend();
-        super.renderBlurredBackground(pPartialTick);
+    public void renderBackground(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
+        instrumentScreen.ifPresent((screen) -> {
+            screen.render(gui, Integer.MAX_VALUE, Integer.MAX_VALUE, pPartialTick);
+            // The blur and the menu background apply to what came before their stratum
+            gui.nextStratum();
+        });
+
+        super.renderBackground(gui, pMouseX, pMouseY, pPartialTick);
     }
 
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+    public boolean keyPressed(@NotNull KeyEvent event) {
         // Pass keys to the instrument screen if they are consumed
         instrumentScreen.ifPresent((screen) -> {
-            if (screen.isKeyConsumed(pKeyCode, pScanCode)) {
-                screen.keyPressed(pKeyCode, pScanCode, pModifiers);
+            if (screen.isKeyConsumed(event)) {
+                screen.keyPressed(event);
             }
         });
 
-        return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        return super.keyPressed(event);
     }
     @Override
-    public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
+    public boolean keyReleased(@NotNull KeyEvent event) {
         instrumentScreen.ifPresent((screen) -> {
-            if (screen.isKeyConsumed(pKeyCode, pScanCode)) {
-                screen.keyReleased(pKeyCode, pScanCode, pModifiers);
+            if (screen.isKeyConsumed(event)) {
+                screen.keyReleased(event);
             }
         });
 
-        return super.keyReleased(pKeyCode, pScanCode, pModifiers);
+        return super.keyReleased(event);
     }
 
     // Also resizing
     @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         instrumentScreen.ifPresent((screen) ->
-            screen.resize(minecraft, width, height)
+            screen.resize(width, height)
         );
             
-        super.resize(minecraft, width, height);
+        super.resize(width, height);
     }
 
 

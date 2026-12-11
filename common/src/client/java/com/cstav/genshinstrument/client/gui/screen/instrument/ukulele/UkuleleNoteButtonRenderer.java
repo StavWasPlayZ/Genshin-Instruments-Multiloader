@@ -5,20 +5,21 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteB
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteButtonRenderer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 
 @Environment(EnvType.CLIENT)
 public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
-    protected final ResourceLocation
+    protected final Identifier
         topColumnNotePressedLocation,
         topColumnNoteReleasedLocation,
         topColumnNoteHoverLocation
     ;
 
-    public UkuleleNoteButtonRenderer(NoteButton noteButton, Supplier<ResourceLocation> labelTextureProvider) {
+    public UkuleleNoteButtonRenderer(NoteButton noteButton, Supplier<Identifier> labelTextureProvider) {
         super(noteButton, labelTextureProvider);
 
         topColumnNotePressedLocation = getResourceFromRoot("note/top_pressed.png");
@@ -33,19 +34,19 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
 
 
     @Override
-    protected ResourceLocation getNoteReleasedLocation() {
+    protected Identifier getNoteReleasedLocation() {
         return getTopColumnOverride(topColumnNoteReleasedLocation, super.getNoteReleasedLocation());
     }
     @Override
-    protected ResourceLocation getNotePressedLocation() {
+    protected Identifier getNotePressedLocation() {
         return getTopColumnOverride(topColumnNotePressedLocation, super.getNotePressedLocation());
     }
     @Override
-    protected ResourceLocation getNoteHoverLocation() {
+    protected Identifier getNoteHoverLocation() {
         return getTopColumnOverride(topColumnNoteHoverLocation, super.getNoteHoverLocation());
     }
 
-    private ResourceLocation getTopColumnOverride(final ResourceLocation newLocation, final ResourceLocation superLocation) {
+    private Identifier getTopColumnOverride(final Identifier newLocation, final Identifier superLocation) {
         if (getButton().ukuleleScreen().isTopRegular())
             return superLocation;
 
@@ -74,11 +75,11 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
 
         final float scaleMultiplier = noteButton.getWidth() / ((float)noteButton.instrumentScreen.getNoteSize()/2);
 
-        gui.pose().pushPose();
-        gui.pose().scale(scaleMultiplier, scaleMultiplier, scaleMultiplier);
+        gui.pose().pushMatrix();
+        gui.pose().scale(scaleMultiplier, scaleMultiplier);
 
         gui.drawCenteredString(
-            MINECRAFT.font, getButton().getChordNameOfRow(),
+            Minecraft.getInstance().font, getButton().getChordNameOfRow(),
             (int)((noteX + noteWidth/2f) / scaleMultiplier),
             (int)((noteY + noteHeight/4f + 2) / scaleMultiplier),
 
@@ -88,6 +89,6 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
             ).getRGB()
         );
 
-        gui.pose().popPose();
+        gui.pose().popMatrix();
     }
 }

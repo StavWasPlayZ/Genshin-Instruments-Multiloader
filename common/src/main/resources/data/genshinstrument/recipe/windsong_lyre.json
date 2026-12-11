@@ -2,12 +2,8 @@
     "type": "minecraft:crafting_shaped",
 
     "key": {
-        "#": {
-            "item": "minecraft:oak_planks"
-        },
-        "X": {
-            "item": "minecraft:string"
-        }
+        "#": "minecraft:oak_planks",
+        "X": "minecraft:string"
     },
 
     "pattern": [

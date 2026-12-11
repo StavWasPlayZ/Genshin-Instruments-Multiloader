@@ -8,7 +8,7 @@ import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.InitiatorID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -54,7 +54,7 @@ public abstract class ClientBridge {
     /**
      * @see OpenInstrumentPacket
      */
-    public abstract void openInstrumentScreen(ResourceLocation instrumentId);
+    public abstract void openInstrumentScreen(Identifier instrumentId);
 
 
     public abstract SoundEvent getByPreference(NoteSound sound, double playDistSqr);
@@ -62,7 +62,7 @@ public abstract class ClientBridge {
     public abstract void playLocally(NoteSound sound, float pitch, float volume, BlockPos pos, double playDistSqr);
 
     public abstract void startPlaying(HeldNoteSound sound, int notePitch, float volume, Entity initiator, BlockPos pos,
-                                      InitiatorID initiatorId, ResourceLocation instrumentId);
+                                      InitiatorID initiatorId, Identifier instrumentId);
     public abstract void playFromServer(HeldNoteSound sound, Optional<Integer> initiatorId, Optional<InitiatorID> oInitiatorId,
                                         NoteSoundMetadata meta, HeldSoundPhase phase);
 

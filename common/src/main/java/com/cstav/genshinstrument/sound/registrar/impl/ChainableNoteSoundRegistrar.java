@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.sound.registrar.impl;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +14,7 @@ import java.util.function.IntFunction;
  * @param <R> The registrar type
  */
 public abstract class ChainableNoteSoundRegistrar<T, R extends AbstractNoteSoundRegistrar<T, R>> extends AbstractNoteSoundRegistrar<T, R> {
-    public ChainableNoteSoundRegistrar(ResourceLocation baseSoundLocation) {
+    public ChainableNoteSoundRegistrar(Identifier baseSoundLocation) {
         super(baseSoundLocation);
     }
 

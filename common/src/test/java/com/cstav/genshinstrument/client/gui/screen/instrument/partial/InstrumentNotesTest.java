@@ -9,19 +9,47 @@ import com.cstav.genshinstrument.networking.buttonidentifier.NoteButtonIdentifie
 import com.cstav.genshinstrument.networking.buttonidentifier.NoteGridButtonIdentifier;
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import sun.misc.Unsafe;
 
+import java.lang.reflect.Field;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class InstrumentNotesTest {
-    private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("genshinstrument_test", "instrument_notes");
+    private static final Identifier LOCATION = Identifier.fromNamespaceAndPath("genshinstrument_test", "instrument_notes");
 
     private static final NoteSound[] SOUNDS = sounds(0, 4), OTHER_SOUNDS = sounds(10, 4);
     private static final HeldNoteSound[] HELD_SOUNDS = heldSounds(20, 2), OTHER_HELD_SOUNDS = heldSounds(30, 2);
+
+
+    /**
+     * Screens read {@link Minecraft#getInstance()}'s font on construction.
+     * An empty, never-initialised instance is enough for that.
+     */
+    @BeforeAll
+    static void installBlankMinecraft() throws ReflectiveOperationException {
+        final Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
+        unsafeField.setAccessible(true);
+        setMinecraft(((Unsafe) unsafeField.get(null)).allocateInstance(Minecraft.class));
+    }
+
+    @AfterAll
+    static void removeBlankMinecraft() throws ReflectiveOperationException {
+        setMinecraft(null);
+    }
+
+    private static void setMinecraft(final Object minecraft) throws ReflectiveOperationException {
+        final Field instance = Minecraft.class.getDeclaredField("instance");
+        instance.setAccessible(true);
+        instance.set(null, minecraft);
+    }
 
 
     @Test

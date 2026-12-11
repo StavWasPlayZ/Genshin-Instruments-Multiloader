@@ -9,11 +9,11 @@ import com.cstav.genshinstrument.client.midi.InstrumentMidiReceiver;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
-    public static final ResourceLocation INSTRUMENT_ID = GInstrumentMod.loc("glorious_drum");
+    public static final Identifier INSTRUMENT_ID = GInstrumentMod.loc("glorious_drum");
     public static final String[] NOTE_LAYOUT = {"D", "G"};
 
     public AratakisGreatAndGloriousDrumScreen() {

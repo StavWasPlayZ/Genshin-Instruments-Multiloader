@@ -27,7 +27,12 @@ public enum ProtocolPayload implements CustomPacketPayload {
 
     static void register(final RegisterPayloadHandlersEvent event) {
         event.registrar(GIPacketHandler.PROTOCOL_VERSION)
-            .playBidirectional(TYPE, StreamCodec.unit(INSTANCE), (payload, context) -> {});
+            .playBidirectional(
+                TYPE,
+                StreamCodec.unit(INSTANCE),
+                (payload, context) -> {},
+                (payload, context) -> {}
+            );
     }
 
 }
