@@ -3,11 +3,8 @@ package com.cstav.genshinstrument.util;
 import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.platform.Services;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,40 +22,12 @@ public final class InstrumentEntityData {
      */
     public static final Identifier ATTACHMENT_ID = GInstrumentMod.loc("instrument_caps");
 
-    /**
-     * Keys of the untyped tag GI stored before 5.2.
-     * @deprecated The open state is now an {@link InstrumentOpenState}
-     */
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("unused")
-    public static final String
-        OPEN_TAG = "InstrumentOpen",
-        IS_ITEM_TAG = "IsItem",
-        BLOCK_POS_TAG = "BlockPos",
-        HAND_TAG = "IsOffhand"
-    ;
-
 
     public static InstrumentOpenState getOpenState(final Player player) {
         return Services.entityData().getOpenState(player);
     }
     public static void setOpenState(final Player player, final InstrumentOpenState state) {
         Services.entityData().setOpenState(player, state);
-    }
-
-    /**
-     * @return A snapshot of the entity's {@link InstrumentOpenState}, encoded with {@link InstrumentOpenState#CODEC}.
-     * Empty for entities other than players.
-     * @deprecated The open state is no longer kept as a tag, so changing this one does nothing.
-     * Use {@link #getOpenState} and {@link #setOpenState}.
-     */
-    @Deprecated(forRemoval = true)
-    public static CompoundTag getModTag(final Entity entity) {
-        if (!(entity instanceof Player player))
-            return new CompoundTag();
-
-        return (CompoundTag) InstrumentOpenState.CODEC.encodeStart(NbtOps.INSTANCE, getOpenState(player))
-            .getOrThrow();
     }
 
 
