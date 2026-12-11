@@ -1,11 +1,9 @@
 package com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid;
 
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.function.Consumer;
 
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.IInstrumentLayout;
-import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentNotes;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentResources;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.InstrumentScreen;
 import com.cstav.genshinstrument.client.gui.screen.instrument.partial.NoteFactory;
@@ -15,7 +13,6 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.behav
 import com.cstav.genshinstrument.sound.NoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound;
 import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
-import com.mojang.blaze3d.platform.InputConstants.Key;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -313,25 +310,4 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
 
         return new NoteGridIterator(notes, rows, columns);
     }
-
-
-    //#region Deprecated
-
-    /**
-     * @deprecated The keys are taken from {@link NoteGridButton#getKey()} into {@link InstrumentNotes#keyMap()}
-     */
-    @Deprecated
-    public HashMap<Key, NoteButton> genKeyboardMap(final Key[][] keyMap) {
-        final HashMap<Key, NoteButton> result = new HashMap<>(rows * columns);
-
-        for (int i = 0; i < columns; i++) {
-            for (int j = 0; j < rows; j++) {
-                result.put(keyMap[i][j], getNoteButton(j, getFlippedColumn(i)));
-            }
-        }
-
-        return result;
-    }
-
-    //#endregion
 }
