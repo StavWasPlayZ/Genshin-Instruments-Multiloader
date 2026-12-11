@@ -54,7 +54,7 @@ public final class NeoForgeArmPoseBridge {
 
 
     @SubscribeEvent
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "RedundantCast"})
     public static void onRegisterRenderStateModifiers(final RegisterRenderStateModifiersEvent event) {
         // AvatarRenderer's entity type is an intersection a type token can't spell, so register by raw class.
         // It covers every avatar (players and mannequins), hence the Avatar parameter.

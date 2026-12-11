@@ -20,15 +20,15 @@ public abstract class InstrumentAnimMixin {
 
 
 	@Inject(at = @At("HEAD"), method = "poseLeftArm", cancellable = true)
-	private void injectLeftArmPose(final HumanoidRenderState state, final CallbackInfo info) {
-		if (PosePlayerArmEvent.fire(genshinstrument$self(), state, HandType.LEFT)) {
+	private void injectLeftArmPose(final HumanoidRenderState renderState, final CallbackInfo info) {
+		if (PosePlayerArmEvent.fire(genshinstrument$self(), renderState, HandType.LEFT)) {
 			info.cancel();
 		}
 	}
 
 	@Inject(at = @At("HEAD"), method = "poseRightArm", cancellable = true)
-	private void injectRightArmPose(final HumanoidRenderState state, final CallbackInfo info) {
-		if (PosePlayerArmEvent.fire(genshinstrument$self(), state, HandType.RIGHT)) {
+	private void injectRightArmPose(final HumanoidRenderState renderState, final CallbackInfo info) {
+		if (PosePlayerArmEvent.fire(genshinstrument$self(), renderState, HandType.RIGHT)) {
 			info.cancel();
 		}
 	}

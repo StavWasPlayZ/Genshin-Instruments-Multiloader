@@ -35,7 +35,7 @@ public class TestInstrumentBlock extends AbstractInstrumentBlock {
     protected void onInstrumentOpen(final ServerPlayer player) {}
 
     @Override
-    public InstrumentBlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+    public @NotNull InstrumentBlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new InstrumentBlockEntity(GameTestContent.TEST_INSTRUMENT_BE, pos, state);
     }
 
