@@ -170,6 +170,9 @@ seq turns note-on with velocity 0 into note-off, so the "velocity 0 = release" p
 
 ### 1.7 Themes / resource packs
 
+Use the shared packs in `tools/test-packs` (its README maps each pack to these checks), not one-off packs. Theme
+fallbacks, the legacy format (1.7.3) and malformed styles are covered by `InstrumentThemeLoaderTest` instead.
+
 | # | Test | Kind | Fabric | Forge |
 |---|---|---|---|---|
 | 1.7.1 | F3+T reloads instrument styles (log: "Loaded and cached instrument style" x7) | AUTO | PASS | - |
