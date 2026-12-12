@@ -338,7 +338,7 @@ public class InstrumentThemeLoader {
             CACHES.put(styleLocation, styleInfo);
             LOGGER.info("Loaded and cached instrument style from {}{}", styleLocation, logSuffix);
         } catch (Exception e) {
-            LOGGER.warn("Skipped the malformed instrument style {}{}", styleLocation, logSuffix, e);
+            LOGGER.warn("Skipped malformed instrument style {}{}", styleLocation, logSuffix, e);
         }
     }
 
