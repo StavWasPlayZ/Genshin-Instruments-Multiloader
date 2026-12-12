@@ -1,0 +1,12 @@
+{
+    "pack": {
+        "description": "GI test: every theme colour, one loud colour per property",
+        "pack_format": 15,
+        "supported_formats": [
+            15,
+            999
+        ],
+        "min_format": 15,
+        "max_format": 999
+    }
+}
