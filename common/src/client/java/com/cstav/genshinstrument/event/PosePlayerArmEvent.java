@@ -53,7 +53,6 @@ public interface PosePlayerArmEvent {
         HandType hand,
         ModelPart arm
     ) {
-        @SuppressWarnings("unused")
         public PosePlayerArmEventArgs(Player player, HumanoidModel<?> model, HandType hand, ModelPart arm) {
             this(model, player, hand, arm);
         }

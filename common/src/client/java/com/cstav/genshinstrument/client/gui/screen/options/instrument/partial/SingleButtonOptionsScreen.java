@@ -4,7 +4,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.grid.GridI
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.GridInstrumentOptionsScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
@@ -45,10 +45,10 @@ public abstract class SingleButtonOptionsScreen extends GridInstrumentOptionsScr
     }
 
     @Override
-    public void render(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
-        super.render(gui, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
 
-        gui.drawCenteredString(font,
+        gui.centeredText(font,
             Component.translatable(optionsLabelKey()),
             width/2, heightBefore + SPACE_BEFORE
             , Color.WHITE.getRGB()

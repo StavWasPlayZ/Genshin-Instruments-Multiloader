@@ -16,6 +16,7 @@ import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ClientUtil {
@@ -47,7 +48,7 @@ public class ClientUtil {
      * @return Whether the music stopped
      */
     public static boolean stopMusicIfClose(final BlockPos pos) {
-        return stopMusicIfClose(pos.getCenter().distanceToSqr(Minecraft.getInstance().player.position()));
+        return stopMusicIfClose(Vec3.atCenterOf(pos).distanceToSqr(Minecraft.getInstance().player.position()));
     }
 
 

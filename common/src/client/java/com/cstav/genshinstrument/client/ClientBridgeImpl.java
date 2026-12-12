@@ -33,6 +33,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 
@@ -95,7 +96,7 @@ public class ClientBridgeImpl extends ClientBridge {
         final Level level = player.level();
         final Entity initiator = initiatorID.map(level::getEntity).orElse(null);
 
-        final double playDistSqr = meta.pos().getCenter().distanceToSqr(player.position());
+        final double playDistSqr = Vec3.atCenterOf(meta.pos()).distanceToSqr(player.position());
         ClientUtil.stopMusicIfClose(playDistSqr);
 
         NoteSoundPlayedEvent.fire(

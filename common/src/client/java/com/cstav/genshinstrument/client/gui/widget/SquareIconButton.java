@@ -1,6 +1,6 @@
 package com.cstav.genshinstrument.client.gui.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
@@ -28,8 +28,8 @@ public class SquareIconButton extends Button {
     }
 
     @Override
-    protected void renderContents(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        renderDefaultSprite(pGuiGraphics);
+    protected void extractContents(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        extractDefaultSprite(pGuiGraphics);
 
         final int size = getHeight() - ICON_MARGIN;
         pGuiGraphics.blit(

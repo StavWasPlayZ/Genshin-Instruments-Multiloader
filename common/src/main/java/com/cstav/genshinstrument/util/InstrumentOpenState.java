@@ -93,7 +93,7 @@ public record InstrumentOpenState(Optional<BlockPos> blockPos, Optional<Interact
         (instance) -> instance.group(
             Codec.BOOL.fieldOf("InstrumentOpen").forGetter(InstrumentOpenState::isOpen),
             Codec.BOOL.optionalFieldOf("IsItem", false).forGetter(InstrumentOpenState::isItem),
-            Codec.BOOL.optionalFieldOf("IsOffhand", false).forGetter((state) -> false),
+            Codec.BOOL.optionalFieldOf("IsOffhand", false).forGetter((_) -> false),
             Codec.withAlternative(BlockPos.CODEC, LEGACY_XYZ_POS_CODEC).optionalFieldOf("BlockPos")
                 .forGetter(InstrumentOpenState::blockPos)
         ).apply(instance, InstrumentOpenState::fromLegacy)

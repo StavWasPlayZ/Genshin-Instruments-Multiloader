@@ -50,7 +50,7 @@ import java.util.*;
 /** FIFO-driven test driver. Loader independent; only vanilla + GI common APIs. */
 public final class Driver {
     private static PrintWriter out;
-    /** Null until Minecraft exists: NeoForge 26.3 constructs mods before it. Set by the reader thread. */
+    /** Null until Minecraft exists: NeoForge can construct mods before it (26.3 does). Set by the reader thread. */
     private static volatile Minecraft MC = Minecraft.getInstance();
     private static final long T0 = System.currentTimeMillis();
 
@@ -124,7 +124,7 @@ public final class Driver {
 
     static synchronized void log(String s) {
         final long t = System.currentTimeMillis() - T0;
-        final int gt = (MC != null && MC.gui != null) ? MC.gui.getGuiTicks() : -1;
+        final int gt = (MC != null && MC.gui != null) ? MC.gui.hud.getGuiTicks() : -1;
         out.println("[" + t + "ms gt" + gt + "] " + s);
     }
 
@@ -132,7 +132,7 @@ public final class Driver {
         log("> " + line);
         final String[] a = line.split(" ");
         final String rest = line.contains(" ") ? line.substring(line.indexOf(' ') + 1) : "";
-        final Screen screen = MC.screen;
+        final Screen screen = MC.gui.screen();
         switch (a[0]) {
             case "cmd" -> runCommand(rest);
             case "chat" -> MC.player.connection.sendChat(rest);
@@ -149,7 +149,7 @@ public final class Driver {
                 else log("note mouseReleased @" + x + "," + y + " -> " + screen.mouseReleased(mouse(x, y)));
             }
             case "shot" -> {
-                Screenshot.grab(MC.gameDirectory, a[1] + ".png", MC.getMainRenderTarget(), 1, c -> log("shot " + c.getString()));
+                Screenshot.grab(MC.gameDirectory, a[1] + ".png", MC.gameRenderer.mainRenderTarget(), 1, c -> log("shot " + c.getString()));
             }
             case "state" -> dumpState(a.length > 1);
             case "widgets" -> {
@@ -222,7 +222,7 @@ public final class Driver {
             case "guiscale" -> {
                 MC.options.guiScale().set(Integer.parseInt(a[1]));
                 MC.options.save();
-                MC.resizeDisplay();
+                MC.resizeGui();
             }
             case "pos" -> log("pos " + MC.player.position() + " yrot=" + MC.player.getYRot());
             case "openstate" -> MC.level.players().forEach((p) -> log("openstate " + p.getName().getString() + " " + InstrumentEntityData.getOpenState(p)));
@@ -234,7 +234,7 @@ public final class Driver {
                 new net.minecraft.client.multiplayer.ServerData("test", rest, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
             case "quit" -> MC.stop();
             case "eval" -> log("ok");
-            case "creative" -> MC.setScreen(new CreativeModeInventoryScreen(
+            case "creative" -> MC.gui.setScreen(new CreativeModeInventoryScreen(
                 MC.player, MC.player.connection.enabledFeatures(), MC.options.operatorItemsTab().get()
             ));
             case "keyclick" -> { // a key mapping press, which also works on an unfocused window (inventory, advancements...)
@@ -278,7 +278,7 @@ public final class Driver {
                     }
                 }
             }
-            case "keybinds" -> MC.setScreen(new KeyBindsScreen(screen, MC.options));
+            case "keybinds" -> MC.gui.setScreen(new KeyBindsScreen(screen, MC.options));
             case "keyinfo" -> { // keyinfo [name part]: key mappings, their category and binding
                 for (KeyMapping k : MC.options.keyMappings) {
                     if (a.length > 1 && !k.getName().contains(a[1])) continue;
@@ -288,7 +288,7 @@ public final class Driver {
                 }
             }
             case "scroll" -> log("scroll -> " + screen.mouseScrolled(Double.parseDouble(a[1]), Double.parseDouble(a[2]), 0, Double.parseDouble(a[3])));
-            case "modcfg" -> MC.setScreen(modConfigScreen(screen));
+            case "modcfg" -> MC.gui.setScreen(modConfigScreen(screen));
             default -> log("unknown command " + a[0]);
         }
     }
@@ -404,7 +404,7 @@ public final class Driver {
 
     private static void dumpState(boolean verbose) {
         final Optional<InstrumentScreen> os = InstrumentScreen.getCurrentScreen();
-        log("screen=" + (MC.screen == null ? null : MC.screen.getClass().getSimpleName()));
+        log("screen=" + (MC.gui.screen() == null ? null : MC.gui.screen().getClass().getSimpleName()));
         if (os.isEmpty()) return;
         final InstrumentScreen s = os.get();
         log("instrument=" + s.getInstrumentId() + " class=" + s.getClass().getSimpleName() + " pitch=" + s.transposition().getPitch()

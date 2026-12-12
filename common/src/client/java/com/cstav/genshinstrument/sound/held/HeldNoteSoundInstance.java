@@ -172,7 +172,7 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance {
     }
 
     protected static Vec3 getSourcePos(@Nullable BlockPos soundOrigin, @Nullable Entity initiator) {
-        return (soundOrigin == null) ? initiator.position() : soundOrigin.getCenter();
+        return (soundOrigin == null) ? initiator.position() : Vec3.atCenterOf(soundOrigin);
     }
     protected Vec3 getSourcePos() {
         return getSourcePos(soundOrigin.orElse(null), initiator.orElse(null));

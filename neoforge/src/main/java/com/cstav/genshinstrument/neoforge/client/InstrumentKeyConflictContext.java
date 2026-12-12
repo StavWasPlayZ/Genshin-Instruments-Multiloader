@@ -17,7 +17,7 @@ public enum InstrumentKeyConflictContext implements IKeyConflictContext {
 
     @Override
     public boolean isActive() {
-        return Minecraft.getInstance().screen instanceof InstrumentScreen;
+        return Minecraft.getInstance().gui.screen() instanceof InstrumentScreen;
     }
 
     @Override

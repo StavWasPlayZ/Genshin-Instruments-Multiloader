@@ -16,7 +16,7 @@ import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.layouts.AbstractLayout;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -203,7 +203,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
      * Renders a clef and a staff for every column
      */
     @Override
-    public void renderBackground(final InstrumentScreen screen, final GuiGraphics gui, final int color) {
+    public void renderBackground(final InstrumentScreen screen, final GuiGraphicsExtractor gui, final int color) {
         final int clefX = layout.getX() - screen.getNoteSize() + 8;
 
         for (int i = 0; i < columns; i++) {
@@ -237,7 +237,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
         return InstrumentResources.getInternalResourceFromGlob("background/clef/" + clefName + ".png");
     }
 
-    protected void renderClef(final GuiGraphics gui, final int index, final int x, final Identifier clef, final int color) {
+    protected void renderClef(final GuiGraphicsExtractor gui, final int index, final int x, final Identifier clef, final int color) {
         gui.blit(RenderPipelines.GUI_TEXTURED, clef,
             x, layout.getY() + getPaddingVert() + getLayerAddition(index) - 5,
             0, 0,
@@ -247,7 +247,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
             color
         );
     }
-    protected void renderStaff(final GuiGraphics gui, final int index, final int color) {
+    protected void renderStaff(final GuiGraphicsExtractor gui, final int index, final int color) {
         final int noteSize = instrumentScreen.getNoteSize();
 
         gui.blit(RenderPipelines.GUI_TEXTURED, STAFF_LOCATION,

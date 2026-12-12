@@ -20,7 +20,7 @@ public class NeoForgeCreativeTabHelper implements ICreativeTabHelper {
     @Override
     public void appendToTab(final ResourceKey<CreativeModeTab> tab, final Supplier<List<ItemStack>> stacks) {
         synchronized (APPENDERS) {
-            APPENDERS.computeIfAbsent(tab, (key) -> new ArrayList<>()).add(stacks);
+            APPENDERS.computeIfAbsent(tab, (_) -> new ArrayList<>()).add(stacks);
         }
     }
 

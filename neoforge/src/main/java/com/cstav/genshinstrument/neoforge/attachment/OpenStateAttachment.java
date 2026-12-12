@@ -23,7 +23,6 @@ public final class OpenStateAttachment {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<InstrumentOpenState>> OPEN_STATE =
         ATTACHMENT_TYPES.register(InstrumentEntityData.ATTACHMENT_ID.getPath(), () ->
             AttachmentType.builder(() -> InstrumentOpenState.CLOSED)
-                // Stored as the record's map itself, as on 1.21.1
                 .serialize(MapCodec.assumeMapUnsafe(InstrumentOpenState.CODEC))
                 .build()
         );

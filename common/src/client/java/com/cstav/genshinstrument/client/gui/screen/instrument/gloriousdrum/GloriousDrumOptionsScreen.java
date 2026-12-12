@@ -34,6 +34,6 @@ public class GloriousDrumOptionsScreen extends InstrumentOptionsScreen {
 
     @Override
     protected void openMidiOptions() {
-        Minecraft.getInstance().setScreen(new GloriousDrumMidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
+        Minecraft.getInstance().gui.setScreen(new GloriousDrumMidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
     }
 }

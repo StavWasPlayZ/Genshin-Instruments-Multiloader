@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus.Internal;
 
 /**
@@ -147,7 +148,7 @@ public class NoteSound {
         playLocally(
             pitch, volume,
             pos,
-            ClientBridge.get().player().position().distanceToSqr(pos.getCenter())
+            ClientBridge.get().player().position().distanceToSqr(Vec3.atCenterOf(pos))
         );
     }
 
@@ -173,7 +174,7 @@ public class NoteSound {
             getPitchByNoteOffset(clampPitch(pitch)),
             volume,
             pos,
-            ClientBridge.get().player().position().distanceToSqr(pos.getCenter())
+            ClientBridge.get().player().position().distanceToSqr(Vec3.atCenterOf(pos))
         );
     }
 
