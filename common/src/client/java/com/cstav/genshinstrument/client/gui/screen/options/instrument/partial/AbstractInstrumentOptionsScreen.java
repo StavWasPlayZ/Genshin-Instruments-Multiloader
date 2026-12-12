@@ -161,13 +161,12 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
     }
 
     public void saveOptions() {
-        if (appliedOptions.isEmpty())
-            return;
-
         appliedOptions.values().forEach(Runnable::run);
         ModClientConfigs.CONFIGS.save();
 
-        GInstrumentMod.LOGGER.info("Successfully saved {} option(s) for {}", appliedOptions.size(), title.getString());
+        if (!appliedOptions.isEmpty()) {
+            GInstrumentMod.LOGGER.info("Successfully saved {} option(s) for {}", appliedOptions.size(), title.getString());
+        }
     }
 
 
