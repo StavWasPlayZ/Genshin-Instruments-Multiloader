@@ -167,13 +167,14 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
     }
 
     public void saveOptions() {
-        if (appliedOptions.isEmpty())
-            return;
-
         appliedOptions.values().forEach(Runnable::run);
+        // Saves even with nothing queued: options set directly on their ConfigValue
+        // only reach the file through this save on loaders whose set doesn't write it
         ModClientConfigs.CONFIGS.save();
 
-        GInstrumentMod.LOGGER.info("Successfully saved {} option(s) for {}", appliedOptions.size(), title.getString());
+        if (!appliedOptions.isEmpty()) {
+            GInstrumentMod.LOGGER.info("Successfully saved {} option(s) for {}", appliedOptions.size(), title.getString());
+        }
     }
 
 
