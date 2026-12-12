@@ -642,3 +642,22 @@ doesn't concern GI's jar, but a server on loader 0.16.9 needs Fabric API ≤ 0.9
 
 Also seen: the refactor's oddity 1 (two foreign NoteRings per held press) is still there on both loaders. Finding 2
 is dev-only.
+
+## Options save and language file fix (2026-12-12)
+
+Findings 23 and 24 of the 26.2 port run (recorded in its `IN_GAME_TESTS.md`), fixed on every version branch.
+
+- **Options set directly were saved only alongside a queued option** (Finding 23). Label type, pitch on an
+  instrument, channel type, stop music, shared screen, accurate notes, background visuals and the MIDI options
+  call `ConfigValue.set` directly, but `saveOptions()` called `CONFIGS.save()` only when a queued option (volume,
+  sound type) had changed. NeoForge's `set` doesn't write the file, and neither does Fabric's through Forge Config
+  API Port (seen on 1.21.11), so there those options were lost on restart. Forge 1.20.1 builds its configs with
+  autosave, so its `set` already wrote the file. `saveOptions()` now always saves.
+- **`lang/he_il.json` was not valid JSON** (Finding 24): a trailing comma after the last entry made the game skip
+  the whole file. Removed; `ResourceJsonSyntaxTest` now parses every resource JSON strictly.
+- `InstrumentThemeLoader` no longer logs "Loaded and cached instrument style" for a style that failed to load; it
+  logs one warning that the style was skipped.
+
+| Check | Forge | Fabric |
+|---|---|---|
+| Change only the label type, press Done, restart: the label type persisted | PASS (`NOTE_NAME` in `genshinstrument-client.toml` and read back in game; through autosave the file already changed on the click, then again on Done) | build only (Fabric checked on 1.21.11) |
