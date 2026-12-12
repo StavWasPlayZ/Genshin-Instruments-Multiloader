@@ -14,6 +14,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 
 import com.google.gson.JsonElement;
@@ -170,7 +171,8 @@ public class InstrumentThemeLoader {
         listeners.add(themeLoader);
     }
 
-    private void loadColorTheme(final JsonObject theme) {
+    @VisibleForTesting
+    void loadColorTheme(final JsonObject theme) {
         if (theme.has("note_theme")) {
             LOGGER.warn("Instrument {} uses the removed legacy styler format; its colors will be ignored", instrumentId);
         }
@@ -297,7 +299,8 @@ public class InstrumentThemeLoader {
         }
     }
 
-    private void performReload(final ResourceManager resourceManager) {
+    @VisibleForTesting
+    void performReload(final ResourceManager resourceManager) {
         final String logSuffix = " for "+instrumentId;
 
         final Identifier styleLocation = getStylerLocation();
