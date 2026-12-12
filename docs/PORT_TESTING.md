@@ -44,7 +44,8 @@ version ships for.
 5. Creative tab lists the instruments, in order.
 6. Options screen opens; one option of each kind (label type, pitch, volume) applies; config persists
    after a restart; the loader's config button (Mod Menu / mod list) opens it.
-7. Theme reload (F3+T) with one resource pack theme.
+7. Theme reload (F3+T) with `gi-test-tint` + `gi-test-sprites` from `tools/test-packs` (section 3, "Themes and
+   resource packs").
 8. Multiplayer, two clients: the other player sees you playing and hears your notes; walk out of
    range and back.
 9. A recipe crafts the instrument; an advancement triggers.
@@ -69,6 +70,22 @@ Re-run the matching `IN_GAME_TESTS.md` section when the version diff hits it:
 | A new loader (NeoForge replacing Forge on 1.21+) | Everything loader-specific: entrypoints, events bridge, config, key context, server boot |
 
 Write down per port which rows applied, so the next port starts from that list.
+
+### Themes and resource packs
+
+The packs, and what each one should show, are in `tools/test-packs/README.md`.
+
+- **Every port:** `gi-test-tint` + `gi-test-sprites`. GUI draw and tint code changes almost every version (shader
+  colour on 1.20.1/1.21.1, an ARGB argument from 1.21.11, `GuiPipeline` on 26.4), and a port can rename texture
+  paths or `Identifier`s. About 5 minutes per loader: all 7 instruments, a held horn note, the Vintage Lyre's
+  flats, the Ukulele chord row, then pack off/on and a reload.
+- **Only when the port touches what they test:** `gi-test-global` (the resource-loading or reload-listener API:
+  `ReloadListenerRegistry`, `ResourceManager.getResource`, `openAsReader`), `gi-test-lang` (key-mapping
+  categories, the translation system, lang key changes), `gi-test-sounds` (the sound API, `sounds.json` or
+  `SoundEvent` registration: the same trigger as the "Sound API or sound engine" row above).
+- **Never in game:** theme fallbacks and malformed or legacy styles are GI-only logic, covered by
+  `InstrumentThemeLoaderTest`. A broken player pack is the player's problem: GI only logs a warning that the
+  style was skipped or ignored, then moves on.
 
 ## 4. Never-given - always manual
 
