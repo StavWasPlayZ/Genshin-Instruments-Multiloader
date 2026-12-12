@@ -17,11 +17,11 @@ import com.cstav.genshinstrument.sound.held.HeldNoteSound.Phase;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.layouts.AbstractLayout;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.GridLayout.RowHelper;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -238,7 +238,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
     }
 
     protected void renderClef(final GuiGraphicsExtractor gui, final int index, final int x, final Identifier clef, final int color) {
-        gui.blit(RenderPipelines.GUI_TEXTURED, clef,
+        gui.blit(GuiPipeline.TEXTURED, clef,
             x, layout.getY() + getPaddingVert() + getLayerAddition(index) - 5,
             0, 0,
 
@@ -250,7 +250,7 @@ public class NoteGrid implements IInstrumentLayout, Iterable<NoteGridButton> {
     protected void renderStaff(final GuiGraphicsExtractor gui, final int index, final int color) {
         final int noteSize = instrumentScreen.getNoteSize();
 
-        gui.blit(RenderPipelines.GUI_TEXTURED, STAFF_LOCATION,
+        gui.blit(GuiPipeline.TEXTURED, STAFF_LOCATION,
             layout.getX() + 2, layout.getY() + getPaddingVert() + getLayerAddition(index),
             0, 0,
 

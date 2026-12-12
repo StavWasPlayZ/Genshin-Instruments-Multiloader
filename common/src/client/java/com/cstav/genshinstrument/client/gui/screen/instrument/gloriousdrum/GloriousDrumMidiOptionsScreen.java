@@ -6,6 +6,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.Instrument
 import com.cstav.genshinstrument.client.gui.screen.options.instrument.MidiOptionsScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -42,7 +43,7 @@ public class GloriousDrumMidiOptionsScreen extends MidiOptionsScreen {
         rowHelper.addChild(dominantDrumType, 2);
     }
 
-    protected void onDominantDrumTypeChanged(final CycleButton<DominantGloriousDrumType> button, final DominantGloriousDrumType value) {
+    protected void onDominantDrumTypeChanged(final AbstractCycleButton<DominantGloriousDrumType> button, final DominantGloriousDrumType value) {
         ModClientConfigs.DOMINANT_DRUM_TYPE.set(value);
     }
 

@@ -156,7 +156,7 @@ public final class Driver {
                 int i = 0;
                 for (GuiEventListener c : screen.children()) {
                     if (c instanceof AbstractWidget w) {
-                        log("w" + i + " " + w.getClass().getSimpleName() + " '" + w.getMessage().getString() + "' " + w.getX() + "," + w.getY() + " " + w.getWidth() + "x" + w.getHeight() + " active=" + w.active + " visible=" + w.visible);
+                        log("w" + i + " " + w.getClass().getSimpleName() + " '" + w.getMessage().getString() + "' " + w.getX() + "," + w.getY() + " " + w.getWidth() + "x" + w.getHeight() + " active=" + w.active + " visible=" + w.isVisible());
                     } else {
                         log("w" + i + " " + c.getClass().getName());
                     }
@@ -180,7 +180,7 @@ public final class Driver {
             case "sounds" -> {
                 if (!listenerAdded) {
                     listenerAdded = true;
-                    MC.getSoundManager().addListener((inst, events, range) -> {
+                    MC.getSoundManager().addListener((inst, events, range, loaded) -> {
                         if (!inst.getIdentifier().getNamespace().equals("minecraft") || inst.getIdentifier().getPath().contains("note")) {
                             log("SOUND play " + inst.getIdentifier() + " " + inst.getClass().getSimpleName() + " src=" + inst.getSource()
                                 + (inst instanceof HeldNoteSoundInstance h ? " held phase=" + h.phase + " pitch=" + h.notePitch + " initiator=" + h.initiatorId : ""));
@@ -325,7 +325,7 @@ public final class Driver {
 
     /** {@code k} is an SDL scancode, as {@link KeyEvent#key()} is */
     private static KeyEvent keyEvent(int k) {
-        return new KeyEvent(k, SDLKeyboard.SDL_GetKeyFromScancode(k, (short) 0, false), 0);
+        return new KeyEvent(k, SDLKeyboard.SDL_GetKeyFromScancode(k, (short) 0, false), 0, false);
     }
 
     /** Left button: SDL numbers mouse buttons from 1 */

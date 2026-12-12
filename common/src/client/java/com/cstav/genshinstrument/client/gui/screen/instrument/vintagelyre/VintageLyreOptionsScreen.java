@@ -5,6 +5,7 @@ import com.cstav.genshinstrument.client.gui.screen.options.instrument.partial.Si
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
@@ -33,7 +34,7 @@ public class VintageLyreOptionsScreen extends SingleButtonOptionsScreen {
             );
     }
 
-    private void onNormalizeLyreChanged(CycleButton<Boolean> button, Boolean value) {
+    private void onNormalizeLyreChanged(AbstractCycleButton<Boolean> button, Boolean value) {
         ModClientConfigs.NORMALIZE_VINTAGE_LYRE.set(value);
     }
 }

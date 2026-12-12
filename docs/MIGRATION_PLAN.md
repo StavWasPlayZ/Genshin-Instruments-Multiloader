@@ -920,3 +920,83 @@ See the 26.3 section of the developer changelog. In short: everything taking `Re
 shader color; `InstrumentKeyMappings.CATEGORY` is a `KeyMapping.Category`; `PosePlayerArmEventArgs.model`
 is a `HumanoidModel<?>`; `ModItemPredicates` is a conditional item model property; item models need
 `items/` definitions; blocks drop `codec()` and `onRemove`.
+
+## 26.4 port (2026-12-11)
+
+Branch `26.4`, from `typed-player-state/26.3` (26.3 with the typed instrument open state, PR #35). Loaders:
+**NeoForge + Fabric**. Java 25, as on 26.3. One version step (26.3 → 26.4). The donor repos stop at 1.21.x,
+so this port follows the NeoForge 26.4 primer (vanilla-only), Fabric's 26.4 post and the MultiLoader
+template's `26.4` branch.
+
+### Versions (each from its own Maven metadata)
+
+| Dependency | Version | Source |
+|---|---|---|
+| Minecraft | 26.4 (range `[26.4, 26.5)`, Fabric `~26.4`) | - |
+| NeoForge | 26.4.0.5-beta to build; depends on `[26.4.0.5-beta,)` | maven.neoforged.net; see the Architectury decision below |
+| NeoForm (common) | 26.4-1 | maven.neoforged.net |
+| Fabric Loader | 0.20.1 | maven.fabricmc.net (latest) |
+| Fabric API | 0.169.3+26.4 | maven.fabricmc.net (`+26.4.1` builds are for the 26.4.1 release candidates) |
+| Architectury API | 23.0.1 | maven.architectury.dev (the 26.4 line) |
+| Forge Config API Port | 26.4.1 | Fuzs' modresources Maven |
+| Mod Menu (dev only) | 22.0.0-rc.1 | maven.terraformersmc.com (newest 22.x; depends on `minecraft >=26.4-`) |
+| Mixin (common, compile-only) | 0.17.5+mixin.0.8.7 | NeoForge 26.4's POM |
+| Loom / ModDevGradle / Gradle | 1.19.7 / 2.0.150 / 9.9.3 | the MultiLoader template's `26.4` branch (wrapper jar and scripts from it too) |
+
+### Decisions
+
+- **NeoForge build (Architectury):** Architectury 23.0.1 subscribes to `RenderGuiEvent`, which NeoForge
+  renamed to `RenderHudEvent` in 26.4.0.6-beta. On 26.4.0.6-beta and later Architectury's mod construction fails
+  (`NoClassDefFoundError: RenderGuiEvent$Post`) and the game doesn't start, with or without GI. GI builds on
+  26.4.0.5-beta, the newest build Architectury runs on, and keeps an open range: bump both once Architectury
+  ships a fix.
+- **GUI (26.4):** `extractRenderState`, `extractBackground` and `AbstractButton.extractContents` take only the
+  `GuiGraphicsExtractor`; mouse position and partial tick come from it. `InstrumentScreen.renderInstrument` and
+  `NoteButtonRenderer.render` follow suit, and the ring animation reads `gui.partialTicks()` (the same game-time
+  delta the screen used to receive). Blits take `GuiPipeline.TEXTURED` instead of
+  `RenderPipelines.GUI_TEXTURED`. The options overlay draws the instrument through
+  `extractWithoutMouse` instead of passing `Integer.MAX_VALUE` as the mouse position.
+- **Hover (26.4):** `isHoveredOrFocused` is gone; note buttons use vanilla's replacement `isHighlighted`, which
+  counts focus only after keyboard input and hover only after mouse input (like vanilla buttons now).
+- **Cycle buttons (26.4):** value change callbacks receive an `AbstractCycleButton`, so the options screens'
+  `on...Changed` methods take one.
+- **Sounds (26.4):** `SoundInstance.getOrResolve` became `resolveAndSelectSound` (returns whether a sound was
+  found). `NoteSoundInstance`/`HeldNoteSoundInstance` widen the range after a successful resolve. Vanilla no
+  longer has `EMPTY_SOUND`/`INTENTIONALLY_EMPTY_SOUND` (a missing sound simply doesn't resolve), so
+  `withPlayRange`'s identity check and its test are gone.
+- **Item model property (26.4 client registries):** `ConditionalItemModelProperties.ID_MAPPER` and NeoForge's
+  `RegisterConditionalItemModelPropertyEvent` are replaced by the client registry
+  `BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE`: Fabric registers into it directly (Fabric API
+  keeps client registries open during init), NeoForge through `RegisterEvent` with
+  `ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE`. The property id is unchanged.
+- **Config (FCAP 26.4, v6 API):** Forge Config API Port no longer ships FML's `net.neoforged.fml.config.ModConfig`
+  on Fabric; its `ConfigRegistry` (v6) takes its own `fuzs.forgeconfigapiport.fabric.fml.config.ModConfig.Type`.
+  The common `IConfigHelper.register(ModConfig.Type, ModConfigSpec)` becomes `registerClient(ModConfigSpec)`
+  (GI only has a client config), each loader names its own type, and common no longer compiles against FML.
+- **`Mth.clamp` removed (26.4):** `Math.clamp` instead (same results).
+- **`KeyEvent` (26.4):** gained a `repeat` flag; only the unit test and the test driver construct one.
+- **`pack.mcmeta`:** `min_format` 104 / `max_format` 129 (26.4's resource and data formats).
+- **Test driver:** `AbstractWidget.visible` is protected (`isVisible()`), the sound listener has a fourth
+  argument, `KeyEvent` takes `repeat`.
+- **Not changed:** networking, data components, attachments, advancements, recipes, key mappings, arm pose
+  mixin and NeoForge pose bridge compile and load unchanged (GameTests pass; both dev clients reach the title
+  screen without GI errors). No new namespaced-id opportunities: GI has no game rules, commands or stats.
+
+### Save compatibility (26.3 world → 26.4)
+
+- No data format changed: the typed open state attachment, items (no components of their own) and the client
+  config file and keys are as on `typed-player-state/26.3`.
+
+### Plugin mod API breaks (changelog)
+
+- `InstrumentScreen.renderInstrument(GuiGraphicsExtractor)` and `extractRenderState`/`extractBackground`
+  overrides drop the mouse and partial tick parameters (vanilla's change).
+- `NoteButtonRenderer.render(GuiGraphicsExtractor, InstrumentThemeLoader)` drops mouse and partial tick.
+- `NoteButton.extractContents(GuiGraphicsExtractor)` and `SquareIconButton.extractContents` drop them too.
+- The options screens' protected `on...Changed` callbacks (`InstrumentOptionsScreen`, `MidiOptionsScreen`,
+  `GridInstrumentOptionsScreen`, `SoundTypeOptionsScreen.onSoundTypeChange`,
+  `GloriousDrumMidiOptionsScreen.onDominantDrumTypeChanged`) take an `AbstractCycleButton`.
+- `NoteSoundInstance`/`HeldNoteSoundInstance` override `resolveAndSelectSound` instead of `getOrResolve`.
+- `IConfigHelper.register(ModConfig.Type, ModConfigSpec)` is now `registerClient(ModConfigSpec)`.
+- Not GI's, but plugin mods hit it too: Forge Config API Port 26.4's `ConfigRegistry` is the v6 API with its
+  own `ModConfig.Type` on Fabric, and Architectury 23.0.1 needs NeoForge 26.4.0.5-beta or older.

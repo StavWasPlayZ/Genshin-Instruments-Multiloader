@@ -4,7 +4,6 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.networking.packet.instrument.util.InstrumentPacketUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.sounds.Sound;
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import org.junit.jupiter.api.BeforeAll;
@@ -51,13 +50,6 @@ class NoteSoundInstanceTest {
     void longerRangeIsKept() {
         final Sound original = sound(InstrumentPacketUtil.PLAY_DISTANCE + 8);
         assertSame(original, NoteSoundInstance.withPlayRange(original));
-    }
-
-    @Test
-    void emptySoundsKeepTheirIdentity() {
-        assertSame(SoundManager.EMPTY_SOUND, NoteSoundInstance.withPlayRange(SoundManager.EMPTY_SOUND));
-        assertSame(SoundManager.INTENTIONALLY_EMPTY_SOUND,
-            NoteSoundInstance.withPlayRange(SoundManager.INTENTIONALLY_EMPTY_SOUND));
     }
 
 }

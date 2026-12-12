@@ -370,27 +370,27 @@ public abstract class InstrumentScreen extends Screen {
      * @apiNote Prefer overwriting {@link InstrumentScreen#renderInstrument} instead.
      */
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor pGuiGraphics) {
         if (!instrumentRenders()) {
-            visibilityButton.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            visibilityButton.extractRenderState(pGuiGraphics);
             return;
         }
 
-        renderInstrument(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        renderInstrument(pGuiGraphics);
     }
-    public void renderInstrument(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void renderInstrument(GuiGraphicsExtractor pGuiGraphics) {
         if (ModClientConfigs.RENDER_BACKGROUND.get()) {
             layout().renderBackground(this, pGuiGraphics, ClientUtil.argb(Color.WHITE, .6f));
         }
 
-        super.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(pGuiGraphics);
     }
 
     /**
      * Instruments are played over the world, so no menu background or blur
      */
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {}
+    public void extractBackground(@NotNull GuiGraphicsExtractor pGuiGraphics) {}
 
 
     @Override

@@ -45,8 +45,8 @@ public abstract class SingleButtonOptionsScreen extends GridInstrumentOptionsScr
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui) {
+        super.extractRenderState(gui);
 
         gui.centeredText(font,
             Component.translatable(optionsLabelKey()),

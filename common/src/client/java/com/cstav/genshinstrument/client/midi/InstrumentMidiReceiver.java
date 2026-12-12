@@ -9,7 +9,6 @@ import com.cstav.genshinstrument.event.MidiEvent.MidiEventArgs;
 import com.cstav.genshinstrument.sound.NoteSound;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Mth;
 import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
 
@@ -191,7 +190,7 @@ public abstract class InstrumentMidiReceiver {
         // 0 sensitivity = fixed touch:
         if (!ModClientConfigs.FIXED_TOUCH.get() && (sensitivity != 0)) {
             double volMultiplier = (velocity / 127D) / sensitivity;
-            instrument.volume = (int)Mth.clamp(instrument.volume * volMultiplier, MIN_MIDI_VELOCITY, 100);
+            instrument.volume = (int)Math.clamp(instrument.volume * volMultiplier, MIN_MIDI_VELOCITY, 100);
         }
     }
 

@@ -41,7 +41,7 @@
 	},
 	"depends": {
 		"fabricloader": ">=${fabric_loader_version}",
-		"minecraft": "~26.3",
+		"minecraft": "~26.4",
 		"java": ">=${java_version}",
 		"forgeconfigapiport": "*",
 		"architectury": ">=${architectury_version}",

@@ -45,8 +45,9 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
         if (!(be instanceof InstrumentBlockEntity))
             return InteractionResult.FAIL;
 
+        // The client only consumes the click, so the server swings the hand for everyone
         return InstrumentPacketUtil.sendOpenPacket((ServerPlayer)pPlayer, this::onInstrumentOpen, pPos)
-            ? InteractionResult.SUCCESS
+            ? InteractionResult.SUCCESS_SERVER
             : InteractionResult.FAIL;
     }
 
