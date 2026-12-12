@@ -1,0 +1,12 @@
+{
+    "pack": {
+        "description": "GI test: is_global_pack, one style and note set for every instrument",
+        "pack_format": 15,
+        "supported_formats": [
+            15,
+            999
+        ],
+        "min_format": 15,
+        "max_format": 999
+    }
+}

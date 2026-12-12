@@ -1,0 +1,29 @@
+{
+    "glorious_drum_don": {
+        "replace": true,
+        "sounds": [
+            {
+                "name": "minecraft:block.note_block.bell",
+                "type": "event"
+            }
+        ]
+    },
+    "glorious_drum_ka": {
+        "replace": true,
+        "sounds": [
+            {
+                "name": "minecraft:block.note_block.bell",
+                "type": "event"
+            }
+        ]
+    },
+    "glorious_drum_ka_stereo": {
+        "replace": true,
+        "sounds": [
+            {
+                "name": "minecraft:block.note_block.bell",
+                "type": "event"
+            }
+        ]
+    }
+}

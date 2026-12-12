@@ -111,6 +111,9 @@ See `Driver.java` for the full list.
   whole config file.
 - MIDI on Fabric: run `aseqdump -p 14:0`, select the bridge device, and play files from `mkmid.py` with
   `aplaymidi -p 14:0`.
+- `shot` on a hidden workspace (8) returns stale frames unless `options.txt` has `enableVsync:false` and
+  `inactivityFpsLimit:"minimized"` (the option exists from 1.21.2). With both, it returns live frames, and
+  bursts 120 ms apart catch note rings.
 - NeoForge 26.3 constructs mods before `Minecraft` exists, so the driver only starts reading commands once it does.
 - Afterwards, remove the jars from `fabric/run/mods` and `neoforge/run/mods` so normal dev runs don't load the
   driver, and the FIFOs from the run dirs.
