@@ -6,7 +6,7 @@ import com.cstav.genshinstrument.client.gui.screen.instrument.partial.note.NoteB
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
@@ -59,7 +59,7 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
 
 
     @Override
-    protected void renderNote(GuiGraphics gui, InstrumentThemeLoader themeLoader) {
+    protected void renderNote(GuiGraphicsExtractor gui, InstrumentThemeLoader themeLoader) {
         if (getButton().ukuleleScreen().isTopRegular()) {
             super.renderNote(gui, themeLoader);
             return;
@@ -78,7 +78,7 @@ public class UkuleleNoteButtonRenderer extends NoteButtonRenderer {
         gui.pose().pushMatrix();
         gui.pose().scale(scaleMultiplier, scaleMultiplier);
 
-        gui.drawCenteredString(
+        gui.centeredText(
             Minecraft.getInstance().font, getButton().getChordNameOfRow(),
             (int)((noteX + noteWidth/2f) / scaleMultiplier),
             (int)((noteY + noteHeight/4f + 2) / scaleMultiplier),

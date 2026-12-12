@@ -308,7 +308,7 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
 
 
     protected void openMidiOptions() {
-        Minecraft.getInstance().setScreen(new MidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
+        Minecraft.getInstance().gui.setScreen(new MidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen));
     }
 
 

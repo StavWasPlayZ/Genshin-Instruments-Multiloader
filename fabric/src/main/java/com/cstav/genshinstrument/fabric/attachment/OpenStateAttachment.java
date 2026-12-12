@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 /**
  * Fabric's backing for {@link IEntityDataHelper}: a player's {@link InstrumentOpenState}.
  */
-@SuppressWarnings("UnstableApiUsage")
 public final class OpenStateAttachment {
     private OpenStateAttachment() {}
 

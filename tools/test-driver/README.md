@@ -14,7 +14,7 @@ Linux only, as a whole:
 | Part | Needs | Runs on |
 |---|---|---|
 | Driver mod (`Driver.java`) | A named pipe (FIFO) for its command input; the driver runs `mkfifo` itself | Linux, macOS (not Windows) |
-| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-21` | Linux, macOS |
+| `send.sh`, `start-server.sh`, `build.sh`, `launch-*.sh` | bash, `mkfifo`, a JDK at `~/.jdks/temurin-25` | Linux, macOS |
 | Capturing client argv | `/proc/<pid>/cmdline` | Linux |
 | `start-client.sh` | Hyprland (`hyprctl`) to open the game without focus, optionally on a given workspace | Linux + Hyprland |
 | `gi_test` audio sink | PipeWire or PulseAudio (`pactl`, `PULSE_SINK` and `PIPEWIRE_NODE`) | Linux |
@@ -42,7 +42,7 @@ On another Linux desktop, launch clients with `launch-java.sh` directly instead 
 From the repo root:
 
 ```sh
-JAVA_HOME=$HOME/.jdks/temurin-21 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
+JAVA_HOME=$HOME/.jdks/temurin-25 ./gradlew -I tools/test-driver/dump.init.gradle :fabric:giDump :neoforge:giDump
 tools/test-driver/build.sh
 ```
 
@@ -56,7 +56,7 @@ tools/test-driver/start-client.sh -w 2 tools/test-driver/build/fabric-client.arg
 ```
 
 Capture the argv again on every branch: it holds the branch's JDK and paths. A Fabric argv points at Loom's
-launch config through `-Dfabric.dli.config`, which on 26.3 is `.gradle/loom-cache/projects/fabric/launch.cfg` in
+launch config through `-Dfabric.dli.config`, which on 26.2 is `.gradle/loom-cache/projects/fabric/launch.cfg` in
 the repo root (1.21.1 and 1.21.11: `fabric/.gradle/loom-cache/launch.cfg`).
 
 A dedicated server is captured the same way, from `:fabric:runServer` or `:neoforge:runServer`, and started
@@ -114,7 +114,7 @@ See `Driver.java` for the full list.
 - `shot` on a hidden workspace (8) returns stale frames unless `options.txt` has `enableVsync:false` and
   `inactivityFpsLimit:"minimized"` (the option exists from 1.21.2). With both, it returns live frames, and
   bursts 120 ms apart catch note rings.
-- NeoForge 26.3 constructs mods before `Minecraft` exists, so the driver only starts reading commands once it does.
+- NeoForge can construct mods before `Minecraft` exists (26.3 does), so the driver only starts reading commands once `Minecraft` exists.
 - Afterwards, remove the jars from `fabric/run/mods` and `neoforge/run/mods` so normal dev runs don't load the
   driver, and the FIFOs from the run dirs.
 - Never unload the `gi_test` sink, during a run or after it: other clients (another session's, too) may still

@@ -4,10 +4,9 @@ import com.cstav.genshinstrument.GInstrumentMod;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent;
 import com.cstav.genshinstrument.event.PosePlayerArmEvent.HandType;
 import com.cstav.genshinstrument.util.InstrumentEntityData;
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.context.ContextKey;
@@ -19,6 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
 /**
@@ -55,14 +55,14 @@ public final class NeoForgeArmPoseBridge {
 
 
     @SubscribeEvent
-    @SuppressWarnings({"unchecked", "RedundantCast"})
     public static void onRegisterRenderStateModifiers(final RegisterRenderStateModifiersEvent event) {
-        // AvatarRenderer's entity type is an intersection a type token can't spell, so register by raw class.
-        // It covers every avatar (players and mannequins), hence the Avatar parameter.
-        event.registerEntityModifier(
-            (Class<? extends EntityRenderer<? extends Avatar, ? extends AvatarRenderState>>) (Class<?>) AvatarRenderer.class,
-            NeoForgeArmPoseBridge::hookArmPoses
-        );
+        event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            @SuppressWarnings("NullableProblems")
+            public <T extends Avatar & ClientAvatarEntity> void accept(final T avatar, final AvatarRenderState state) {
+                hookArmPoses(avatar, state);
+            }
+        });
     }
 
     private static void hookArmPoses(final Avatar avatar, final AvatarRenderState state) {

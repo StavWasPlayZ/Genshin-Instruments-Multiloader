@@ -7,7 +7,7 @@ import com.cstav.genshinstrument.client.util.ClientUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -65,24 +65,24 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
 
 
     @Override
-    public void render(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
-        super.render(gui, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
 
-        gui.drawCenteredString(font, title, width/2, 15, Color.WHITE.getRGB());
+        gui.centeredText(font, title, width/2, 15, Color.WHITE.getRGB());
     }
 
     /**
      * Draws the base instrument screen beneath this one, then blurs it
      */
     @Override
-    public void renderBackground(@NotNull GuiGraphics gui, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
         instrumentScreen.ifPresent((screen) -> {
-            screen.render(gui, Integer.MAX_VALUE, Integer.MAX_VALUE, pPartialTick);
+            screen.extractRenderState(gui, Integer.MAX_VALUE, Integer.MAX_VALUE, pPartialTick);
             // The blur and the menu background apply to what came before their stratum
             gui.nextStratum();
         });
 
-        super.renderBackground(gui, pMouseX, pMouseY, pPartialTick);
+        super.extractBackground(gui, pMouseX, pMouseY, pPartialTick);
     }
 
 
@@ -129,7 +129,7 @@ public abstract class AbstractInstrumentOptionsScreen extends Screen {
         saveOptions();
 
         if (lastScreen != null) {
-            Minecraft.getInstance().setScreen(lastScreen);
+            Minecraft.getInstance().gui.setScreen(lastScreen);
         } else {
             super.onClose();
         }

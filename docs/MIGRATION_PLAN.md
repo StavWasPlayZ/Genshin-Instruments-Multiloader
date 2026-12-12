@@ -906,3 +906,73 @@ client config and key binding names unchanged.
 See the 1.21.11 section of the developer changelog: 26.3's breaks, minus the ones from after 1.21.11
 (`GuiGraphicsExtractor` and extraction names, SDL scancodes, blocks losing `codec()`, the trigger's loot
 predicate).
+
+## 26.2 port (2026-12-12)
+
+Branch `26.2`, from `1.21.11`. Loaders: **NeoForge + Fabric**. Java 25. Covers 26.1, 26.1.1/2 and 26.2.
+Minecraft is unobfuscated from 26.1 on: no Parchment, and Loom no longer remaps (`net.fabricmc.fabric-loom`,
+`implementation`/`api`/`localRuntime` instead of the `mod*` configurations, no refmap, both loaders ship the
+plain `jar`).
+
+The `26.3` branch (ported from 1.21.1 through every version up to 26.3, and tested in game) already holds nearly
+all of this step, so the port applied `1.21.11` → `26.3` and walked back what only 26.3 has, checked against the
+26.2 client jar and the NeoForge 26.2.0.95 and Fabric API 0.161.1 jars. The donors stop at 1.21.3 (Forge
+`1.21.3`, Fabric and NeoForge `1.21.1`), so they add nothing here.
+
+### Versions (each from its own Maven metadata or meta API)
+
+| Dependency | Version | Source |
+|---|---|---|
+| Minecraft | 26.2 (range `[26.2, 26.3)`, Fabric `~26.2`) | Mojang's version manifest (release 2026-06-16, no patch release) |
+| NeoForge | 26.2.0.95 to build; depends on `[26.2.0.95,)` | maven.neoforged.net (latest 26.2, non-beta from 26.2.0.57); no donor, so the floor is the build version |
+| NeoForm (common) | 26.2-2 | maven.neoforged.net |
+| FancyModLoader (common, compile-only) | 11.0.16 | NeoForge 26.2.0.95's POM |
+| Mixin (common, compile-only) | `net.fabricmc:sponge-mixin` 0.17.4+mixin.0.8.7 | NeoForge 26.2.0.95's POM (Fabric Loader 0.20.1 ships 0.17.5) |
+| Fabric Loader | 0.20.1 | maven.fabricmc.net (latest stable) |
+| Fabric API | 0.161.1+26.2 | maven.fabricmc.net |
+| Architectury API | 21.2.14 | maven.architectury.dev (21.x is the 26.2 line) |
+| Forge Config API Port | 26.2.1 | Fuzs' modresources Maven |
+| Mod Menu (dev only) | 20.0.5 | maven.terraformersmc.com (`>=26.2 <26.3-alpha.3`) |
+| Loom / ModDevGradle / Gradle | 1.18.4 / 2.0.149 / 9.7.1 | as on 26.3 |
+
+### Decisions
+
+Same as 26.3's: rendering through extraction (`GuiGraphicsExtractor`, `extractRenderState`, `extractBackground`,
+`extractContents`, `centeredText`), screens through `Minecraft.gui` (`gui.setScreen`, `gui.screen()`),
+`Vec3.atCenterOf` for block centres, the criteria packages `advancements.predicates` / `advancements.triggers`,
+Fabric API's `CreativeModeTabEvents.modifyOutputEvent` and `fabric-key-mapping-api-v1`, the GameTests' public
+`BlockEntityType` constructor, NeoForge's `registerAvatarEntityModifier` for the arm pose bridge, and
+`bannerFile`/`iconFile`/`iconBlur` in `neoforge.mods.toml` (NeoForge 26.2 reads them and warns about
+`logoFile`, as 26.3 does). Different from 26.3, and the same as 1.21.11:
+
+- **Keys:** 26.2 still uses GLFW (it ships `lwjgl-glfw`; `lwjgl-sdl` replaces it in 26.3, not in 26.1), so key
+  values are GLFW codes and keys are `InputConstants.Type.KEYSYM` (26.3: `KEYBOARD` and SDL scancodes). GI only
+  names `InputConstants.KEY_*`, so the same source compiles either way; saved bindings are stored by name.
+- **Sounds:** `SoundInstance.resolve(SoundManager)` (26.3 renamed it `getOrResolve` and added `getSoundEvent`).
+- **Blocks:** `BaseEntityBlock.codec()` is still abstract, so blocks keep it, as on 1.21.11:
+  `AbstractInstrumentBlock` leaves it to the concrete block (the GameTests' `TestInstrumentBlock` has one).
+  A default in `AbstractInstrumentBlock` can't build a `simpleCodec` without each block's constructor, so this
+  keeps plugin mods' 1.21.11 block code unchanged instead.
+- **Criteria:** the trigger's `player` condition stays `Optional<ContextAwarePredicate>` through
+  `EntityPredicate.ADVANCEMENT_CODEC` (now in `advancements.predicates.entity`); 26.3 made it a loot predicate.
+- **GameTests:** `ClientboundRemoveEntitiesPacket` is not a record yet: `getEntityIds()`.
+- **pack.mcmeta:** 26.2 is resource format 88.0 and data format 107.1, so `min_format` 88 / `max_format` 107,
+  in the new fields only (both are above the thresholds that need `supported_formats`). The test driver's
+  NeoForge `pack.mcmeta` too.
+- **Test driver:** 26.3's commands and Minecraft API (`gui.hud`, `gui.screen()`, `mainRenderTarget()`,
+  `resizeGui()`), with 1.21.11's GLFW key codes and mouse button 0, and the `creative` command kept.
+
+### Save compatibility (1.21.11 world → 26.2)
+
+As 26.3: player data keeps its format on both loaders (Fabric NBT root, NeoForge attachment stored as the
+record's map, block position as an int array); GI items carry no components; client config and key binding
+names are unchanged.
+
+### Plugin mod API breaks (changelog)
+
+Against 1.21.11: `GuiGraphics` → `GuiGraphicsExtractor` in every rendering method plugin mods override or call
+(`IInstrumentLayout.renderBackground`, `InstrumentScreen.renderInstrument`, `NoteButtonRenderer` and `NoteRing`
+render methods, `NoteGrid.renderClef`/`renderStaff`), and vanilla's own renames (`render` →
+`extractRenderState`, `renderBackground` → `extractBackground`, `renderContents` → `extractContents`). The
+criteria types moved package with vanilla. Builds against GI drop the `mod*` Loom configurations. Unlike 26.3,
+blocks keep `codec()`, sounds keep `resolve`, and keys stay GLFW codes.

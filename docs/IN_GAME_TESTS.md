@@ -810,6 +810,74 @@ How it was driven: `tools/test-driver` as committed. The second client of each l
 `--username Bob`); the NeoForge server argv is the client's with the `serverRun*` arg files plus `nogui`. Dev servers
 ran from scratchpad dirs, so their console FIFOs stayed outside the project.
 
+## 26.2 port (2026-12-12)
+
+### In-game test run
+
+Automated run on `26.2` @ 71a74a0 (Fabric Loader 0.20.1 + API 0.161.1+26.2, NeoForge 26.2.0.95, Architectury 21.2.14,
+FCAP 26.2.1, JDK 25), two dev clients per loader on a dev dedicated server (`nogui`), no human input. Build, unit tests,
+Fabric GameTests and the production server boot were run separately. Clients started with a 1.21.11-format `options.txt`
+(version 4671, transpose keys on K/J). Evidence in `/tmp/claude-1000/s/673506871792/scratchpad/res/` (temporary).
+
+| Check | Fabric | NeoForge |
+|---|---|---|
+| Client, dev server, two clients join | PASS | PASS (no warning screen, no `logoFile` warning) |
+| All 7 instruments open, show notes, play; the other client hears each | PASS | PASS |
+| Horn: held sound (attack/hold, released on release), HeldNoteRing | PASS | PASS |
+| Arm poses seen by the other player (all 7 item instruments) | PASS (mixin without refmap) | PASS (`registerAvatarEntityModifier`) |
+| Creative tab, 7 in order; Tools & Utilities ends with them; every vanilla tab has items | PASS | PASS (Finding 19: no exception) |
+| Options: label type, pitch slider (+4, Finding 21 checked in game), volume apply | PASS | PASS |
+| Options persist after restart | PASS | **FAIL** (Finding 23, not from the port; fixed) |
+| Mod Menu / mod list Config opens GI's options | PASS | PASS |
+| Consent screen: Acknowledge returns to the instrument and saves | - | PASS |
+| Options over an instrument: blurred, instrument visible, clefs and staff light | PASS | PASS |
+| Shared screen taps, foreign held horn notes, sound on the other client | PASS (-15.8 dBFS horn) | PASS (Finding 18: no NPE) |
+| Note distance: stereo at 3 m, positional at 9/20 m, nothing at 30 m | PASS (-4 / -13 / -26 dBFS, none) | not run (same common code) |
+| Advancements: every instrument trigger fires | PASS | PASS |
+| Transpose keys from a 1.21.11 `options.txt` (K/J); note keys | PASS | PASS |
+| Controls: category "Instruments GUI" (`genshinstrument:keymaps`), not marked as conflicting | PASS | PASS |
+| Mod list: GI icon and banner (`iconFile`/`bannerFile`) | - | PASS |
+| Fabric jar: plain (Mojang names, no refmap), server jar built | PASS | - |
+| Themes, `tools/test-packs` `gi-test-tint` (+ `gi-test-sprites`): every colour property, flats released/pressed, Ukulele chord row, held-horn rings; reload off/on recolours (1.7.1, 1.7.2, 1.7.5, 1.2.1) | PASS | PASS |
+| Foreign rings in the tint colour, fainter than own (3.4) | PASS | not run |
+| `gi-test-sprites`: every GUI texture, icon, item and the 3D horn from the pack (1.6.4, 1.6.5) | PASS | PASS |
+| `gi-test-global`: `is_global_pack` styles and note set for all 7, global `accidentals.png` untinted, drum glyphs kept (1.7.4) | PASS | PASS |
+| `gi-test-ring-fallback`: ring falls back to `label.released`, pressed to cream (pack dropped since; `InstrumentThemeLoaderTest` covers it) | PASS | not run |
+| `gi-test-legacy`: legacy keys ignored (black/cream), warning per instrument (1.7.3) (pack dropped since; `InstrumentThemeLoaderTest` covers it) | PASS | not run |
+| `gi-test-malformed`: no crash; expected warning/errors; broken styles black, others GI's (pack dropped since; `InstrumentThemeLoaderTest` covers it) | PASS | PASS |
+| `gi-test-lang`: every GI string from the pack (1.1, 1.3) | PASS | not run |
+| `gi-test-sounds`: Glorious Drum events resolve to the pack's bell (recorded: tonal ~1480 Hz vs broadband drum) | PASS | not run |
+| Game language `he_il`: GI's `he_il.json` skipped, GI text in English (Finding 24) | **FAIL** (Finding 24, not from the port; fixed) | not run |
+| MIDI device | HUMAN (JDK 21 → 25) | HUMAN |
+| Stop-music radius, block instrument sounds | not run (block sounds need EMI) | not run |
+
+#### Findings
+
+23. **NeoForge: some instrument options are lost on restart** (not from the port; the code is the same from 1.20.1 on).
+    Label type, pitch on an instrument, channel type, stop music, shared screen and accurate notes call
+    `ConfigValue.set` directly; only volume and the sound-type/ukulele options go through `queueToSave`, and
+    `saveOptions()` calls `CONFIGS.save()` only when that queue is non-empty. NeoForge's `set` doesn't write the file,
+    so changing only the label type and pressing Done leaves `genshinstrument-client.toml` untouched; once volume also
+    changes, the save writes every value. On Fabric everything persisted, but the volume was changed in that run as well.
+    Earlier runs changed volume too, so they passed.
+    **FIXED** on every version branch in PR #48 (1.21.11, `fix: save every changed instrument option and fix a broken
+    language file`): `saveOptions()` always saves. See "Options save and language file fix" below.
+24. **A broken language file: `lang/he_il.json` is not valid JSON** (trailing comma after
+    `master_of_the_springs.description`, line 149; the same on every branch from 1.20.1). Both loaders skip the whole
+    file: NeoForge logs "Skipped language file: genshinstrument:lang/he_il.json", and Fabric logs the same with
+    "Expected name at line 151 column 2". With `lang:he_il` vanilla text is translated and GI's text falls back to
+    English (screenshots `fa-he-*.png`).
+    **FIXED** on every version branch in PR #48 (same commit as Finding 23): the comma is gone, and
+    `ResourceJsonSyntaxTest` parses every resource JSON strictly.
+
+How it was driven: `tools/test-driver` as committed. 26.2's Loom has no `runServer` arg file, so the Fabric server argv
+is the client's with `fabric.dli.env=server`, `KnotServer`, an arg file holding the client classpath minus the
+client-only Minecraft jar and the `client` source set, plus `nogui`. The NeoForge server argv is the client's with the
+`serverRun*` arg files. Dev servers used flat worlds in scratchpad dirs, so console FIFOs stayed outside the project.
+Ring colours were checked with real-screen captures: the driver's `shot` lags on a window that isn't visible.
+Theme checks used `tools/test-packs` with `enableVsync:false` and `inactivityFpsLimit:"minimized"`, so the driver's
+`shot` read live frames on hidden workspace 8.
+
 ## Typed open state (2026-12-06)
 
 `InstrumentOpenState` in a player attachment on both loaders, instead of the untyped tag. Two Fabric dev clients on a
@@ -834,7 +902,7 @@ checks with `openstate` on both clients and the server's player file read after 
 
 ## Options save and language file fix (2026-12-12)
 
-Findings 23 and 24 of the 26.2 port run (recorded in its `IN_GAME_TESTS.md`), fixed on every version branch.
+Findings 23 and 24 of the 26.2 port run (see "26.2 port" above), fixed on every version branch.
 
 - **Options set directly were saved only alongside a queued option** (Finding 23). Label type, pitch on an
   instrument, channel type, stop music, shared screen, accurate notes, background visuals and the MIDI options

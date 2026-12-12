@@ -3,7 +3,7 @@ package com.cstav.genshinstrument.client.gui.screen.instrument.partial;
 import com.cstav.genshinstrument.client.config.ModClientConfigs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Places the notes of an instrument on its screen, and draws what is behind them
@@ -21,5 +21,5 @@ public interface IInstrumentLayout {
      * Renders behind the notes, while {@link ModClientConfigs#RENDER_BACKGROUND} is enabled
      * @param color The ARGB tint to draw the background in
      */
-    default void renderBackground(InstrumentScreen screen, GuiGraphics gui, int color) {}
+    default void renderBackground(InstrumentScreen screen, GuiGraphicsExtractor gui, int color) {}
 }

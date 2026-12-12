@@ -58,7 +58,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * closing when a block instrument is removed, and saving the state.
  * Mock players are real {@link ServerPlayer}s on an in-memory connection.
  */
-@SuppressWarnings({"unused", "UnstableApiUsage"})
+@SuppressWarnings("unused")
 public class InstrumentOpenStateTests {
 
     /** "tracker->target" pairs seen by {@link StartTrackingEntityEvent} */
