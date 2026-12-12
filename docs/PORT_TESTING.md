@@ -144,6 +144,24 @@ Result: one failure, Finding 21 (`Mth.clampedLerp` parameter order: pitch / MIDI
 caught by the build because the signature kept its types (fixed, now covered by `SliderButtonTest`). Block removal
 and block poses passed with EMI 1.21.11 (a NeoForge pose report, Finding 22, was a front-view misread).
 
+### 1.21.11 → 26.2 (2026-12-12)
+
+The code is the tested 26.3 port with 26.3's own changes walked back (`MIGRATION_PLAN.md`), so these rows apply
+to what changed from 1.21.11. Section 3 rows that apply:
+
+| Row | Why |
+|---|---|
+| GUI rendering | 26.1 extraction: `GuiGraphicsExtractor`, `extractRenderState`/`extractBackground`/`extractContents`, `centeredText`, screens set through `Minecraft.gui`; every screen, widget, note ring and the options overlay |
+| Entity render states | NeoForge's arm pose bridge registers through `registerAvatarEntityModifier`; Fabric's pose mixin now runs without a refmap (unobfuscated) |
+| Keybinds / key conflict API | Fabric API's `fabric-key-mapping-api-v1`; key codes stay GLFW (`KEYSYM`); check transpose and note keys and bindings from a 1.21.11 `options.txt` |
+| Sound API | Play distance from `Vec3.atCenterOf` (stop-music radius, block sounds); `resolve` unchanged; check note and held-note playback and section 1.9 |
+| Data-pack formats | `pack.mcmeta` 88-107 in the new fields only; trigger and predicate packages moved; check an advancement triggers |
+| Creative tab API | Fabric API `CreativeModeTabEvents.modifyOutputEvent`, Architectury 21 |
+| A new loader version | NeoForge 26.2 (`bannerFile`/`iconFile`, may construct mods before `Minecraft`), Fabric without remapping (plain jar, server jar built from it), Architectury 21, FCAP 26.2.1 |
+
+Not applied: networking (payloads unchanged), item models, block removal (`codec()` kept as on 1.21.11),
+`ResourceLocation`. Section 4 for this port: MIDI hardware applies (game JDK 21 → 25).
+
 ## Version notes
 
 Notes for 1.21.x are from known Minecraft changes. The 26.x line came out after this page's sources, so
@@ -162,4 +180,9 @@ check its changelogs for the areas in section 3 before porting.
   test resource pack listed alone in `options.txt` (`["file/x"]`) loads below `mod_resources`, so GI's own styles win:
   list it as `["vanilla","mod_resources","file/x"]`. NeoForge clients need ~20 s after a long teleport before a screenshot
   shows the loaded chunks.
+- **26.2:** Still GLFW input (SDL comes with 26.3): the driver sends GLFW key codes and mouse button 0, as on
+  1.21.11. Loom's launch config is in `.gradle/loom-cache/projects/fabric/launch.cfg`, as on 26.3. NeoForge 26.2
+  reads `bannerFile`/`iconFile` and warns about `logoFile`, as 26.3 does. From 26.3's run, worth checking here too:
+  other players' notes on NeoForge (Finding 18, `Minecraft` cached in a static field) and the creative inventory
+  on NeoForge (Finding 19); both fixes are in this code.
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.
