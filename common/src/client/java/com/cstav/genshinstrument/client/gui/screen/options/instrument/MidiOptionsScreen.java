@@ -239,7 +239,6 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
         }
     }
 
-    @SuppressWarnings("unused")
     protected void onFixedTouchChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.FIXED_TOUCH.set(value);
     }
@@ -250,7 +249,6 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
             ModClientConfigs.MIDI_IN_SENSITIVITY.set(value);
         }
     }
-    @SuppressWarnings("unused")
     protected void onAcceptAllChannelsChanged(final AbstractCycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.ACCEPT_ALL_CHANNELS.set(value);
     }
