@@ -40,7 +40,7 @@
 		"evenmoreinstruments": "*"
 	},
 	"depends": {
-		"fabricloader": ">=${fabric_loader_version}",
+		"fabricloader": "${fabric_loader_version_range}",
 		"minecraft": "~1.21.11",
 		"java": ">=${java_version}",
 		"forgeconfigapiport": "*",
