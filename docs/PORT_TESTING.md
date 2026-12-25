@@ -186,4 +186,10 @@ check its changelogs for the areas in section 3 before porting.
   calls screen handlers directly, so judge note highlighting by hand. `KeyEvent` has a `repeat` flag (the driver always
   sends false). NeoForge orders `resourcePacks` in `options.txt` as written: a test theme pack must come after
   `mod_resources`, or GI's own assets override it.
+  **26.4.1** (2026-12-25): common and Fabric build on 26.4.1 (Fabric API 0.170.1+26.4.1, NeoForm 26.4.1-1), and one
+  jar per loader keeps `[26.4, 26.5)`. The hotfix changed no API GI uses and kept the pack formats (104 / 129); the
+  published minimums don't need it either: Fabric API is `*`, Architectury 23.0.1 and Forge Config API Port 26.4.1 ask
+  for `>=26.4` / `~26.4-` and Fabric API 0.169.x, and Fabric API 0.170.1 needs no newer Fabric Loader (`>=0.20.0`).
+  The production Fabric jar booted (server and client, instruments played) on both 26.4 and 26.4.1. NeoForge stays
+  on 26.4.0.5-beta (a 26.4 build; Architectury 23.0.1 fails on later betas), so the NeoForge jar is only run on 26.4.
 - Keep dev-server console FIFOs outside the project tree while IntelliJ is open.
